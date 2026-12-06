@@ -588,7 +588,7 @@ cases that depend on those interfaces only, and `adapters/` the implementations;
 | `dev/` | Development data sources and offline packaging | — |
 | `docs/` | Project documentation | — |
 
-Offline delivery is produced by `dev/package.sh`: it fills each component's
+Offline delivery is produced by `dev/bundle.sh`: it fills each component's
 `wheelhouse/` with the wheels of the target platform and writes a tarball of the
 repository.
 
@@ -604,7 +604,7 @@ One row per technology choice; **Serves** gives the requirements the choice answ
 |---|---|---|
 | **Runtime and packaging** | | |
 | Language and runtime | CPython | — |
-| Offline delivery | `dev/package.sh`: per-component wheelhouse and a repository tarball, installed with pip without a package index | — |
+| Offline delivery | `dev/bundle.sh`: per-component wheelhouse and a repository tarball, installed with pip without a package index | — |
 | Configuration | packaged `.ini` defaults per component, overridden by a host file | DSM-MDG req 4, 15 |
 | Development data sources | Docker Compose MySQL and Gitea, developer machines only | DSM-MDG req 2.1, 2.2 |
 | **Interface** | | |
@@ -623,7 +623,7 @@ One row per technology choice; **Serves** gives the requirements the choice answ
 | Tests | pytest per component | — |
 
 Versions are not tracked here: each component's `setup.py` fixes its dependencies and
-`dev/package.sh` freezes them in that component's `wheelhouse/` at pack time.
+`dev/bundle.sh` freezes them in that component's `wheelhouse/` at pack time.
 
 The clauses the SRS defers to the critical design phase are listed in Increment 10's
 Design paragraph; §2 gives the increment in which each is settled.
