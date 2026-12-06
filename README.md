@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <div align="center">
 
 # D I G I T A L &nbsp; S Y S T E M &nbsp; M O D E L
@@ -161,7 +163,7 @@ cd dve && python3 -m pytest
 
 <div align="center">
 
-**[Requirements](docs/SRS.md)** &nbsp;·&nbsp; **[Issues](https://github.com/onuralpyigit/dsm/issues)** &nbsp;·&nbsp; **[License](LICENSE)** &nbsp;·&nbsp; **[↑ Back to top](#readme)**
+**[Requirements](docs/SRS.md)** &nbsp;·&nbsp; **[Issues](https://github.com/onuralpyigit/dsm/issues)** &nbsp;·&nbsp; **[License](LICENSE)** &nbsp;·&nbsp; **[↑ Back to top](#top)**
 
 <sub>Model the system. Question the design. Ship with confidence.</sub>
 
