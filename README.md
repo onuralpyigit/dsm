@@ -142,7 +142,7 @@ dsm
 
 ### Offline install
 
-Run `dev/package.sh` on a machine with internet access to build an offline bundle. Copy it to the target, unpack it, and install:
+Run `dev/bundle.sh` on a machine with internet access to build an offline bundle. Copy it to the target, unpack it, and install:
 
 ```bash
 pip install --no-index --find-links mdg/wheelhouse --find-links dve/wheelhouse -e ./mdg -e ./dve

@@ -4,7 +4,7 @@
 # Re-downloads the dependency wheels into mdg/wheelhouse and dve/wheelhouse,
 # then tars the working tree (without .git) to the repo parent:
 #
-#   dev/package.sh [output.tar.gz]    # default: ../dsm-<UTC timestamp>.tar.gz
+#   dev/bundle.sh [output.tar.gz]    # default: ../dsm-<UTC timestamp>.tar.gz
 #
 # Wheels target CPython 3.9 on manylinux x86_64 regardless of the machine
 # running this script. Transitive versions are whatever PyPI resolves at
