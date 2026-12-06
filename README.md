@@ -65,7 +65,7 @@ flowchart LR
     subgraph L2["⟨ 03 · MODEL ⟩"]
         direction LR
         MDG["⬡ Model Data<br>Generator"]
-        SMM{{"◈ System Model Manager<br><b>CORE SYSTEM MODEL</b>"}}
+        SMM["◈ System Model Manager<br><b>CORE SYSTEM MODEL</b>"]
     end
 
     subgraph L3["⟨ 04 · VERIFY ⟩"]
