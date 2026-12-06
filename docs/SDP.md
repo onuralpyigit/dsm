@@ -544,7 +544,7 @@ DSM user interface lives inside `dve/`.
 ```text
 dsm/
 ├── README.md
-├── docs/                  SRS.md, SDP.md
+├── docs/                  project documentation
 ├── mdg/                   DSM-MDG: Model Data Generator
 ├── scg/                   DSM-SCG: Scenario Generator
 ├── fdm/                   DSM-FDM: Field Data Manager
@@ -586,7 +586,7 @@ cases that depend on those interfaces only, and `adapters/` the implementations;
 | `smm/` | DSM-SMM System Model Manager | req 1–20 |
 | `dve/` | DSM-DVE Design Verification Engine, including the interface the user and the automation client work through | req 1–54 |
 | `dev/` | Development data sources and offline packaging | — |
-| `docs/` | The requirement agreement and this plan | — |
+| `docs/` | Project documentation | — |
 
 Offline delivery is produced by `dev/package.sh`: it fills each component's
 `wheelhouse/` with the wheels of the target platform and writes a tarball of the
