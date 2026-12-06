@@ -45,7 +45,7 @@ The result is a repeatable verification environment that shows the consequences 
 ## ◈ Architecture
 
 ```mermaid
-%%{init: {'theme':'base', 'themeVariables': {'background':'#050b18', 'primaryColor':'#0b1f3a', 'primaryBorderColor':'#4fd1c5', 'primaryTextColor':'#e6fffb', 'lineColor':'#4fd1c5', 'clusterBkg':'#07142a', 'clusterBorder':'#1e3a5f', 'edgeLabelBackground':'#050b18', 'fontFamily':'JetBrains Mono, ui-monospace, SFMono-Regular, monospace'}, 'flowchart': {'curve':'basis', 'nodeSpacing':40, 'rankSpacing':60}}}%%
+%%{init: {'theme':'base', 'themeVariables': {'background':'#050b18', 'primaryColor':'#0b1f3a', 'primaryBorderColor':'#4fd1c5', 'primaryTextColor':'#e6fffb', 'lineColor':'#4fd1c5', 'clusterBkg':'#07142a', 'clusterBorder':'#1e3a5f', 'edgeLabelBackground':'#050b18'}, 'flowchart': {'curve':'basis', 'nodeSpacing':40, 'rankSpacing':60, 'padding':20}}}%%
 flowchart LR
     subgraph L0["⟨ 01 · INGEST ⟩"]
         direction TB
