@@ -55,8 +55,8 @@ accepted (§3).
 
 | ID | Title | Settles | Decide by | Status |
 |---|---|---|---|---|
-| ADR-0001 | Component architecture and integration | — | Increment 0 | Planned |
-| ADR-0002 | Deployment, configuration and offline delivery | — | Increment 0 | Planned |
+| [ADR-0001](0001-component-architecture-and-integration.md) | Component architecture and integration | — | Increment 0 | Proposed |
+| [ADR-0002](0002-deployment-configuration-and-offline-delivery.md) | Deployment, configuration and offline delivery | — | Increment 0 | Proposed |
 | ADR-0003 | Web API and user interface | — | Increment 1 | Planned |
 | ADR-0004 | Security: authentication, authorization and credentials | — | Increment 1 | Planned |
 | ADR-0005 | Model data acquisition and the Model Setup Data file | DSM-MDG req 3.1, 15 | Increment 1 | Planned |
