@@ -227,6 +227,8 @@ __marimo__/
 workspace/
 # Vendored wheels; regenerate with dev/bundle.sh
 wheelhouse/
+# Kilo scratch: saved plans from planning sessions
+.kilo/plans/
 
 # macOS
 .DS_Store
