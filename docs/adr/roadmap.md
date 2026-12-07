@@ -57,15 +57,15 @@ accepted (§3).
 |---|---|---|---|---|
 | [ADR-0001](0001-component-architecture-and-integration.md) | Component architecture and integration | — | Increment 0 | Proposed |
 | [ADR-0002](0002-deployment-configuration-and-offline-delivery.md) | Deployment, configuration and offline delivery | — | Increment 0 | Proposed |
-| ADR-0003 | Web API and user interface | — | Increment 1 | Planned |
-| ADR-0004 | Security: authentication, authorization and credentials | — | Increment 1 | Planned |
+| ADR-0003 | Web API and user interface | DSM-DVE req 7 | Increment 1 | Planned |
+| ADR-0004 | Security: authentication, authorization and credentials | DSM-DVE req 3 | Increment 1 | Planned |
 | ADR-0005 | Model data acquisition and the Model Setup Data file | DSM-MDG req 3.1, 15 | Increment 1 | Planned |
 | ADR-0006 | Operations: execution, concurrency and records | DSM-SMM req 19 | Increment 1 | Planned |
 | ADR-0007 | System model: graph schema, graph store and working models | — | Increment 2 | Planned |
-| ADR-0008 | Verification rules and findings | DSM-DVE req 20, 22–26, 30, 42 | Increment 3 | Planned |
+| ADR-0008 | Verification rules and findings | DSM-DVE req 20, 22–27, 30, 42 | Increment 3 | Planned |
 | ADR-0009 | Analytical Evaluation Data and field records | DSM-ADM req 4; DSM-FDM req 6 | Increment 4 | Planned |
 | ADR-0010 | Simulation and behavioral analysis | DSM-SCG req 2 | Increment 4 | Planned |
-| ADR-0011 | Installation suitability evaluation, reports and automation | DSM-DVE req 49, 52 | Increment 7 | Planned |
+| ADR-0011 | Installation suitability evaluation, reports and automation | DSM-DVE req 49, 52, 54 | Increment 7 | Planned |
 
 ### ADR-0001: Component architecture and integration
 
@@ -97,12 +97,13 @@ host?
 
 | Component | Requirements |
 |---|---|
-| DSM-DVE | req 1–2, 4–5, 7, 9, 43 |
+| DSM-DVE | req 1–2, 4–5, 7, 9, 43, 55 |
 
 **Question:** Which web framework, API shape and front-end technology serve the DSM
-user interface, including the node-relationship view?
+user interface, including the node-relationship view, and at what interval is the
+accessibility status of the data sources refreshed?
 
-**Settles:** —
+**Settles:** DSM-DVE req 7
 
 **Decide by:** Increment 1
 
@@ -113,10 +114,11 @@ user interface, including the node-relationship view?
 | DSM-DVE | req 3 |
 | DSM-MDG | req 4 |
 
-**Question:** How are users authenticated against LDAP, what authorizations do they
-hold, how are sessions protected, and how are data source credentials kept?
+**Question:** How are users authenticated against LDAP, what authorizations does each
+role hold, how are sessions protected, and how are data source credentials kept out of
+every file and record DSM writes?
 
-**Settles:** —
+**Settles:** DSM-DVE req 3
 
 **Decide by:** Increment 1
 
@@ -124,13 +126,13 @@ hold, how are sessions protected, and how are data source credentials kept?
 
 | Component | Requirements |
 |---|---|
-| DSM-MDG | req 1–19 |
+| DSM-MDG | req 1–22 |
 | DSM-SMM | req 2–3 |
-| DSM-DVE | req 4–8 |
+| DSM-DVE | req 4–8, 55 |
 
 **Question:** How does MDG reach its four external sources, obtain the network topology,
-decide which files are mandatory, and what is the content of the Model Setup Data
-file?
+decide which files are mandatory, extract the content the model needs, and what is the
+content of the Model Setup Data file?
 
 **Settles:** DSM-MDG req 3.1, DSM-MDG req 15
 
@@ -177,9 +179,10 @@ the Core System Model, and how are findings classified and recorded? The rule co
 the SRS defers is domain data, not architecture: this ADR decides how rules are held
 and approved, and each deferred clause is settled by its own rule family — QoS (req 20),
 communication (req 22), load balancing (req 23), CPU allocation (req 24), OS settings
-(req 25), memory (req 26), architecture (req 30) and classification (req 42).
+(req 25), memory (req 26), resource contention (req 27), architecture (req 30) and
+classification (req 42).
 
-**Settles:** DSM-DVE req 20, 22–26, 30, 42, each through its approved rule family (§4)
+**Settles:** DSM-DVE req 20, 22–27, 30, 42, each through its approved rule family (§4)
 
 **Decide by:** Increment 3
 
@@ -224,9 +227,10 @@ the model?
 
 **Question:** How are control rules scored and classified, how does a critical or
 blocking finding override the score, in which format are reports exported, and what
-contract do the command line and automation clients use?
+contract and machine-processable result format do the command line and automation
+clients use?
 
-**Settles:** DSM-DVE req 49, DSM-DVE req 52
+**Settles:** DSM-DVE req 49, DSM-DVE req 52, DSM-DVE req 54
 
 **Decide by:** Increment 7
 
@@ -286,7 +290,7 @@ gantt
 
 ## 4. Critical Design Phase Register
 
-The SRS defers sixteen clauses "to the critical design phase". The table lists each one,
+The SRS defers twenty clauses "to the critical design phase". The table lists each one,
 the SDP increment in which it is settled (the increment's Design paragraph) and the ADR
 that settles it. It is the same list SDP Increment 10 closes at acceptance.
 
@@ -296,6 +300,8 @@ that settles it. It is the same list SDP Increment 10 closes at acceptance.
 |---|---|---|---|
 | DSM-MDG req 3.1 | External source and method of automatic network topology acquisition | Increment 1 | ADR-0005 |
 | DSM-MDG req 15 | Files mandatory to obtain from the source code repository | Increment 1 | ADR-0005 |
+| DSM-DVE req 3 | Role authorizations of authenticated users | Increment 1 | ADR-0004 |
+| DSM-DVE req 7 | Refresh interval of the data source accessibility status | Increment 1 | ADR-0003 |
 | DSM-SMM req 19 | Number of users whose operations run concurrently and independently | Increment 2 | ADR-0006 |
 | DSM-DVE req 20 | Topic QoS conformance rules (Durability, Reliability, Lifespan, Transport Priority) | Increment 3 | ADR-0008, QoS rule family |
 | DSM-DVE req 22 | Communication services subject to external-to-middleware consistency verification | Increment 3 | ADR-0008, communication rule family |
@@ -303,6 +309,7 @@ that settles it. It is the same list SDP Increment 10 closes at acceptance.
 | DSM-DVE req 24 | Processor core allocation rules | Increment 3 | ADR-0008, CPU allocation rule family |
 | DSM-DVE req 25 | Operating system settings rules | Increment 3 | ADR-0008, OS settings rule family |
 | DSM-DVE req 26 | Runtime environment memory allocation rules | Increment 3 | ADR-0008, memory rule family |
+| DSM-DVE req 27 | Criteria for resource contention and bottlenecks | Increment 3 | ADR-0008, resource contention rule family |
 | DSM-DVE req 30 | Architectural rules for design-pattern violation detection | Increment 3 | ADR-0008, architecture rule family |
 | DSM-DVE req 42 | Rules and metrics of the conforming / non-conforming classification | Increment 3 | ADR-0008, classification rule family |
 | DSM-SCG req 2 | System-wide simulation processes fed by the synthetic data | Increment 4 | ADR-0010 |
@@ -310,10 +317,11 @@ that settles it. It is the same list SDP Increment 10 closes at acceptance.
 | DSM-FDM req 6 | Disk capacity of the Field Data Manager storage hardware | Increment 5 | ADR-0009 |
 | DSM-DVE req 49 | Exportable report file format | Increment 7 | ADR-0011 |
 | DSM-DVE req 52 | Conformance categories, classification and scoring method of the control rules | Increment 7 | ADR-0011 |
+| DSM-DVE req 54 | Machine-processable result format for automation clients | Increment 7 | ADR-0011 |
 
 **Resolution rule:**
 - A clause is settled when the ADR in *Settled by* is `Accepted`.
-- DSM-DVE req 20, 22–26, 30 and 42 are settled only when ADR-0008 is `Accepted` **and**
+- DSM-DVE req 20, 22–27, 30 and 42 are settled only when ADR-0008 is `Accepted` **and**
   the named rule family in its catalog is approved, with rules covering the whole
   clause.
 - A clause not settled by its increment is carried with a recorded reason, as the SDP
@@ -323,7 +331,7 @@ that settles it. It is the same list SDP Increment 10 closes at acceptance.
 
 ## 5. Requirement Coverage
 
-Each of the 112 SRS requirements appears in exactly one row, mapped to its primary
+Each of the 116 SRS requirements appears in exactly one row, mapped to its primary
 governing ADRs. Cross-cutting traces, such as ADR-0001 over every component boundary
 or ADR-0006 over every long-running operation, are stated in each ADR's own header.
 
@@ -332,7 +340,7 @@ or ADR-0006 over every long-running operation, are stated in each ADR's own head
 | Component | Requirements | ADRs |
 |---|---|---|
 | DSM-MDG | req 1 | 0001, 0005 |
-| DSM-MDG | req 2–3, 5–19 | 0005 |
+| DSM-MDG | req 2–3, 5–22 | 0005 |
 | DSM-MDG | req 4 | 0004, 0005 |
 | DSM-SCG | req 1–3, 5–6 | 0010 |
 | DSM-SCG | req 4 | 0009, 0010 |
@@ -347,7 +355,7 @@ or ADR-0006 over every long-running operation, are stated in each ADR's own head
 | DSM-SMM | req 18–20 | 0006, 0007 |
 | DSM-DVE | req 1–2 | 0001, 0003 |
 | DSM-DVE | req 3 | 0004 |
-| DSM-DVE | req 4–5, 7 | 0003, 0005 |
+| DSM-DVE | req 4–5, 7, 55 | 0003, 0005 |
 | DSM-DVE | req 6, 8 | 0005, 0006 |
 | DSM-DVE | req 9, 43 | 0003, 0007 |
 | DSM-DVE | req 10–12 | 0009, 0010 |
@@ -378,4 +386,5 @@ concurrency to DSM-SMM req 18–19 and DSM-DVE req 50, 54, capacity to DSM-FDM r
 3. A decision that emerges during implementation takes the next free number and is added
    to §2, §3 and §5, and to §4 if it settles a deferred clause, in the same pull request.
 4. When the SRS or SDP changes a requirement number, a deferred clause or an increment
-   date, this roadmap is updated in the same pull request.
+   date, this roadmap and the [backlog](../BACKLOG.md) are updated in the same pull
+   request.

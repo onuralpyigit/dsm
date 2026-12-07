@@ -1137,7 +1137,8 @@
   /* ------------------------------------------------------- candidates */
 
   /* The unit versions being evaluated for installation, chosen per row
-   * (SRS DSM-MDG req 11). The versions come from the source repository. */
+   * (SRS DSM-MDG req 11). The available versions (req 20) come from the source
+   * repository until the package repository adapter exists. */
 
   // Versions per unit as the repository last reported them; null when the request
   // failed. Read only when a row's dropdown is opened: each read is a git call.
@@ -1455,7 +1456,7 @@
       });
   }
 
-  // A file produced elsewhere joins this context's files and opens like a picked one.
+  // A file produced elsewhere joins this context's files and opens like a picked one (req 55).
   function uploadFile(file) {
     var selection = state.selection;
     if (!selection || !file) {
