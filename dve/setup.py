@@ -21,9 +21,9 @@ setup(
             "static/fonts/*",
             "static/img/*",
             "static/vendor/*",
-            "static/vendor/three/*",
-            "static/vendor/three/addons/*/*",
-            "static/vendor/three/textures/*",
+            "static/vendor/*/*",
+            "static/vendor/*/*/*",
+            "static/vendor/*/*/*/*",
             "static/models/*",
         ]
     },
