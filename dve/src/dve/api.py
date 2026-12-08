@@ -289,8 +289,7 @@ def create_app(runtime: Runtime | None = None) -> Flask:
     @login_required
     @source_repo_required
     def api_unit_versions(unit_name):
-        """The versions available for a unit (SRS DSM-MDG req 20), taken from the source
-        code repository until the package repository adapter exists."""
+        """The versions the source code repository publishes for a unit (SRS DSM-MDG req 11)."""
         source_repo = runtime.source_repo_factory(sources()[SourceType.SOURCE_CODE_REPO])
         try:
             versions = source_repo.list_versions(unit_name)
@@ -312,7 +311,7 @@ def create_app(runtime: Runtime | None = None) -> Flask:
     @login_required
     @config_db_required
     def api_mdg_file_upload(project_id, platform_id, version_id):
-        """Adds the Model Setup Data file in the body to the selection's files (req 55)."""
+        """Adds the Model Setup Data file in the body to the selection's files (req 5)."""
         content = request.get_data()
         if not content:
             return _error("file is empty", 400)
