@@ -21,19 +21,19 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
 
 | No | Component | Abbreviation | Number of Requirements | Deliverables |
 |---|---|---|---|---|
-| 1 | Model Data Generator | DSM-MDG | 19 | 1 |
+| 1 | Model Data Generator | DSM-MDG | 22 | 1 |
 | 2 | Scenario Generator | DSM-SCG | 7 | 1 |
 | 3 | Field Data Manager | DSM-FDM | 6 | 1 |
 | 4 | Analytical Data Manager | DSM-ADM | 6 | 2 |
 | 5 | System Model Manager | DSM-SMM | 20 | 2 |
-| 6 | Design Verification Engine | DSM-DVE | 54 | 10 |
-| **TOTAL** | | | **112** | **17** |
+| 6 | Design Verification Engine | DSM-DVE | 55 | 10 |
+| **TOTAL** | | | **116** | **17** |
 
 Each leaf below cites the SRS requirement numbers it realizes.
 
 - **DSM**
   - **DSM-MDG**
-    - **MDG: Model Data Generator** (req 1–19)
+    - **MDG: Model Data Generator** (req 1–22)
   - **DSM-SCG**
     - **SCG: Scenario Generator** (req 1–7)
   - **DSM-FDM**
@@ -48,8 +48,8 @@ Each leaf below cites the SRS requirement numbers it realizes.
       - Analytical Data Binding (req 10–14)
   - **DSM-DVE**
     - **DVE: Design Verification Engine**
-      - User Interaction and Operations (req 1–14, 16–17, 42–50)
-        - Access and Model Setup Data operations (req 1–8)
+      - User Interaction and Operations (req 1–14, 16–17, 42–50, 55)
+        - Access and Model Setup Data operations (req 1–8, 55)
         - Building and Viewing the Model (req 9, 43)
         - Working-Model Editing and Findings (req 17, 42, 44–47)
         - Synthetic Data Setup and Tracking (req 10.2, 12–14)
@@ -81,8 +81,8 @@ its Demo runs end to end.
 
 | # | Increment | Requirements delivered | Closes | Status |
 |---|---|---|---|---|
-| 0 | Project Scaffolding | — | — | Planned |
-| 1 | Model Setup Data Generation | DSM-MDG req 1–19; DSM-DVE req 1–8 | DSM-MDG | Planned |
+| 0 | Project Scaffolding | — | — | In progress |
+| 1 | Model Setup Data Generation | DSM-MDG req 1–22; DSM-DVE req 1–8, 55 | DSM-MDG | In progress |
 | 2 | Core System Model Construction | DSM-SMM req 1–9, 15–20; DSM-DVE req 9, 43 | — | Planned |
 | 3 | Structural Design Verification | DSM-DVE req 15, 17–30, 42, 44–47 | — | Planned |
 | 4 | Synthetic Data Pipeline | DSM-SCG req 1–7; DSM-ADM req 1, 3–4, 6; DSM-DVE req 10.2, 12–14 | DSM-SCG | Planned |
@@ -130,24 +130,28 @@ sources serve a selected context.
 
 | Component | Deliverable |
 |---|---|
-| DSM-MDG | Model Setup Data Generation (req 1–19) |
-| DSM-DVE | Access and Model Setup Data operations (req 1–8) |
+| DSM-MDG | Model Setup Data Generation (req 1–22) |
+| DSM-DVE | Access and Model Setup Data operations (req 1–8, 55) |
 
 **Closes:** DSM-MDG
 
-**Design:** Settles the two clauses the SRS defers to this point: the external
-network-topology source of `DSM-MDG req 3.1` and the mandatory file set of
-`DSM-MDG req 15`.
+**Design:** Settles the four clauses the SRS defers to this point: the external
+network-topology source of `DSM-MDG req 3.1`, the mandatory file set of
+`DSM-MDG req 15`, the role authorizations of `DSM-DVE req 3` and the accessibility
+refresh interval of `DSM-DVE req 7`.
 
-**Development:** MDG acquires the context and inventory (req 4–11), the network
-topology automatically or by manual entry (req 3), and the source files with their
-file records (req 13–14), runs the mandatory-field check (req 17) and saves the
+**Development:** MDG acquires the context and inventory (req 4–11) with the
+candidate versions the package repository offers (req 20), the network topology
+automatically or by manual entry (req 3), and the source files with their file
+records (req 13–14), extracts the content the model needs and marks what it cannot
+obtain as missing (req 21–22), runs the mandatory-field check (req 17) and saves the
 Model Setup Data file (req 19). DVE adds sign-in and authorization, context
-selection, source configuration, production start and status, and error display.
+selection, source configuration, production start, cancellation and status, error
+display, and the adding of a Model Setup Data file produced elsewhere (req 55).
 
 **Test:** The failure paths as well as the working ones: the error status of req 12,
-the "missing data" status of req 15, the file errors of req 16, and the record
-content of req 18. A production carried end to end yields a file Increment 2 takes
+the "missing data" status of req 15, the file errors of req 16, the record
+content of req 18, and the missing markers of req 22 in place of generated values. A production carried end to end yields a file Increment 2 takes
 as its input.
 
 **Demo:** An operator signs in, selects a project, platform and system version and
@@ -156,8 +160,8 @@ follows Model Setup Data production, sees each source's accessibility and every
 error, and obtains a Model Setup Data file of the selected context.
 
 **Acceptance criteria:**
-- [ ] DSM-MDG req 1–19 and DSM-DVE req 1–8 are satisfied
-- [ ] The deferred points DSM-MDG req 3.1 and DSM-MDG req 15 are settled or carried with a recorded reason
+- [ ] DSM-MDG req 1–22 and DSM-DVE req 1–8, 55 are satisfied
+- [ ] The deferred points DSM-MDG req 3.1, DSM-MDG req 15, DSM-DVE req 3 and DSM-DVE req 7 are settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
 ### Increment 2: Core System Model Construction
@@ -202,7 +206,7 @@ while a second session works on the same model and neither is disturbed.
 | DSM-DVE | Working-Model Editing and Findings (req 17, 42, 44–47) |
 
 **Design:** The largest open design area of the plan: the SRS defers the rule and
-metric content of req 20, 22–26, 30 and 42, and this increment settles each one or
+metric content of req 20, 22–27, 30 and 42, and this increment settles each one or
 carries it explicitly.
 
 **Development:** DVE runs the structural checks of req 20–30 against the Core System
@@ -222,7 +226,7 @@ entity and its evidence.
 
 **Acceptance criteria:**
 - [ ] DSM-DVE req 15, 17–30, 42, 44–47 are satisfied
-- [ ] The deferred rule content of DSM-DVE req 20, 22–26, 30 and 42 is settled or carried with a recorded reason
+- [ ] The deferred rule content of DSM-DVE req 20, 22–27, 30 and 42 is settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
 ### Increment 4: Synthetic Data Pipeline
@@ -336,8 +340,8 @@ entities as summary indicators and the scenario recorded against the results.
 
 **Closes:** DSM-DVE
 
-**Design:** Two clauses the SRS defers land here: the report format of req 49 and the
-scoring method of req 52. Each should be settled before the increment is taken up,
+**Design:** Three clauses the SRS defers land here: the report format of req 49, the
+scoring method of req 52 and the machine-processable result format of req 54. Each should be settled before the increment is taken up,
 because the automation clients of req 50 and 54 consume them directly.
 
 **Development:** DVE reports per req 49, accepts the requests of its user interface
@@ -360,7 +364,7 @@ detailed report behind it.
 
 **Acceptance criteria:**
 - [ ] DSM-DVE req 49–54 are satisfied
-- [ ] The deferred points DSM-DVE req 49 and 52 are settled or carried with a recorded reason
+- [ ] The deferred points DSM-DVE req 49, 52 and 54 are settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
 ### Increment 8: Integration Hardening & Capacity Verification
@@ -426,13 +430,13 @@ installation suitability evaluation without support from the team.
 
 **Design:** No new design. Every clause the SRS defers — `DSM-MDG req 3.1 and 15`,
 `DSM-SCG req 2`, `DSM-ADM req 4`, `DSM-FDM req 6`, `DSM-SMM req 19`,
-`DSM-DVE req 20, 22–26, 30, 42, 49 and 52` — is settled or carried beyond acceptance
+`DSM-DVE req 3, 7, 20, 22–27, 30, 42, 49, 52 and 54` — is settled or carried beyond acceptance
 with a recorded reason, and the SRS is baselined as the agreement of record.
 
 **Development:** Burn down the residual defects of Increment 9, and prepare the
 pilot-to-production migration with its rollback and the support handover.
 
-**Test:** The acceptance run re-performs all 112 requirements through the increment
+**Test:** The acceptance run re-performs all 116 requirements through the increment
 demonstrations, followed by an acceptance-criteria review of every increment.
 
 **Demo:** Model Setup Data production, model construction, structural verification,
@@ -579,12 +583,12 @@ cases that depend on those interfaces only, and `adapters/` the implementations;
 
 | Directory | Component | Requirements covered |
 |---|---|---|
-| `mdg/` | DSM-MDG Model Data Generator | req 1–19 |
+| `mdg/` | DSM-MDG Model Data Generator | req 1–22 |
 | `scg/` | DSM-SCG Scenario Generator | req 1–7 |
 | `fdm/` | DSM-FDM Field Data Manager | req 1–6 |
 | `adm/` | DSM-ADM Analytical Data Manager | req 1–6 |
 | `smm/` | DSM-SMM System Model Manager | req 1–20 |
-| `dve/` | DSM-DVE Design Verification Engine, including the interface the user and the automation client work through | req 1–54 |
+| `dve/` | DSM-DVE Design Verification Engine, including the interface the user and the automation client work through | req 1–55 |
 | `dev/` | Development data sources and offline packaging | — |
 | `docs/` | Project documentation | — |
 
@@ -618,7 +622,7 @@ One row per technology choice; **Serves** gives the requirements the choice answ
 | Network topology data | PyYAML | DSM-MDG req 3 |
 | Directory service | LDAP | DSM-DVE req 3 |
 | **Files and storage** | | |
-| Model Setup Data | JSON files under the component workspace | DSM-MDG req 19; DSM-DVE req 5 |
+| Model Setup Data | JSON files under the component workspace | DSM-MDG req 19; DSM-DVE req 5, 55 |
 | **Testing** | | |
 | Tests | pytest per component | — |
 
