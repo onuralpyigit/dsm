@@ -21,6 +21,7 @@
  * it and says so with a "dsm-ship-select" event. */
 import * as THREE from "./vendor/three/three.module.min.js";
 import { GLTFLoader } from "./vendor/three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "./vendor/three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "./vendor/three/addons/controls/OrbitControls.js";
 import { Sky } from "./vendor/three/addons/objects/Sky.js";
 import { Water } from "./vendor/three/addons/objects/Water.js";
@@ -30,11 +31,24 @@ const deg = THREE.MathUtils.degToRad;
 
 // The sea's surface in the model's units (metres): frigate.glb's red
 // underwater hull tops out at y 3.0, so a thin strip of it shows.
+// Another ship dropped into static/models is read under that same contract:
+// metres, and this much of it above the water for the deck to clear the sea.
+// A model saved with Draco (KHR_draco_mesh_compression) is decoded (see
+// DRACO_DECODERS); one saved with meshopt (EXT_meshopt_compression) or with KTX2
+// textures (KHR_texture_basisu) is not, and the loader says so as it refuses it.
 const WATERLINE = 2.4;
 // The sea and sky reach this far; the camera sees no edge before them.
 const EXTENT = 10000;
 // The water normals texture, beside the vendored three.js build.
 const WATER_NORMALS = new URL("./vendor/three/textures/waternormals.jpg", import.meta.url).href;
+// The Draco decoder, three r170's own (Apache-2.0, its LICENSE kept beside it),
+// vendored rather than fetched from Google's CDN, which the offline host of
+// ADR-0002 R1 cannot reach. A model saved with KHR_draco_mesh_compression asks for
+// it by these names, so the folder is the release's, unrenamed; the trailing slash
+// is part of the path the loader joins. Only its WebAssembly pair is kept: the
+// release's draco_decoder.js fallback is not vendored, so a browser without
+// WebAssembly refuses a Draco model where it would once have decoded it.
+const DRACO_DECODERS = new URL("./vendor/three/libs/draco/gltf/", import.meta.url).href;
 // The sea's mirror is a second drawing of the whole scene, which makes it the
 // picture's most expensive frame, so it is drawn every MIRROR_EVERY-th frame
 // and its image kept in between: the sea then reflects up to MIRROR_EVERY - 1
@@ -140,6 +154,10 @@ const sunWay = new THREE.Vector3();
 const moonWay = new THREE.Vector3();
 let model = null;
 const clock = new THREE.Clock();
+// The one model loader, made on the first load and kept for the rest: the Draco
+// decoder behind it starts its workers on that first load (see modelLoader), so a
+// new loader per model would leave a worker pool behind each time.
+let loader = null;
 // The model's load, kept so it is fetched once whatever the number of shows.
 let loading = null;
 let loadedUrl = null;
@@ -1329,12 +1347,25 @@ function makeNavLights(box, ahead) {
   return group;
 }
 
+// The model's reader, made once for the page: a Draco-compressed model has its
+// DRACOLoader preload, which starts a pool of decoder workers, and one pool is the
+// reason the loader is kept here rather than built anew in each load.
+function modelLoader() {
+  if (!loader) {
+    const draco = new DRACOLoader();
+    draco.setDecoderPath(DRACO_DECODERS);
+    loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
+  }
+  return loader;
+}
+
 function load(url) {
   if (loading && loadedUrl === url) {
     return loading;
   }
   loadedUrl = url;
-  loading = new GLTFLoader()
+  loading = modelLoader()
     .loadAsync(url)
     .then((gltf) => {
       if (rig) {
@@ -1365,7 +1396,14 @@ function load(url) {
     .catch((error) => {
       loading = null;
       loadedUrl = null;
-      throw new Error("The ship model could not be loaded" + (error && error.message ? ": " + error.message : "."));
+      // Named by url: which model is shown is a hand-edit in the template, so the
+      // file that failed — a wrong name, a model the loader cannot read — is the
+      // first thing the reader needs.
+      throw new Error(
+        "The ship model could not be loaded" +
+          (url ? " (" + url + ")" : "") +
+          (error && error.message ? ": " + error.message : ".")
+      );
     });
   return loading;
 }
