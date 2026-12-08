@@ -20,7 +20,7 @@ The SRS states each hand between them as a requirement — MDG produces data tha
 transferred to model construction (DSM-MDG req 1), SCG prepares synthetic data for transfer to
 ADM (DSM-SCG req 7), ADM obtains its inputs from FDM and from SCG (DSM-ADM req 2–3), SMM makes
 the Core System Model and the Analytical Evaluation Data bound to it available to DVE
-(DSM-SMM req 16–17), and DVE interacts with the other five components (DSM-DVE req 1–2) —
+(DSM-SMM req 16–17), and DVE interacts with four of the six components (DSM-DVE req 1–2) —
 without saying how a component is structured inside or how a boundary is crossed. Every
 increment from Increment 1 onwards builds on that answer.
 
