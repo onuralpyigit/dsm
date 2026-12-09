@@ -12,7 +12,9 @@
     projects: "/api/projects",
     units: "/api/units/",
     run: "/api/mdg/run",
-    tasks: "/api/mdg/tasks/"
+    tasks: "/api/mdg/tasks/",
+    // The produced files of every context, open without a data source (Skip).
+    allFiles: "/api/mdg-files"
   };
 
   function unitVersionsUrl(unitName) {
@@ -37,6 +39,22 @@
   function mdgFilesUrl(selection, runId, suffix) {
     var base = selectionUrl(selection) + "/mdg-files";
     return runId ? base + "/" + encodeURIComponent(runId) + "/" + suffix : base;
+  }
+
+  /* One produced file's model or download: under the selection, or, once the
+   * sources were skipped, under the context the file itself belongs to. */
+  function fileUrl(file, suffix) {
+    if (!state.skipped) {
+      return mdgFilesUrl(state.selection, file.run_id, suffix);
+    }
+    return (
+      API.allFiles +
+      "/" + encodeURIComponent(file.project_id) +
+      "/" + encodeURIComponent(file.platform_id) +
+      "/" + encodeURIComponent(file.version_id) +
+      "/" + encodeURIComponent(file.run_id) +
+      "/" + suffix
+    );
   }
 
   /* The data sources this session must connect; `flag` is the field GET
@@ -73,6 +91,8 @@
       subtitle: "Select candidate versions, or produce with no change"
     },
     files: { title: "Model Setup Data", icon: "lucide-file-code", subtitle: "Open a previously produced file, upload one or produce a new one" },
+    // The files card once the sources were skipped: every context's files.
+    skippedFiles: { title: "Model Setup Data", icon: "lucide-file-code", subtitle: "Open a file of any context, or upload one" },
     // The run card: the product's name over the context line and the console.
     run: { title: "Model Setup Data" },
     model: { title: "Core System Model" },
@@ -135,6 +155,11 @@
     defaults: null,
     // Per source key: whether the server holds that connection.
     sources: {},
+    // The sources were skipped: the files card lists every context's files.
+    skipped: false,
+    // A file was uploaded while skipped: it brings its own context, so from
+    // then on every step up to the model reads as done, whatever card is open.
+    uploaded: false,
     selection: null,
     // The versions of the current project/platform as the database returned them.
     versions: null,
@@ -279,7 +304,7 @@
     if (name === "graph") {
       renderGraphTitle();
     } else {
-      renderHeader(HEADERS[name]);
+      renderHeader(HEADERS[name === "files" && state.skipped ? "skippedFiles" : name]);
     }
     renderStepper(name);
     el.card.setAttribute("data-view", name);
@@ -331,16 +356,23 @@
     if (current === -1) {
       return;
     }
-    var scoped = allConnected() && !!state.selection;
+    var scoped = allConnected() && !!state.selection && !state.skipped;
     el.stages.run.item.toggleAttribute("data-live", runIsLive());
     STAGES.forEach(function (key, index) {
+      // The steps before the current one always read as done, skipped or not.
       var drawn = index < current ? "done" : index === current ? "current" : "todo";
+      // An upload after a skip stands for every step up to the model: they stay done.
+      if (state.skipped && state.uploaded && drawn === "todo" && index <= STAGES.indexOf("model")) {
+        drawn = "done";
+      }
       el.stages[key].item.setAttribute("data-state", drawn);
       // Reachability: sources always, select once connected, the rest once a context is confirmed.
       var reachable =
         key === "sources" ||
-        (key === "select" && allConnected()) ||
-        (key === "model" || key === "graph" ? scoped && !!state.modelFile : scoped);
+        (state.skipped
+          ? key === "files" || ((key === "model" || key === "graph") && !!state.modelFile)
+          : (key === "select" && allConnected()) ||
+            (key === "model" || key === "graph" ? scoped && !!state.modelFile : scoped));
       el.stages[key].button.disabled = !reachable;
     });
   }
@@ -422,6 +454,8 @@
       state.sources[source.key] = !!session[source.flag];
     });
     var saved = loadUserState(session.username);
+    state.skipped = !!saved.skipped;
+    state.uploaded = state.skipped && !!saved.uploaded;
     state.selection = saved.selection || null;
     // A run that no longer matches the saved selection is not shown.
     state.activeTask = tracks(saved.active_task, state.selection) ? saved.active_task : null;
@@ -504,6 +538,8 @@
       state.sources[source.key] = false;
     });
     state.selection = null;
+    state.skipped = false;
+    state.uploaded = false;
     state.versions = null;
     state.activeTask = null;
     state.lastRun = null;
@@ -522,6 +558,8 @@
       STATE_KEY_PREFIX + state.username,
       JSON.stringify({
         selection: state.selection,
+        skipped: state.skipped,
+        uploaded: state.uploaded,
         active_task: state.activeTask,
         last_run: state.lastRun,
         view: state.view,
@@ -578,6 +616,10 @@
         }
         adopt(session);
         ensureRunPoll();
+        if (state.skipped) {
+          resumeSkipped();
+          return;
+        }
         if (!allConnected()) {
           enterSources();
           return;
@@ -781,9 +823,50 @@
   function wireSources() {
     el.sourcesSubmit.addEventListener("click", function () {
       if (allConnected()) {
+        if (state.skipped) {
+          // The file the skipped card opened may be of another context.
+          state.skipped = false;
+          forgetFiles();
+        }
         enterSelect();
       }
     });
+    el.sourcesSkip.addEventListener("click", skipSources);
+  }
+
+  /* Skip: no source is needed to read the produced files, so the files card
+   * opens on every context's files, and an upload joins the context it names. */
+  function skipSources() {
+    if (!state.skipped) {
+      state.skipped = true;
+      forgetFiles();
+    }
+    enterFiles();
+  }
+
+  function forgetFiles() {
+    state.uploaded = false;
+    state.files = null;
+    state.modelFile = null;
+    state.model = null;
+  }
+
+  // Lands on the saved card of a session that skipped the sources.
+  function resumeSkipped() {
+    var saved = state.ui || {};
+    if (saved.view === "sources") {
+      return enterSources();
+    }
+    if (saved.model_file && (saved.view === "model" || saved.view === "graph")) {
+      return loadFiles().then(function () {
+        state.modelFile = fileByRun(saved.model_file);
+        if (!state.modelFile) {
+          return enterFiles();
+        }
+        return saved.view === "model" ? enterModel() : enterGraph();
+      });
+    }
+    return enterFiles();
   }
 
   /* ------------------------------------------------------------- context */
@@ -1395,8 +1478,20 @@
 
   function enterFiles() {
     setMessage("files", null, "");
+    renderFilesActions();
     showView("files");
     loadFiles();
+  }
+
+  // Skipped, nothing can be produced: Upload is the card's one action.
+  function renderFilesActions() {
+    var skipped = state.skipped;
+    el.filesPrimary.hidden = skipped;
+    el.filesUpload.classList.toggle("submit--ghost", !skipped);
+    el.filesUpload.classList.toggle("submit--compact", !skipped);
+    el.runFilesEmptyNote.textContent = skipped
+      ? "Upload a Model Setup Data file: it joins the context it names."
+      : "Start a production or upload a Model Setup Data file for this context.";
   }
 
   function enterRunConsole() {
@@ -1435,13 +1530,14 @@
   /* The files produced for this context, everyone's, read fresh on every visit (req 5). */
   function loadFiles() {
     var selection = state.selection;
-    if (!selection) {
+    var skipped = state.skipped;
+    if (!selection && !skipped) {
       return Promise.resolve();
     }
     renderFiles(state.files);
-    return request("GET", mdgFilesUrl(selection))
+    return request("GET", skipped ? API.allFiles : mdgFilesUrl(selection))
       .then(function (payload) {
-        if (state.selection !== selection) {
+        if (state.skipped !== skipped || (!skipped && state.selection !== selection)) {
           return;
         }
         state.files = payload.files || [];
@@ -1459,16 +1555,21 @@
   // A file produced elsewhere joins this context's files and opens like a picked one.
   function uploadFile(file) {
     var selection = state.selection;
-    if (!selection || !file) {
+    var skipped = state.skipped;
+    if ((!selection && !skipped) || !file) {
       return;
     }
     setMessage("files", null, "");
     setBusy(el.filesUpload, true, "Uploading", "Upload");
-    request("POST", mdgFilesUrl(selection), file)
+    // Skipped, the file is stored under the context it names itself.
+    request("POST", skipped ? API.allFiles : mdgFilesUrl(selection), file)
       .then(function (record) {
         setBusy(el.filesUpload, false, "Uploading", "Upload");
-        if (state.selection !== selection) {
+        if (state.skipped !== skipped || (!skipped && state.selection !== selection)) {
           return;
+        }
+        if (skipped) {
+          state.uploaded = true;
         }
         openFile(record);
       })
@@ -1510,6 +1611,12 @@
     main.appendChild(span("filerow__when", generatedAt(file.generated_at)));
     main.appendChild(span("filerow__by", file.produced_by || "unknown"));
     main.appendChild(span("filerow__scale", scaleSummary(file.scale)));
+    // Every context's files are listed once the sources were skipped: each names its own.
+    if (state.skipped) {
+      main.appendChild(
+        span("filerow__context", [file.project_id, file.platform_id, file.version_id].join(" / "))
+      );
+    }
     // A file produced with candidates says which (SRS DSM-MDG req 11).
     (file.candidates || []).forEach(function (candidate) {
       main.appendChild(span("units__badge", candidate.unit_name + " " + candidate.version));
@@ -2027,7 +2134,7 @@
     if (state.model) {
       return Promise.resolve(state.model);
     }
-    return request("GET", mdgFilesUrl(state.selection, runId, "model")).then(function (model) {
+    return request("GET", fileUrl(state.modelFile, "model")).then(function (model) {
       if (!state.modelFile || state.modelFile.run_id !== runId) {
         return undefined;
       }
@@ -2043,7 +2150,7 @@
       return;
     }
     var runId = state.modelFile.run_id;
-    el.modelDownload.href = mdgFilesUrl(state.selection, runId, "download");
+    el.modelDownload.href = fileUrl(state.modelFile, "download");
     showView("model");
 
     if (state.model) {

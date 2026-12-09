@@ -123,3 +123,43 @@ def test_resolve_refuses_paths_outside_the_workspace(tmp_path: Path):
     (tmp_path / ".._.._.._...json").write_text("{}", encoding="utf-8")
 
     assert _store(workspace).resolve("..", "..", "..", "..") is None
+
+
+def test_add_in_own_context_stores_the_file_under_the_context_it_names(tmp_path: Path):
+    store = _store(tmp_path)
+
+    record = store.add_in_own_context(_content(), seed.RUN_1)
+
+    path = tmp_path / seed.PROJECT / seed.PLATFORM / seed.VERSION / seed.RUN_1 / FILE_NAME
+    assert path.read_bytes() == _content()
+    assert (record.project_id, record.platform_id, record.version_id) == (seed.PROJECT, seed.PLATFORM, seed.VERSION)
+    assert store.list(seed.PROJECT, seed.PLATFORM, seed.VERSION) == [record]
+
+
+@pytest.mark.parametrize("content", [b"{not json", b"[]", _content(graph=None), json.dumps({"generated_at": "2026-09-02T00:00:00", "context": {}}).encode()])
+def test_add_in_own_context_refuses_content_that_is_not_a_model_setup_data_file(tmp_path: Path, content: bytes):
+    with pytest.raises(InvalidModelSetupData):
+        _store(tmp_path).add_in_own_context(content, seed.RUN_1)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_list_all_lists_every_selections_files_newest_first(tmp_path: Path):
+    store = _store(tmp_path)
+    _write(tmp_path, "run-old", "2026-09-01T09:00:00", version=seed.OLD_VERSION)
+    _write(tmp_path, seed.RUN_1, "2026-09-03T09:00:00")
+    added = store.add_in_own_context(_content(), seed.RUN_2)
+    (tmp_path / seed.PROJECT / seed.PLATFORM / seed.VERSION / "stray.json").write_text("{}", encoding="utf-8")
+
+    records = store.list_all()
+
+    assert [(r.version_id, r.run_id) for r in records] == [
+        (seed.VERSION, seed.RUN_1), (seed.VERSION, seed.RUN_2), (seed.OLD_VERSION, "run-old"),
+    ]
+    assert records[1] == added
+    for record in records:
+        assert store.resolve(record.project_id, record.platform_id, record.version_id, record.run_id) == record.path
+
+
+def test_list_all_of_an_absent_workspace_is_empty(tmp_path: Path):
+    assert _store(tmp_path / "absent").list_all() == []

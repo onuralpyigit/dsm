@@ -13,6 +13,7 @@ from mdg.domain.model_setup_data import (
     ModelSetupData,
     ModelSetupDataRecord,
     check_payload,
+    payload_context,
 )
 from mdg.domain.workspace import Workspace
 from mdg.ports.model_setup_data_store import IModelSetupDataStore
@@ -37,10 +38,7 @@ class FilesystemModelSetupDataStore(IModelSetupDataStore):
         return path
 
     def add(self, content: bytes, project_id: str, platform_id: str, version_id: str, run_id: str) -> ModelSetupDataRecord:
-        try:
-            payload = json.loads(content.decode("utf-8"))
-        except ValueError as exc:
-            raise InvalidModelSetupData("not a JSON file") from exc
+        payload = self._parse(content)
         check_payload(payload, project_id, platform_id, version_id)
         path = self._workspace.model_setup_data_file(project_id, platform_id, version_id, run_id)
         if not self._workspace.contains(path):
@@ -49,6 +47,29 @@ class FilesystemModelSetupDataStore(IModelSetupDataStore):
         path.write_bytes(content)
         logger.info("model setup data: added %s as run %s", path.name, run_id)
         return ModelSetupDataRecord.from_payload(payload, run_id, project_id, platform_id, version_id, path)
+
+    def add_in_own_context(self, content: bytes, run_id: str) -> ModelSetupDataRecord:
+        project_id, platform_id, version_id = payload_context(self._parse(content))
+        return self.add(content, project_id, platform_id, version_id, run_id)
+
+    def list_all(self) -> List[ModelSetupDataRecord]:
+        root = self._workspace.root
+        if not root.is_dir():
+            return []
+        records = []
+        # <root>/<project>/<platform>/<version>/<run_id>/<file>.json
+        for path in sorted(root.glob("*/*/*/*/*.json")):
+            run_dir = path.parent
+            version_dir = run_dir.parent
+            platform_dir = version_dir.parent
+            ids = self._ids_of(path, run_dir.name, (platform_dir.parent.name, platform_dir.name, version_dir.name))
+            if ids is None:
+                continue
+            record = self._read(path, run_dir.name, *ids)
+            if record is not None:
+                records.append(record)
+        records.sort(key=lambda r: r.generated_at or "", reverse=True)
+        return records
 
     def list(self, project_id: str, platform_id: str, version_id: str) -> List[ModelSetupDataRecord]:
         selection_dir = self._workspace.selection_dir(project_id, platform_id, version_id)
@@ -69,6 +90,27 @@ class FilesystemModelSetupDataStore(IModelSetupDataStore):
             logger.warning("model setup data: %r resolves outside the workspace", run_id)
             return None
         return path if path.is_file() else None
+
+    @staticmethod
+    def _parse(content: bytes):
+        try:
+            return json.loads(content.decode("utf-8"))
+        except ValueError as exc:
+            raise InvalidModelSetupData("not a JSON file") from exc
+
+    def _ids_of(self, path: Path, run_id: str, dir_ids):
+        """The selection a stored file lies under: the ids its own context names
+        when they lead back to it, else its directories' names; None for a file
+        that is not where a run's file would be."""
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            ids = payload_context(payload)
+        except (OSError, ValueError):
+            ids = None
+        for candidate in (ids, dir_ids):
+            if candidate is not None and self._workspace.model_setup_data_file(*candidate, run_id) == path:
+                return candidate
+        return None
 
     @staticmethod
     def _read(path: Path, run_id: str, project_id: str, platform_id: str, version_id: str) -> Optional[ModelSetupDataRecord]:

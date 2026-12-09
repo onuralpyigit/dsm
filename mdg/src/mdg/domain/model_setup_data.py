@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from mdg.domain.acquired_file import AcquiredFile
 from mdg.domain.error_record import ErrorRecord
@@ -60,9 +60,10 @@ class InvalidModelSetupData(ValueError):
 _CONTEXT_IDS = (("project", "project_id"), ("platform", "platform_id"), ("version", "version_id"))
 
 
-def check_payload(payload: Any, project_id: str, platform_id: str, version_id: str) -> None:
-    """Raises InvalidModelSetupData unless the payload has the shape of a Model
-    Setup Data file (req 19) and its context is the selection."""
+def payload_context(payload: Any) -> Tuple[str, str, str]:
+    """The (project_id, platform_id, version_id) a Model Setup Data file names
+    as its context; raises InvalidModelSetupData unless the payload has the
+    shape of a Model Setup Data file (req 19)."""
     if not isinstance(payload, dict):
         raise InvalidModelSetupData("not a Model Setup Data file: a JSON object is expected")
     if not isinstance(payload.get("generated_at"), str) or not payload["generated_at"]:
@@ -85,6 +86,13 @@ def check_payload(payload: Any, project_id: str, platform_id: str, version_id: s
     for key in ("acquired_files", "errors"):
         if key in payload and not isinstance(payload[key], list):
             raise InvalidModelSetupData(f"not a Model Setup Data file: '{key}' must be a list")
+    return ids[0], ids[1], ids[2]
+
+
+def check_payload(payload: Any, project_id: str, platform_id: str, version_id: str) -> None:
+    """Raises InvalidModelSetupData unless the payload has the shape of a Model
+    Setup Data file (req 19) and its context is the selection."""
+    ids = list(payload_context(payload))
     if ids != [project_id, platform_id, version_id]:
         raise InvalidModelSetupData(
             f"file is for {'/'.join(ids)}, not the selected {project_id}/{platform_id}/{version_id}"
