@@ -98,8 +98,9 @@
     storm: { conditions: ["clouds", "rain", "lightning"], sea: "rough", why: "A storm brings a rough sea" }
   };
   var SEA_TITLES = { calm: "Calm", choppy: "Choppy", rough: "Rough" };
-  // The 3D ship's hull: seen through, showing the hardware inside, or as built.
-  var HULL_TITLES = { xray: "X-ray", ship: "Ship" };
+  // The 3D ship's hull: seen through, showing the hardware inside, or solid,
+  // as built. ("ship" stays the key: it is saved with the rest of the state.)
+  var HULL_TITLES = { xray: "X-ray", ship: "Solid" };
   var SEAS = { calm: [], choppy: ["wind"], rough: ["wind", "rough"] };
   // The single weather of earlier versions, as time, weather and sea.
   var OLD_WEATHERS = {
@@ -2653,7 +2654,27 @@
       return;
     }
     var sea = effectiveSea();
-    el.shipSceneSummary.textContent = [TIME_TITLES[state.timeOfDay], WEATHER_TITLES[state.weather], SEA_TITLES[sea]].join(" · ");
+    // Each part holds every title it can show, stacked, with only the one on
+    // show visible: the button keeps its width as the scene changes, so the
+    // dock does not reflow (or wrap) under the pointer.
+    el.shipSceneSummary.textContent = "";
+    [[TIME_TITLES, state.timeOfDay], [WEATHER_TITLES, state.weather], [SEA_TITLES, sea]].forEach(function (part, i) {
+      if (i) {
+        el.shipSceneSummary.appendChild(document.createTextNode(" · "));
+      }
+      var cell = document.createElement("span");
+      cell.className = "scene3d__part";
+      Object.keys(part[0]).forEach(function (key) {
+        var title = document.createElement("span");
+        title.textContent = part[0][key];
+        if (key !== part[1]) {
+          title.className = "scene3d__off";
+          title.setAttribute("aria-hidden", "true");
+        }
+        cell.appendChild(title);
+      });
+      el.shipSceneSummary.appendChild(cell);
+    });
     el.shipHull.appendChild(weatherGroup("Hull", "data-hull", HULL_TITLES, state.hull, function (key) {
       return key === "xray" ? "See the hardware through the hull" : "Show the ship as built";
     }));
