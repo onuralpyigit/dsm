@@ -359,15 +359,11 @@
     var scoped = allConnected() && !!state.selection && !state.skipped;
     el.stages.run.item.toggleAttribute("data-live", runIsLive());
     STAGES.forEach(function (key, index) {
+      // The steps before the current one always read as done, skipped or not.
       var drawn = index < current ? "done" : index === current ? "current" : "todo";
-      if (state.skipped && state.uploaded) {
-        // An upload stands for every step up to the model: they stay done.
-        if (drawn === "todo" && index <= STAGES.indexOf("model")) {
-          drawn = "done";
-        }
-      } else if (state.skipped && drawn === "done" && key !== "files" && key !== "model") {
-        // Skipped, only the files and the model were visited: the rest never reads as done.
-        drawn = "todo";
+      // An upload after a skip stands for every step up to the model: they stay done.
+      if (state.skipped && state.uploaded && drawn === "todo" && index <= STAGES.indexOf("model")) {
+        drawn = "done";
       }
       el.stages[key].item.setAttribute("data-state", drawn);
       // Reachability: sources always, select once connected, the rest once a context is confirmed.
