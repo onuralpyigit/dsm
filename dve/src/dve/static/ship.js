@@ -54,6 +54,15 @@ const DRACO_DECODERS = new URL("./vendor/three/libs/draco/gltf/", import.meta.ur
 // and its image kept in between: the sea then reflects up to MIRROR_EVERY - 1
 // frames ago. One restores it with 1.
 const MIRROR_EVERY = 3;
+// While the camera is still, the mirror only has the ship's sway and the
+// drifting cloud to follow, so it is drawn every MIRROR_IDLE-th frame.
+const MIRROR_IDLE = 10;
+// The mirror's size (px, square): the ripples blur it well past this.
+const MIRROR_SIZE = 256;
+// The cloud's texture: layered noise, worked out once into a tile this many
+// pixels square that holds this many of its coarsest cells across, and read
+// from it per pixel rather than worked out per pixel each frame.
+const CLOUD_TILE = { size: 512, cells: 16, octaves: 5 };
 // The picture is drawn at this share of the stage's CSS pixels and stretched
 // back up by the browser: a software rasteriser pays for every pixel of the sea
 // and sky, and they fill the whole stage, so the number of pixels is what it
@@ -67,6 +76,12 @@ const RENDER_SCALE = 0.7;
 // two of a 60 Hz display's callbacks clear it outright instead of landing on its
 // boundary. 0 draws every frame the browser offers.
 const FRAME_MS = 30;
+// Left alone (no hand on the camera, no orbit, flight or glide, no call from
+// the page) for IDLE_AFTER ms, the picture draws once per FRAME_MS_IDLE
+// instead: the swell, the rain and the snow move on as before, in coarser
+// steps. Any of those wakes it at once.
+const FRAME_MS_IDLE = 50;
+const IDLE_AFTER = 3000;
 // The orbit's pace, in OrbitControls' autoRotateSpeed: 2 is a turn every 30
 // seconds, so 0.75 is one every 80.
 const ORBIT_SPEED = 0.75;
@@ -80,7 +95,7 @@ const HERO_PITCH = deg(5);
 const SHIP_FILL = 0.95;
 // The sun: low, behind the ship as the hero camera sees it, this far off
 // the line of sight so its glitter path runs beside the hull, not through it.
-const SUN_ELEVATION = deg(4);
+const SUN_ELEVATION = deg(12);
 const SUN_OFFSET = deg(25);
 // The glide: from this far round, this high and this many times the hero
 // distance, over this many milliseconds.
@@ -166,8 +181,14 @@ let frame = 0;
 // The frame count the sea's mirror is kept to (see MIRROR_EVERY); `frame` is
 // the animation handle, not a count.
 let mirrorTick = 0;
+// The camera as the mirror was last drawn from, and whether something other
+// than the camera (the weather, the hull) has changed since.
+const mirroredFrom = new THREE.Matrix4();
+let mirrorStale = true;
 // When the picture was last drawn, in the animation clock (see FRAME_MS).
 let drawnAt = 0;
+// When something last asked for the full rate (see wake and FRAME_MS_IDLE).
+let wokenAt = 0;
 // The hero view worked out for the model.
 let hero = null;
 // The glide under way: { start, from, to } in orbit terms, or null.
@@ -204,8 +225,9 @@ function mount(node) {
   skyShader = new Sky();
   skyShader.scale.setScalar(EXTENT);
   const air = skyShader.material.uniforms;
-  air.turbidity.value = 10;
-  air.rayleigh.value = 2.5;
+  // Tuned to the clear day's blue dome, whose reflections it bakes.
+  air.turbidity.value = 2;
+  air.rayleigh.value = 1.5;
   air.mieCoefficient.value = 0.005;
   air.mieDirectionalG.value = 0.85;
   scene.add(skyShader);
@@ -226,8 +248,8 @@ function mount(node) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   });
   water = new Water(new THREE.PlaneGeometry(EXTENT, EXTENT), {
-    textureWidth: 512,
-    textureHeight: 512,
+    textureWidth: MIRROR_SIZE,
+    textureHeight: MIRROR_SIZE,
     waterNormals: normals,
     sunDirection: new THREE.Vector3(),
     sunColor: 0xffe2b8,
@@ -253,6 +275,7 @@ function mount(node) {
   // The camera stays above the sea.
   controls.maxPolarAngle = deg(88);
   // The first touch ends the glide: the user has the ship from then on.
+  controls.addEventListener("change", wake);
   controls.addEventListener("start", () => {
     flight = null;
     glide = null;
@@ -308,123 +331,138 @@ const WATER_LOOKS = {
   stormNight: { floor: 0, diffuse: 0, shiny: 30, spec: 0.3, glint: 0.04, size: 2, distortion: 4 }
 };
 
-// The skies, each setting the exposure, the reflections (a baked sky, or a
+// The light of each time of day, shared by every sky of that time so all
+// weathers are lit alike: the exposure, the key light's colour (the sun or
+// the moon, seen through whatever sky) and the colour it lays on the sea.
+// A weather's darkness comes from its sky's colours and its lights'
+// strengths, stepping down from clear through cloud, snow, fog and rain to
+// storm.
+const LIGHT = {
+  day: { exposure: 0.8, key: 0xf4eee4, sea: 0xdcdcd6 },
+  night: { exposure: 1.15, key: 0x9aaad0, sea: 0x7f8fb4 }
+};
+
+// The skies, each setting the reflections (a baked sky, or a
 // flat grey given as a colour), the key light (towards the sun, the moon or
 // straight overhead), the sky fill, the light on the camera's side, the
-// sea's colours, the sky dome's colours (none for the clear day: the Sky
-// shader draws it) and the haze at the horizon, in the dome's horizon
+// sea's colours, the sky dome's colours (none: the Sky shader draws it)
+// and the haze at the horizon, in the dome's horizon
 // colour so sea and sky meet without a line. compose picks one from the
 // time of day, clouds, fog and lightning.
 const SKIES = {
   clearDay: {
-    env: "day", exposure: 0.55, envIntensity: 1, front: 0, see: 0.35,
-    key: { way: "sun", color: 0xffd9a8, intensity: 2.2 },
+    env: "day", envIntensity: 0.75, front: 0, see: 0.35,
+    key: { way: "sun", intensity: 1.5 },
     fill: { sky: 0xbcd6ff, ground: 0x0b2233, intensity: 0.8 },
-    sea: { light: 0xffe2b8, body: 0x001e2a },
-    dome: null, haze: 0
+    sea: { body: 0x033a58 },
+    // A clear blue sky, deep overhead and pale at the horizon, over a blue
+    // sea: the Sky shader, which only bakes the reflections now, is grey at
+    // the horizon the camera sees.
+    dome: { zenith: 0x144c8f, horizon: 0x7fa6c6, glow: 0xd6d0c4, curve: 0.6 },
+    haze: 0
   },
   clearNight: {
-    env: "night", exposure: 1.1, envIntensity: 1.4, front: 1.3, see: 0.4,
-    key: { way: "moon", color: 0xaabfff, intensity: 0.9 },
+    env: "night", envIntensity: 1.4, front: 1.3, see: 0.4,
+    key: { way: "moon", intensity: 0.9 },
     fill: { sky: 0x2a3d66, ground: 0x000000, intensity: 0.6 },
-    sea: { light: 0x9fb4e0, body: 0x00060c },
+    sea: { body: 0x00060c },
     dome: { zenith: 0x01040b, horizon: 0x14233d, glow: 0x2c3f63 },
     haze: 0
   },
   // An overcast by day: the low sun a bright smudge behind the cloud,
   // whose texture shows, lit on the sun's side; its light soft from there.
   overcastDay: {
-    env: "cloudDay", exposure: 0.8, envIntensity: 1, front: 0.4, see: 0.6,
-    key: { way: "sun", color: 0xe0dcd4, intensity: 0.8 },
-    fill: { sky: 0xb4c0cc, ground: 0x283036, intensity: 1.5 },
-    sea: { light: 0xa8a49c, body: 0x0a1519 },
-    dome: { zenith: 0x58616a, horizon: 0x98a1a9, glow: 0x8c867a, curve: 1, disc: 0, clouds: 1 },
+    env: "cloudDay", envIntensity: 1, front: 0.4, see: 0.6,
+    key: { way: "sun", intensity: 0.8 },
+    fill: { sky: 0xb8cad2, ground: 0x243238, intensity: 1.5 },
+    sea: { body: 0x0c262e },
+    dome: { zenith: 0x5c707a, horizon: 0x8ea2ab, glow: 0xb0c0c6, curve: 1, disc: 0, clouds: 1 },
     haze: 0.0035
   },
   // Rain by day: a lower, darker deck, the sun barely through, the distance
   // closed in.
   rainDay: {
-    env: "cloudDay", exposure: 0.8, envIntensity: 0.75, front: 0.4, see: 0.9,
-    key: { way: "sun", color: 0xc8ccd0, intensity: 0.5 },
-    fill: { sky: 0x98a4b0, ground: 0x1e2428, intensity: 1.3 },
-    sea: { light: 0x6a6e72, body: 0x061014 },
-    dome: { zenith: 0x363e46, horizon: 0x69727a, glow: 0x46443f, curve: 1.2, disc: 0, clouds: 1 },
+    env: "cloudDay", envIntensity: 0.8, front: 0.4, see: 0.9,
+    key: { way: "sun", intensity: 0.55 },
+    fill: { sky: 0xa4b8c0, ground: 0x1e2a2e, intensity: 1.4 },
+    sea: { body: 0x0a2129 },
+    dome: { zenith: 0x3e5059, horizon: 0x74878f, glow: 0x8a9a9f, curve: 1.2, disc: 0, clouds: 1 },
     haze: 0.005
   },
   // Snow by day: a pale, even deck, brighter and flatter than rain.
   snowDay: {
-    env: "cloudDay", exposure: 0.8, envIntensity: 1.15, front: 0.5, see: 0.6,
-    key: { way: "sun", color: 0xe6ebf0, intensity: 0.6 },
-    fill: { sky: 0xd0d8e0, ground: 0x3a4248, intensity: 1.8 },
-    sea: { light: 0x9aa2aa, body: 0x0e1a1f },
-    dome: { zenith: 0x78818a, horizon: 0xaab2b9, glow: 0x6a6a68, curve: 0.9, disc: 0, clouds: 0.5 },
+    env: "cloudDay", envIntensity: 1.15, front: 0.5, see: 0.6,
+    key: { way: "sun", intensity: 0.6 },
+    fill: { sky: 0xd6e2e7, ground: 0x34444a, intensity: 1.8 },
+    sea: { body: 0x12303a },
+    dome: { zenith: 0x7f929b, horizon: 0xb3c3ca, glow: 0xa8bac2, curve: 0.9, disc: 0, clouds: 0.5 },
     haze: 0.0042
   },
   // A moonlit overcast: the moon a bright smudge behind the cloud, which
   // shows its texture, lit on the moon's side; its light soft from there.
   overcastNight: {
-    env: "cloudNight", exposure: 1.1, envIntensity: 1.2, front: 1.1, see: 0.5,
-    key: { way: "moon", color: 0x9aaad0, intensity: 0.45 },
-    fill: { sky: 0x2a3650, ground: 0x020406, intensity: 0.6 },
-    sea: { light: 0x7f8fb4, body: 0x00050a },
-    dome: { zenith: 0x030408, horizon: 0x0c121d, glow: 0x5a6c94, curve: 0.9, disc: 0, clouds: 1 },
+    env: "cloudNight", envIntensity: 1.2, front: 1.1, see: 0.5,
+    key: { way: "moon", intensity: 0.45 },
+    fill: { sky: 0x2c3a56, ground: 0x02040a, intensity: 0.65 },
+    sea: { body: 0x02060e },
+    dome: { zenith: 0x121e30, horizon: 0x283a58, glow: 0x5a6c94, curve: 0.9, disc: 0, clouds: 1 },
     haze: 0.0012
   },
   // Storm clouds: the overcast darkened by a storm cell (clouds with lightning).
   stormDay: {
-    env: 0x353d44, exposure: 0.75, envIntensity: 0.8, front: 0.4, see: 1.0,
-    key: { way: "overhead", color: 0xb8c4d0, intensity: 0.45 },
-    fill: { sky: 0x8a97a4, ground: 0x15191c, intensity: 1.2 },
-    sea: { light: 0x3a4046, body: 0x040a0d },
-    dome: { zenith: 0x1a2026, horizon: 0x353d44, glow: 0x101010, curve: 1.4, disc: 0, clouds: 1 },
+    env: 0x4a5860, envIntensity: 0.9, front: 0.5, see: 1.0,
+    key: { way: "overhead", intensity: 0.7 },
+    fill: { sky: 0x9aacb5, ground: 0x182226, intensity: 1.5 },
+    sea: { body: 0x081a20 },
+    dome: { zenith: 0x3a4a54, horizon: 0x6a7c85, glow: 0x52646c, curve: 1.3, disc: 0, clouds: 1 },
     haze: 0.0045
   },
   // A storm by night: the moon gone, the cloud deck black but for the
   // lightning, which shows its shape.
   stormNight: {
-    env: "cloudNight", exposure: 1.1, envIntensity: 0.7, front: 1.2, see: 0.7,
-    key: { way: "overhead", color: 0x7d8ca6, intensity: 0.25 },
-    fill: { sky: 0x1a2230, ground: 0x010203, intensity: 0.5 },
-    sea: { light: 0x3a4660, body: 0x000307 },
-    dome: { zenith: 0x010204, horizon: 0x070a11, glow: 0x0b111e, curve: 1.4, disc: 0, clouds: 1 },
+    env: "cloudNight", envIntensity: 0.9, front: 1.3, see: 0.8,
+    key: { way: "overhead", intensity: 0.4 },
+    fill: { sky: 0x26344c, ground: 0x02040a, intensity: 0.7 },
+    sea: { body: 0x01050c },
+    dome: { zenith: 0x101c30, horizon: 0x223250, glow: 0x34486c, curve: 1.2, disc: 0, clouds: 1 },
     haze: 0.0045
   },
   // Rain by night: a heavier deck than the overcast, the moon only a dim
   // glow, the distance closed in.
   rainNight: {
-    env: "cloudNight", exposure: 1.1, envIntensity: 0.9, front: 1, see: 0.65,
-    key: { way: "moon", color: 0x8a9abf, intensity: 0.3 },
-    fill: { sky: 0x222c40, ground: 0x020305, intensity: 0.55 },
-    sea: { light: 0x5a6a8c, body: 0x00040a },
-    dome: { zenith: 0x020307, horizon: 0x0a0f18, glow: 0x2a3550, curve: 1, disc: 0, clouds: 1 },
+    env: "cloudNight", envIntensity: 0.9, front: 1.1, see: 0.65,
+    key: { way: "moon", intensity: 0.35 },
+    fill: { sky: 0x24324c, ground: 0x02040a, intensity: 0.6 },
+    sea: { body: 0x02060e },
+    dome: { zenith: 0x0a1220, horizon: 0x1a2840, glow: 0x3a4e72, curve: 1, disc: 0, clouds: 1 },
     haze: 0.004
   },
   // Snow by night: low even cloud scattering what light there is, so paler
   // and flatter than rain, the falling flakes closing the distance.
   snowNight: {
-    env: "cloudNight", exposure: 1.1, envIntensity: 1.4, front: 1.7, see: 0.5,
-    key: { way: "moon", color: 0xa8b6d8, intensity: 0.35 },
-    fill: { sky: 0x34405a, ground: 0x0a0d14, intensity: 0.8 },
-    sea: { light: 0x6a7a9c, body: 0x01060c },
-    dome: { zenith: 0x080b12, horizon: 0x182030, glow: 0x3a4866, curve: 1.1, disc: 0, clouds: 0.55 },
+    env: "cloudNight", envIntensity: 1.4, front: 1.7, see: 0.5,
+    key: { way: "moon", intensity: 0.35 },
+    fill: { sky: 0x34445e, ground: 0x0a0d14, intensity: 0.8 },
+    sea: { body: 0x02060e },
+    dome: { zenith: 0x0e1828, horizon: 0x223250, glow: 0x4a6088, curve: 1.1, disc: 0, clouds: 0.55 },
     haze: 0.004
   },
-  // Fog under an otherwise clear sky: a pale veil by day, a dark one by night.
+  // Fog under an otherwise clear sky: a cool blue-grey sea fog over teal
+  // water by day; by night a blue veil, the moon glowing through it.
   fogDay: {
-    env: "cloudDay", exposure: 0.75, envIntensity: 1.1, front: 0.3, see: 0.8,
-    key: { way: "sun", color: 0xe8e4dc, intensity: 0.6 },
-    fill: { sky: 0xd7dee4, ground: 0x3b4248, intensity: 1.8 },
-    sea: { light: 0x8a8882, body: 0x14232a },
-    dome: { zenith: 0x8f989e, horizon: 0xb4bcc1, glow: 0x6e685c, curve: 0.8, disc: 0, clouds: 0 },
+    env: "cloudDay", envIntensity: 1.1, front: 0.3, see: 0.8,
+    key: { way: "sun", intensity: 0.6 },
+    fill: { sky: 0xc9d8de, ground: 0x2b3a40, intensity: 1.8 },
+    sea: { body: 0x0e2a33 },
+    dome: { zenith: 0x6f8590, horizon: 0x9fb3bc, glow: 0xc8d4d8, curve: 0.8, disc: 0, clouds: 0 },
     haze: 0.0015
   },
-  // Fog by night: a dark blue veil, the moon a glow above it.
   fogNight: {
-    env: "cloudNight", exposure: 1.1, envIntensity: 1, front: 1.3, see: 0.65,
-    key: { way: "moon", color: 0x8a9abf, intensity: 0.3 },
+    env: "cloudNight", envIntensity: 1, front: 1.3, see: 0.65,
+    key: { way: "moon", intensity: 0.3 },
     fill: { sky: 0x26324a, ground: 0x03050a, intensity: 0.6 },
-    sea: { light: 0x4a5878, body: 0x00040a },
-    dome: { zenith: 0x0a0f18, horizon: 0x121a28, glow: 0x26324a, curve: 0.8, disc: 0, clouds: 0 },
+    sea: { body: 0x02060e },
+    dome: { zenith: 0x101a2a, horizon: 0x24344c, glow: 0x4a6088, curve: 0.8, disc: 0, clouds: 0 },
     haze: 0.0015
   }
 };
@@ -527,7 +565,11 @@ function tuneWater(sea) {
       object.visible = false;
     });
     const restore = dimForMirror();
+    const sky = night.dome.material.uniforms;
+    const cloudiness = sky.clouds.value;
+    sky.clouds.value *= weather.time === "night" ? MIRROR_CLOUDS.night : MIRROR_CLOUDS.day;
     mirror.apply(this, args);
+    sky.clouds.value = cloudiness;
     restore();
     hidden.forEach((object) => {
       object.visible = true;
@@ -540,9 +582,12 @@ function tuneWater(sea) {
   // the sea, so a stale mirror is a state the water shader has to keep.
   const mirrored = sea.onBeforeRender;
   sea.onBeforeRender = function (...args) {
-    if (mirrorTick % MIRROR_EVERY !== 0) {
+    const moving = mirrorStale || !mirroredFrom.equals(camera.matrixWorld);
+    if (mirrorTick % (moving ? MIRROR_EVERY : MIRROR_IDLE) !== 0) {
       return;
     }
+    mirrorStale = false;
+    mirroredFrom.copy(camera.matrixWorld);
     mirrored.apply(this, args);
   };
 }
@@ -550,38 +595,66 @@ function tuneWater(sea) {
 // What the sea does not reflect (see tuneWater).
 const unmirrored = [];
 
-// How strongly the x-ray hull shows in the sea's mirror, against 1 on the
-// ship itself: a hint of the ship under it, not a second ship.
-const MIRROR_XRAY = 0.35;
+// How strongly the ship shows in the sea's mirror, against 1 on the ship
+// itself, by day and by night, the x-ray and the hull as built alike: a
+// hint of it under the hull that sits it in the water, not a second ship.
+// Lower by night, when the ship far outshines the dark sea and the moon's
+// glint on the water lifts it.
+const MIRROR_SHIP = { day: 0.1, night: 0.03 };
+// How much of a cloudy sky's cloud the sea mirrors, by day and by night:
+// mirrored whole, the cloud lays a smeared sheet over the sea, by night a
+// pale one brighter than the sky above it; by day a trace keeps the texture.
+const MIRROR_CLOUDS = { day: 0.35, night: 0 };
 
-// Dims the x-ray ship for the mirror's drawing, by day and by night: the hull
-// and its edge lines at MIRROR_XRAY, the hardware left out (solid, it would
-// reflect at full strength). Returns what puts them back. The hull as built
-// (the x-ray off) reflects as it is.
+// The hull's own materials as the mirror draws them: a see-through copy of
+// each, made once (see dimForMirror).
+const mirrorMaterials = new Map();
+
+// Dims the ship for the mirror's drawing to MIRROR_SHIP, the hardware left
+// out. Returns what puts it back.
 function dimForMirror() {
-  const kit = hw && hw.group.visible ? hw.group : null;
-  const lines = xrayEdges && xray ? xrayEdges.material : null;
-  const opacity = lines ? lines.opacity : 0;
-  if (kit) {
-    kit.visible = false;
+  if (!model || !model.visible) {
+    return () => {};
   }
-  if (lines) {
-    lines.opacity = opacity * MIRROR_XRAY;
-  }
-  if (xrayMaterial) {
-    xrayMaterial.uniforms.fade.value = MIRROR_XRAY;
-  }
-  return () => {
+  const strength = weather.time === "night" ? MIRROR_SHIP.night : MIRROR_SHIP.day;
+  if (xray && hw && xrayMaterial && xrayEdges) {
+    const kit = hw.group.visible ? hw.group : null;
     if (kit) {
-      kit.visible = true;
+      kit.visible = false;
     }
-    if (lines) {
+    // The depth pass that hides the far side's lines would clip the
+    // reflection. The lines stay: they are most of the cyan the sea shows.
+    const lines = xrayEdges.material;
+    const opacity = lines.opacity;
+    xrayEdges.depth.forEach((mesh) => (mesh.visible = false));
+    lines.opacity = opacity * strength;
+    xrayMaterial.uniforms.fade.value = strength;
+    return () => {
+      if (kit) {
+        kit.visible = true;
+      }
+      xrayEdges.depth.forEach((mesh) => (mesh.visible = true));
       lines.opacity = opacity;
-    }
-    if (xrayMaterial) {
       xrayMaterial.uniforms.fade.value = 1;
+    };
+  }
+  // The hull as built: each mesh swapped to a faded copy of its material.
+  const swapped = [];
+  model.traverse((node) => {
+    if (!node.isMesh || node.userData.xrayEdge || !node.material || Array.isArray(node.material)) {
+      return;
     }
-  };
+    let faded = mirrorMaterials.get(node.material);
+    if (!faded) {
+      faded = node.material.clone();
+      faded.transparent = true;
+      mirrorMaterials.set(node.material, faded);
+    }
+    faded.opacity = node.material.opacity * strength;
+    swapped.push([node, node.material]);
+    node.material = faded;
+  });
+  return () => swapped.forEach(([node, material]) => (node.material = material));
 }
 
 // A soft round glow, white on transparent, for the moon and the lamps.
@@ -619,6 +692,54 @@ function glowSprite(color, scale, opacity) {
   );
   sprite.scale.setScalar(scale);
   return sprite;
+}
+
+// The cloud's texture (see CLOUD_TILE): value noise, smoothly blended
+// between random values on a lattice, in layers each twice as fine and half
+// as strong; every layer wraps round the tile, so it repeats without a seam.
+function cloudTexture() {
+  const { size, cells, octaves } = CLOUD_TILE;
+  const hash = (x, y) => {
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const ease = (t) => t * t * (3 - 2 * t);
+  const data = new Uint8Array(size * size * 4);
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      let sum = 0;
+      let amp = 0.5;
+      for (let o = 0; o < octaves; o++) {
+        const period = cells << o;
+        const x = (px / size) * period;
+        const y = (py / size) * period;
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = ease(x - ix);
+        const fy = ease(y - iy);
+        const x1 = (ix + 1) % period;
+        const y1 = (iy + 1) % period;
+        const seed = o * 7919;
+        const a = hash(ix + seed, iy);
+        const b = hash(x1 + seed, iy);
+        const c = hash(ix + seed, y1);
+        const d = hash(x1 + seed, y1);
+        sum += (a + (b - a) * fx + (c - a + (a - b - c + d) * fx) * fy) * amp;
+        amp *= 0.5;
+      }
+      const i = (py * size + px) * 4;
+      data[i] = data[i + 1] = data[i + 2] = Math.round(sum * 255);
+      data[i + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 // The night sky's furniture: stars over the upper sky and the moon, hidden
@@ -668,6 +789,7 @@ function makeNight() {
         disc: { value: 1 },
         // How much cloud texture the sky shows, 0 to 1, drifting on time.
         clouds: { value: 0 },
+        cloudMap: { value: cloudTexture() },
         time: { value: 0 },
         // A lightning flash lighting the clouds, 0 to 1.
         flash: { value: 0 },
@@ -694,27 +816,9 @@ function makeNight() {
         uniform float mapped;
         uniform float disc;
         uniform float clouds;
+        uniform sampler2D cloudMap;
         uniform float time;
         varying vec3 vWay;
-        float hash(vec2 p) {
-          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-        }
-        float noise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        float fbm(vec2 p) {
-          float sum = 0.0;
-          float amp = 0.5;
-          for (int i = 0; i < 5; i++) {
-            sum += noise(p) * amp;
-            p = p * 2.03 + vec2(17.0, 9.0);
-            amp *= 0.5;
-          }
-          return sum;
-        }
         void main() {
           vec3 way = normalize(vWay);
           float up = clamp(way.y, 0.0, 1.0);
@@ -732,7 +836,7 @@ function makeNight() {
             // A cloud deck overhead, seen in perspective: its texture
             // flattens toward the horizon, where it would only shimmer.
             vec2 deck = way.xz / max(way.y, 0.04) * 1.6 + vec2(time * 0.012, time * 0.004);
-            float n = fbm(deck);
+            float n = texture2D(cloudMap, deck / ${CLOUD_TILE.cells.toFixed(1)}).r;
             thick = smoothstep(0.3, 0.75, n);
             fade = smoothstep(0.0, 0.25, up) * clouds;
             // Thick cloud darkens; thin cloud near the moon lets it through,
@@ -947,8 +1051,9 @@ function applyWeather() {
   scene.fog = look.fog ? new THREE.FogExp2(look.fog.color, look.fog.density) : null;
   scene.environment = (typeof sky.env === "number" ? flatEnvs[look.skyName] : sky.env === "day" ? dayEnv : patchedEnv(sky.env)).texture;
   scene.environmentIntensity = sky.envIntensity;
-  renderer.toneMappingExposure = sky.exposure;
-  xrayLook();
+  const lit = LIGHT[weather.time === "night" ? "night" : "day"];
+  renderer.toneMappingExposure = lit.exposure;
+  mirrorStale = true;
 
   // The lights.
   front.intensity = sky.front;
@@ -957,7 +1062,7 @@ function applyWeather() {
   seeing.color.set(weather.time === "night" ? 0x8fa4cc : 0xe6ecf4);
   const way = { sun: sunWay, moon: moonWay, overhead: OVERHEAD }[sky.key.way];
   light.position.copy(way).multiplyScalar(1000);
-  light.color.set(sky.key.color);
+  light.color.set(lit.key);
   light.intensity = sky.key.intensity;
   fill.color.set(sky.fill.sky);
   fill.groundColor.set(sky.fill.ground);
@@ -965,7 +1070,7 @@ function applyWeather() {
 
   // The sea.
   uniforms.sunDirection.value.copy(way);
-  uniforms.sunColor.value.set(sky.sea.light);
+  uniforms.sunColor.value.set(lit.sea);
   uniforms.waterColor.value.set(sky.sea.body);
   uniforms.floor_.value = look.sea.floor;
   uniforms.diffuseK.value = look.sea.diffuse;
@@ -1374,6 +1479,8 @@ function load(url) {
       // A new hull: its hardware, x-ray and framing are worked out afresh.
       disposeHardware();
       hullMaterials.clear();
+      mirrorMaterials.forEach((material) => material.dispose());
+      mirrorMaterials.clear();
       xrayEdges = null;
       hullFrame = null;
       model = gltf.scene;
@@ -1862,8 +1969,11 @@ const KIT = {
   // The radius the pointer finds a cable within.
   reach: 0.4
 };
-// The marks: the app's cyan, the selection in its mark yellow, and how dim
-// what is not picked goes.
+// The marks: the kit in white, so it stands apart from the x-ray hull's
+// cyan wire; the app's cyan for the deck plates (part of the hull) and for
+// what the pointer is on; the selection in its mark yellow; and how dim what
+// is not picked goes.
+const HW_KIT = 0xf2f7ff;
 const HW_CYAN = 0x22e6f5;
 const HW_MARK = 0xffd166;
 const HW_DIM = 0.14;
@@ -1884,9 +1994,34 @@ let hw = null;
 // and its edge lines.
 let xray = true;
 let xrayMaterial = null;
-// The x-ray by day (see xrayLook): the glass's tint where it faces the camera
-// and its rim where it turns away, how opaque each is, and the edge lines.
-const XRAY_DAY = { tint: 0x0a2a48, rim: 0x2fb4ff, face: 0.18, side: 0.65, line: 0x1a8fd6, lineOpacity: 0.5 };
+// The x-ray's one look, in any weather (after img/bg.jpeg): a cyan wire grid
+// over a dark smoked hull. The hull's body colour where it faces the camera
+// and its rim where it turns away, how opaque each is (opaque enough that
+// the lines sit on dark navy whatever the sky behind), the lines' colour and
+// strength, and the crease (degrees) a mesh edge must turn to be traced.
+const XRAY = { body: 0x031018, rim: 0x1d8f9c, face: 0.62, side: 0.88, line: 0x4fe3e8, lineOpacity: 0.6, crease: 30 };
+// The wire grid drawn on the hull, each line with a soft neon halo
+// (metres, in the ship's frame: across, up, along), at this spacing; how
+// strongly the lines show against the edges, and how bright and wide the
+// halo is (a lower falloff spreads it wider).
+const XRAY_GRID = { spacing: new THREE.Vector3(2.2, 1.0, 2.2), strength: 0.7, glow: 0.4, falloff: 0.45 };
+// How much of the fog or haze the x-ray takes, however far off: as much as
+// the hull as built (SHIP_VEIL), so it sits in the weather without fading;
+// 0 keeps it crisp.
+const XRAY_VEIL = SHIP_VEIL;
+// The draw order: the kit (0), then the hull's depth (1), then its glass (2)
+// and its lines (3), so only the near side's lines show and the glass is
+// one layer deep, while the kit inside still shows through.
+// The kit's outlines and cables come last (kit), over the glass and
+// whatever of the hull stands in front, so the kit reads through the dark
+// hull; its bodies stay under the glass, which shades them.
+// The x-ray's edges shorter than XRAY_DETAIL.length (m) are left out while
+// that length spans fewer than XRAY_DETAIL.px pixels on screen: half the
+// lines, none of which can be told apart at that size. They come back at
+// px and go again below off, so a camera resting near the line does not
+// flicker between the two.
+const XRAY_DETAIL = { length: 0.1, px: 3, off: 2.5 };
+const XRAY_ORDER = { depth: 1, glass: 2, lines: 3, kit: 4 };
 const hullMaterials = new Map();
 let xrayEdges = null;
 // The picked node and network, the one under the pointer, the pointer's
@@ -2047,7 +2182,7 @@ function buildHardware() {
   let cursor = fore - (room - need * squeeze) / 2;
 
   const materials = {
-    body: new THREE.MeshStandardMaterial({ color: 0x10283a, metalness: 0.5, roughness: 0.5, emissive: 0x0a2c3c, emissiveIntensity: 1 }),
+    body: new THREE.MeshStandardMaterial({ color: 0x1c2228, metalness: 0.5, roughness: 0.5, emissive: 0x2a3038, emissiveIntensity: 1 }),
     bodyDim: new THREE.MeshStandardMaterial({ color: 0x0a1620, metalness: 0.5, roughness: 0.5, emissive: 0x020a10, transparent: true, opacity: 0.45 }),
     bodyHover: new THREE.MeshStandardMaterial({ color: 0x1a4058, metalness: 0.5, roughness: 0.5, emissive: 0x1a5a70, emissiveIntensity: 1 }),
     bodyPicked: new THREE.MeshStandardMaterial({ color: 0x3a3018, metalness: 0.5, roughness: 0.5, emissive: 0x6a4c10, emissiveIntensity: 1 }),
@@ -2056,10 +2191,10 @@ function buildHardware() {
     deckEdge: new THREE.LineBasicMaterial({ color: HW_CYAN, transparent: true, opacity: 0.45, toneMapped: false }),
     // The cables' unseen sleeves (see cable); never drawn.
     sleeve: new THREE.MeshBasicMaterial(),
-    screen: new THREE.MeshBasicMaterial({ color: 0x2fb8d8, toneMapped: false }),
-    edge: new THREE.LineBasicMaterial({ color: HW_CYAN, transparent: true, opacity: 0.9, toneMapped: false }),
-    edgeDim: new THREE.LineBasicMaterial({ color: HW_CYAN, transparent: true, opacity: 0.12, toneMapped: false }),
-    edgeHover: new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false }),
+    screen: new THREE.MeshBasicMaterial({ color: 0xdfe9f2, toneMapped: false }),
+    edge: new THREE.LineBasicMaterial({ color: HW_KIT, transparent: true, opacity: 0.9, toneMapped: false }),
+    edgeDim: new THREE.LineBasicMaterial({ color: HW_KIT, transparent: true, opacity: 0.12, toneMapped: false }),
+    edgeHover: new THREE.LineBasicMaterial({ color: HW_CYAN, toneMapped: false }),
     edgePicked: new THREE.LineBasicMaterial({ color: HW_MARK, toneMapped: false })
   };
   // Each network's cable and lamp, at full strength and dimmed.
@@ -2243,6 +2378,21 @@ function buildHardware() {
   group.position.copy(model.position);
   holder.add(group);
   unmirrored.push(group);
+  // The outlines and cables over the x-ray (see XRAY_ORDER).
+  const overlay = new Set();
+  Object.keys(materials).forEach((key) => {
+    if (/^(edge|deckEdge|cable)/.test(key)) {
+      overlay.add(materials[key]);
+      materials[key].transparent = true;
+      materials[key].depthTest = false;
+      materials[key].depthWrite = false;
+    }
+  });
+  group.traverse((node) => {
+    if (overlay.has(node.material)) {
+      node.renderOrder = XRAY_ORDER.kit;
+    }
+  });
   const networkNames = {};
   hardware.networks.forEach((network) => (networkNames[network.id] = network.name));
   hw = { group, racks, cables, switches, pickables, materials, networkNames, parts, compartments };
@@ -2568,105 +2718,188 @@ function roomBox(room) {
   return box;
 }
 
-/* The x-ray: the hull drawn as glass lit at its rims, with its edges
- * traced, so the kit inside shows. */
+/* The x-ray: the hull drawn as dark smoked glass lit cyan at its rims,
+ * with its mesh traced over it in cyan wire, so the kit inside shows and
+ * the ship reads the same against a bright sky as a dark one. */
 function makeXrayMaterial() {
-  return new THREE.ShaderMaterial({
+  const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
     toneMapped: false,
     uniforms: {
-      rim: { value: new THREE.Color(0x2a9cff) },
-      body: { value: new THREE.Color(0x010810) },
-      glass: { value: 0 },
-      // 1 on the ship, MIRROR_XRAY while the sea's mirror is drawn.
+      body: { value: new THREE.Color(XRAY.body) },
+      rim: { value: new THREE.Color(XRAY.rim) },
+      line: { value: new THREE.Color(XRAY.line) },
+      spacing: { value: XRAY_GRID.spacing },
+      // World to the ship's frame (see below), so the grid rides the hull.
+      frame: { value: new THREE.Matrix4() },
+      // 1 on the ship, MIRROR_SHIP's while the sea's mirror is drawn.
       fade: { value: 1 },
-      tint: { value: new THREE.Color(XRAY_DAY.tint) },
-      edge: { value: new THREE.Color(XRAY_DAY.rim) }
+      // The scene's fog, taken at XRAY_VEIL (see below).
+      veilColor: { value: new THREE.Color() },
+      veilDensity: { value: 0 },
     },
     vertexShader: `
+      uniform mat4 frame;
       varying vec3 vNormal;
       varying vec3 vView;
+      varying vec3 vShip;
+      varying vec3 vShipNormal;
       void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vec4 mv = viewMatrix * world;
         vNormal = normalize(normalMatrix * normal);
         vView = -mv.xyz;
+        vShip = (frame * world).xyz;
+        vShipNormal = normalize(mat3(frame) * mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
-      uniform vec3 rim;
       uniform vec3 body;
-      uniform float glass;
+      uniform vec3 rim;
+      uniform vec3 line;
+      uniform vec3 spacing;
       uniform float fade;
-      uniform vec3 tint;
-      uniform vec3 edge;
+      uniform vec3 veilColor;
+      uniform float veilDensity;
       varying vec3 vNormal;
       varying vec3 vView;
+      varying vec3 vShip;
+      varying vec3 vShipNormal;
+      // One family of grid lines, a thin core in a soft halo: smooth whatever the distance,
+      // faded out where they would crowd closer than a few pixels, and left
+      // off a face lying in their plane (it would light whole).
+      float wire(float at, float across) {
+        float width = fwidth(at);
+        float d = abs(fract(at - 0.5) - 0.5) / max(width, 1e-4);
+        float near = 1.0 - smoothstep(0.12, 0.35, width);
+        float slant = 1.0 - smoothstep(0.85, 0.97, abs(across));
+        float core = 1.0 - smoothstep(0.0, 1.0, d);
+        float halo = exp(-d * ${XRAY_GRID.falloff.toFixed(3)}) * ${XRAY_GRID.glow.toFixed(3)};
+        return max(core, halo) * near * slant;
+      }
       void main() {
         float facing = abs(dot(normalize(vNormal), normalize(vView)));
         float grazing = pow(1.0 - facing, 2.2);
-        if (glass > 0.5) {
-          // By day: tinted glass, laid over what is behind rather than added
-          // to it, so overlapping layers deepen towards the tint instead of
-          // piling up to white against a bright sky.
-          gl_FragColor = vec4(mix(tint, edge, grazing), fade * mix(${XRAY_DAY.face.toFixed(3)}, ${XRAY_DAY.side.toFixed(3)}, grazing));
-        } else {
-          // By night the hull's light is added, so fading it is dimming it.
-          gl_FragColor = vec4((body + rim * grazing * 0.16) * fade, 1.0);
-        }
+        vec3 p = vShip / spacing;
+        vec3 n = normalize(vShipNormal);
+        float grid = max(max(wire(p.x, n.x), wire(p.y, n.y)), wire(p.z, n.z)) * ${XRAY_GRID.strength.toFixed(3)};
+        // Laid over what is behind, not added to it: whatever the sky, the
+        // hull darkens it to its own navy, and the wire reads on that.
+        vec3 colour = mix(mix(body, rim, grazing * 0.7), line, grid);
+        float alpha = max(mix(${XRAY.face.toFixed(3)}, ${XRAY.side.toFixed(3)}, grazing), grid);
+        float depth = length(vView);
+        float veil = (1.0 - exp(-veilDensity * veilDensity * depth * depth)) * ${XRAY_VEIL.toFixed(3)};
+        colour = mix(colour, veilColor, veil);
+        gl_FragColor = vec4(colour, fade * alpha);
         #include <colorspace_fragment>
       }`
   });
+  const toShip = new THREE.Matrix4();
+  material.onBeforeRender = () => {
+    if (sway) {
+      material.uniforms.frame.value.copy(toShip.copy(sway.matrixWorld).invert());
+    }
+    const fog = scene && scene.fog;
+    material.uniforms.veilDensity.value = fog && fog.isFogExp2 ? fog.density : 0;
+    if (fog) {
+      material.uniforms.veilColor.value.copy(fog.color);
+    }
+  };
+  return material;
 }
 
-// The hull's edges, traced over the x-ray: hung on each of its meshes, so
-// they ride and scale with it; shown and hidden together.
+// The hull's edges, traced over the x-ray, and its depth, drawn first so the
+// far side's edges are hidden: hung on each of its meshes, so they ride and
+// scale with it; shown and hidden together.
 function makeXrayEdges() {
   const material = new THREE.LineBasicMaterial({
-    color: 0x3fc8ff,
+    color: XRAY.line,
     transparent: true,
-    opacity: 0.1,
+    opacity: XRAY.lineOpacity,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false
+    toneMapped: false,
+    fog: XRAY_VEIL > 0
   });
-  const lines = [];
+  if (XRAY_VEIL > 0) {
+    const chunk = THREE.ShaderChunk.fog_fragment.replace("fogColor, fogFactor )", "fogColor, fogFactor * " + XRAY_VEIL.toFixed(3) + " )");
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <fog_fragment>", chunk);
+    };
+  }
+  // Depth only, pushed back a touch so the lines on the surface pass it.
+  const hidden = new THREE.MeshBasicMaterial({
+    colorWrite: false,
+    transparent: true,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1
+  });
+  const parts = [];
+  const depth = [];
   const meshes = [];
   model.traverse((node) => {
-    if (node.isMesh && node.geometry) {
+    if (node.isMesh && node.geometry && !node.userData.xrayEdge) {
       meshes.push(node);
     }
   });
+  model.updateMatrixWorld(true);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const lines = [];
   meshes.forEach((node) => {
-    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(node.geometry, 28), material);
+    node.renderOrder = XRAY_ORDER.glass;
+    // Longest first, so the fine detail is the tail of the buffer and the
+    // coarse picture is a shorter draw range of the same lines.
+    const geometry = new THREE.EdgesGeometry(node.geometry, XRAY.crease);
+    const points = geometry.attributes.position;
+    const count = points.count / 2;
+    const segments = [];
+    for (let i = 0; i < count; i++) {
+      a.fromBufferAttribute(points, 2 * i).applyMatrix4(node.matrixWorld);
+      b.fromBufferAttribute(points, 2 * i + 1).applyMatrix4(node.matrixWorld);
+      segments.push({ i, length: a.distanceTo(b) });
+    }
+    segments.sort((x, y) => y.length - x.length);
+    const sorted = new Float32Array(points.array.length);
+    segments.forEach((segment, k) => {
+      sorted.set(points.array.subarray(segment.i * 6, segment.i * 6 + 6), k * 6);
+    });
+    geometry.setAttribute("position", new THREE.BufferAttribute(sorted, 3));
+    const edge = new THREE.LineSegments(geometry, material);
+    lines.push({ geometry, full: count * 2, coarse: segments.filter((segment) => segment.length >= XRAY_DETAIL.length).length * 2 });
     edge.userData.xrayEdge = true;
+    edge.renderOrder = XRAY_ORDER.lines;
     node.add(edge);
-    lines.push(edge);
+    parts.push(edge);
+    const mask = new THREE.Mesh(node.geometry, hidden);
+    mask.userData.xrayEdge = true;
+    mask.renderOrder = XRAY_ORDER.depth;
+    node.add(mask);
+    parts.push(mask);
+    depth.push(mask);
   });
   return {
     material,
-    visible: (on) => lines.forEach((edge) => (edge.visible = on))
+    depth,
+    visible: (on) => parts.forEach((part) => (part.visible = on)),
+    // The fine edges drawn (true) or left out (false).
+    detail: (on) => lines.forEach((line) => line.geometry.setDrawRange(0, on ? line.full : line.coarse))
   };
 }
 
-// The x-ray's blend for the time of day: added light by night, where it
-// glows on the dark; tinted glass by day, where added light only whitens.
-function xrayLook() {
-  const glass = weather.time !== "night";
-  if (xrayMaterial) {
-    xrayMaterial.uniforms.glass.value = glass ? 1 : 0;
-    xrayMaterial.blending = glass ? THREE.NormalBlending : THREE.AdditiveBlending;
-    xrayMaterial.needsUpdate = true;
-  }
-  if (xrayEdges) {
-    const lines = xrayEdges.material;
-    lines.color.set(glass ? XRAY_DAY.line : 0x3fc8ff);
-    lines.opacity = glass ? XRAY_DAY.lineOpacity : 0.1;
-    lines.blending = glass ? THREE.NormalBlending : THREE.AdditiveBlending;
-    lines.needsUpdate = true;
-  }
+// Whether the x-ray's fine edges are drawn: by how many pixels
+// XRAY_DETAIL.length spans where the hull comes nearest the camera.
+const detailBox = new THREE.Box3();
+let detailed = true;
+function xrayDetail() {
+  detailBox.setFromObject(model);
+  const near = Math.max(detailBox.distanceToPoint(camera.position), camera.near);
+  const px = (XRAY_DETAIL.length * renderer.domElement.height) / (2 * near * Math.tan(deg(camera.fov) / 2));
+  detailed = px >= (detailed ? XRAY_DETAIL.off : XRAY_DETAIL.px);
+  return detailed;
 }
 
 // Turns the camera slowly round what it looks at (on), or holds it (off). A
@@ -2692,6 +2925,7 @@ function applyXray() {
     return;
   }
   const on = xray && !!hw;
+  mirrorStale = true;
   if (on && !xrayMaterial) {
     xrayMaterial = makeXrayMaterial();
   }
@@ -2710,7 +2944,6 @@ function applyXray() {
   if (xrayEdges) {
     xrayEdges.visible(on);
   }
-  xrayLook();
   if (hw) {
     hw.group.visible = on;
   }
@@ -2867,6 +3100,7 @@ function wirePicking() {
       focus(found.node);
     }
   });
+  ["pointerdown", "pointermove", "wheel", "keydown"].forEach((type) => canvas.addEventListener(type, wake, { passive: true }));
   canvas.addEventListener("pointermove", (event) => {
     pointer = event;
   });
@@ -2918,7 +3152,10 @@ function tick(now) {
   if (!flight && !glide) {
     controls.update(step);
   }
-  if (now - drawnAt < FRAME_MS) {
+  if (flight || glide || orbiting) {
+    wokenAt = now;
+  }
+  if (now - drawnAt < (now - wokenAt < IDLE_AFTER ? FRAME_MS : FRAME_MS_IDLE)) {
     return;
   }
   drawnAt = now;
@@ -2954,6 +3191,9 @@ function tick(now) {
   seeing.position.copy(camera.position).sub(controls.target);
   seeing.position.y += seeing.position.length() * 0.3;
   seeing.position.add(controls.target);
+  if (xrayEdges && xray && hw) {
+    xrayEdges.detail(xrayDetail());
+  }
   renderer.render(scene, camera);
   // The names after the drawing: it brings the camera's and the ship's
   // matrices up to this frame, so the names sit on the picture just drawn
@@ -3009,12 +3249,26 @@ function hide() {
   setHover(null);
 }
 
+// Back to the full rate for the next IDLE_AFTER (see FRAME_MS_IDLE).
+function wake() {
+  wokenAt = performance.now();
+}
+
 function resize() {
   if (renderer && host && host.clientWidth) {
     size();
   }
 }
 
-window.DsmShip = { mount, preload, show, hide, resize, fit, setWeather, setHardware, setXray, setOrbit, setFilter, setInsets, select, highlightNetwork, focus, focusGroup, view };
+// Whatever the page asks of the picture wakes it (see FRAME_MS_IDLE).
+const api = { mount, preload, show, hide, resize, fit, setWeather, setHardware, setXray, setOrbit, setFilter, setInsets, select, highlightNetwork, focus, focusGroup, view };
+Object.keys(api).forEach((name) => {
+  const call = api[name];
+  api[name] = function () {
+    wake();
+    return call.apply(this, arguments);
+  };
+});
+window.DsmShip = api;
 window.dispatchEvent(new Event("dsm-ship-ready"));
 
