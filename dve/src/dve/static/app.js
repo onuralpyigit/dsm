@@ -98,8 +98,9 @@
     storm: { conditions: ["clouds", "rain", "lightning"], sea: "rough", why: "A storm brings a rough sea" }
   };
   var SEA_TITLES = { calm: "Calm", choppy: "Choppy", rough: "Rough" };
-  // The 3D ship's hull: seen through, showing the hardware inside, or as built.
-  var HULL_TITLES = { xray: "X-ray", ship: "Ship" };
+  // The 3D ship's hull: seen through, showing the hardware inside, or solid,
+  // as built. ("ship" stays the key: it is saved with the rest of the state.)
+  var HULL_TITLES = { xray: "X-ray", ship: "Solid" };
   var SEAS = { calm: [], choppy: ["wind"], rough: ["wind", "rough"] };
   // The single weather of earlier versions, as time, weather and sea.
   var OLD_WEATHERS = {
