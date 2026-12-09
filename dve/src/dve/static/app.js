@@ -157,6 +157,9 @@
     sources: {},
     // The sources were skipped: the files card lists every context's files.
     skipped: false,
+    // The run id of the file uploaded while skipped: a file that brings its
+    // own context, so with it open every step reads as done.
+    uploadedRun: null,
     selection: null,
     // The versions of the current project/platform as the database returned them.
     versions: null,
@@ -357,8 +360,9 @@
     el.stages.run.item.toggleAttribute("data-live", runIsLive());
     STAGES.forEach(function (key, index) {
       var drawn = index < current ? "done" : index === current ? "current" : "todo";
-      // Skipped, only the files and the model were visited: the rest never reads as done.
-      if (state.skipped && drawn === "done" && key !== "files" && key !== "model") {
+      // Skipped, only the files and the model were visited: the rest never reads
+      // as done, unless the open file is one just uploaded, which stands for them all.
+      if (state.skipped && !openedUpload() && drawn === "done" && key !== "files" && key !== "model") {
         drawn = "todo";
       }
       el.stages[key].item.setAttribute("data-state", drawn);
@@ -371,6 +375,10 @@
             (key === "model" || key === "graph" ? scoped && !!state.modelFile : scoped));
       el.stages[key].button.disabled = !reachable;
     });
+  }
+
+  function openedUpload() {
+    return !!state.modelFile && !!state.uploadedRun && state.modelFile.run_id === state.uploadedRun;
   }
 
   function renderHeader(header) {
@@ -451,6 +459,7 @@
     });
     var saved = loadUserState(session.username);
     state.skipped = !!saved.skipped;
+    state.uploadedRun = state.skipped ? saved.uploaded_run || null : null;
     state.selection = saved.selection || null;
     // A run that no longer matches the saved selection is not shown.
     state.activeTask = tracks(saved.active_task, state.selection) ? saved.active_task : null;
@@ -534,6 +543,7 @@
     });
     state.selection = null;
     state.skipped = false;
+    state.uploadedRun = null;
     state.versions = null;
     state.activeTask = null;
     state.lastRun = null;
@@ -553,6 +563,7 @@
       JSON.stringify({
         selection: state.selection,
         skipped: state.skipped,
+        uploaded_run: state.uploadedRun,
         active_task: state.activeTask,
         last_run: state.lastRun,
         view: state.view,
@@ -838,6 +849,7 @@
   }
 
   function forgetFiles() {
+    state.uploadedRun = null;
     state.files = null;
     state.modelFile = null;
     state.model = null;
@@ -1560,6 +1572,7 @@
         if (state.skipped !== skipped || (!skipped && state.selection !== selection)) {
           return;
         }
+        state.uploadedRun = skipped ? record.run_id : null;
         openFile(record);
       })
       .catch(function (error) {
