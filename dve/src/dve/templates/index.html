@@ -211,7 +211,12 @@
 
             <p class="message" id="sources-message" role="alert"></p>
 
-            <div class="actions">
+            <!-- Skip goes straight to the files of every context, which need no connection. -->
+            <div class="actions actions--row">
+              <button type="button" class="submit submit--ghost submit--compact" id="sources-skip">
+                <span class="submit__label">Skip</span
+                ><i class="lucide lucide-arrow-right submit__arrow"></i>
+              </button>
               <button type="button" class="submit" id="sources-submit" disabled>
                 <span class="submit__label">Continue</span
                 ><i class="lucide lucide-arrow-right submit__arrow"></i>
@@ -267,7 +272,7 @@
               <div class="empty" id="run-files-empty" hidden>
                 <span class="empty__seal"><i class="lucide lucide-rotate-ccw-clock"></i></span>
                 <p class="empty__title">Nothing produced yet</p>
-                <p class="empty__note">
+                <p class="empty__note" id="run-files-empty-note">
                   Start a production or upload a Model Setup Data file for this context.
                 </p>
               </div>

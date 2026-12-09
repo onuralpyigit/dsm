@@ -3975,3 +3975,14 @@ body .mpanel--glass .mpanel__blur::before {
 .ship__label--dim {
   opacity: .4;
 }
+
+/* The context a file belongs to, on the files of every context (after Skip). */
+.filerow__context {
+  flex-basis: 100%;
+  font-size: var(--fs-detail);
+  letter-spacing: var(--ls-text);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

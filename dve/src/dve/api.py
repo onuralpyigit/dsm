@@ -18,6 +18,10 @@ Endpoints:
   POST   /api/projects/.../versions/<version_id>/mdg-files                     the file as the body      [login + config_mgmt_db]
   GET    /api/projects/.../versions/<version_id>/mdg-files/<run_id>/model                               [login + config_mgmt_db]
   GET    /api/projects/.../versions/<version_id>/mdg-files/<run_id>/download                             [login + config_mgmt_db]
+  GET    /api/mdg-files                                                                                  [login]
+  POST   /api/mdg-files                                the file as the body, stored in its own context  [login]
+  GET    /api/mdg-files/<project_id>/<platform_id>/<version_id>/<run_id>/model                            [login]
+  GET    /api/mdg-files/<project_id>/<platform_id>/<version_id>/<run_id>/download                         [login]
   GET    /api/units/<unit_name>/versions                                                                 [login + source_code_repo]
   POST   /api/mdg/run                                  selection fields + "candidates"?                  [login + both]
   GET    /api/mdg/tasks/<task_id>?after=<line>                                                           [login]
@@ -312,19 +316,58 @@ def create_app(runtime: Runtime | None = None) -> Flask:
     @config_db_required
     def api_mdg_file_upload(project_id, platform_id, version_id):
         """Adds the Model Setup Data file in the body to the selection's files (req 5)."""
+        return store_upload(
+            lambda content, run_id: runtime.model_setup_data_store.add(
+                content, project_id, platform_id, version_id, run_id
+            )
+        )
+
+    def store_upload(add):
+        """Stores the Model Setup Data file in the body through add(content, run_id) (req 5)."""
         content = request.get_data()
         if not content:
             return _error("file is empty", 400)
         try:
-            record = runtime.model_setup_data_store.add(
-                content, project_id, platform_id, version_id, uuid.uuid4().hex
-            )
+            record = add(content, uuid.uuid4().hex)
         except InvalidModelSetupData as exc:
             return _error(str(exc), 400)
         except OSError as exc:
             logger.warning("mdg-files: upload failed: %s", exc)
             return _error(str(exc), 502)
         return jsonify(record.to_dict()), 201
+
+    # The files of every context, for a session that skipped the data sources:
+    # they are read from the workspace alone, so no connection is needed.
+    @app.route("/api/mdg-files")
+    @login_required
+    def api_all_mdg_files():
+        """The Model Setup Data files produced for every selection, newest first (req 5)."""
+        records = runtime.model_setup_data_store.list_all()
+        return jsonify({"files": [record.to_dict() for record in records]})
+
+    @app.route("/api/mdg-files", methods=["POST"])
+    @login_required
+    def api_any_mdg_file_upload():
+        """Adds the Model Setup Data file in the body to the files of the context it names (req 5)."""
+        return store_upload(runtime.model_setup_data_store.add_in_own_context)
+
+    @app.route("/api/mdg-files/<project_id>/<platform_id>/<version_id>/<run_id>/model")
+    @login_required
+    def api_any_mdg_file_model(project_id, platform_id, version_id, run_id):
+        """One produced file of any selection, served inline (req 5)."""
+        path, error = produced_file(project_id, platform_id, version_id, run_id)
+        if error is not None:
+            return error
+        return send_file(path, mimetype="application/json", as_attachment=False)
+
+    @app.route("/api/mdg-files/<project_id>/<platform_id>/<version_id>/<run_id>/download")
+    @login_required
+    def api_any_mdg_file_download(project_id, platform_id, version_id, run_id):
+        """One produced file of any selection, served as an attachment (req 5)."""
+        path, error = produced_file(project_id, platform_id, version_id, run_id)
+        if error is not None:
+            return error
+        return send_file(path, mimetype="application/json", as_attachment=True)
 
     @app.route("/api/projects/<project_id>/platforms/<platform_id>/versions/<version_id>/mdg-files/<run_id>/model")
     @login_required

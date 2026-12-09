@@ -449,6 +449,81 @@ def test_upload_requires_login_and_the_database(client, login):
     assert _upload(client, content).status_code == 401
 
 
+# ------------------------------------------------- files after a skip
+
+
+def _all_files_url(record: dict, suffix: str) -> str:
+    return (
+        f"/api/mdg-files/{record['project_id']}/{record['platform_id']}"
+        f"/{record['version_id']}/{record['run_id']}{suffix}"
+    )
+
+
+def test_every_contexts_files_are_listed_without_a_data_source(tmp_path, produce, make_runtime, make_signed_in_client):
+    produce(tmp_path, seed.RUN_1, file_payload("2026-09-01T09:02:00", context=seed.context()))
+    old = dict(seed.SELECTION, version_id=seed.OLD_VERSION)
+    produce(tmp_path, "run-old", file_payload("2026-09-02T14:15:30", context=seed.context(old)), selection=old)
+    client = make_signed_in_client(make_runtime(workspace=tmp_path), connect=False)
+
+    files = client.get("/api/mdg-files").get_json()["files"]
+
+    assert [(f["version_id"], f["run_id"]) for f in files] == [(seed.OLD_VERSION, "run-old"), (seed.VERSION, seed.RUN_1)]
+    inline = client.get(_all_files_url(files[0], "/model"))
+    assert inline.status_code == 200
+    assert inline.get_json()["context"]["version"]["version_id"] == seed.OLD_VERSION
+    download = client.get(_all_files_url(files[1], "/download"))
+    assert "attachment" in download.headers["Content-Disposition"]
+    assert seed.FILE_NAME in download.headers["Content-Disposition"]
+
+
+def test_an_upload_without_a_selection_joins_the_context_it_names(tmp_path, make_runtime, make_signed_in_client):
+    old = dict(seed.SELECTION, version_id=seed.OLD_VERSION)
+    content = json.dumps(file_payload(context=seed.context(old)), indent=4).encode("utf-8")
+    client = make_signed_in_client(make_runtime(workspace=tmp_path), connect=False)
+
+    response = client.post("/api/mdg-files", data=content, content_type="application/json")
+
+    assert response.status_code == 201
+    record = response.get_json()
+    assert (record["project_id"], record["platform_id"], record["version_id"]) == (
+        seed.PROJECT, seed.PLATFORM, seed.OLD_VERSION,
+    )
+    assert client.get("/api/mdg-files").get_json() == {"files": [record]}
+    assert client.get(_all_files_url(record, "/model")).data == content
+
+
+@pytest.mark.parametrize("content, error", [
+    (b"", "file is empty"),
+    (b"{not json", "not a JSON file"),
+    (json.dumps(file_payload()).encode(), "not a Model Setup Data file: 'context.project.project_id' is missing"),
+])
+def test_an_upload_without_a_selection_must_be_a_model_setup_data_file(tmp_path, make_runtime, make_signed_in_client, content, error):
+    client = make_signed_in_client(make_runtime(workspace=tmp_path), connect=False)
+
+    response = client.post("/api/mdg-files", data=content, content_type="application/json")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": error}
+    assert not any(path.is_file() for path in tmp_path.rglob("*"))
+
+
+def test_unknown_or_escaping_files_of_any_context_report_404(tmp_path, make_runtime, make_signed_in_client):
+    client = make_signed_in_client(make_runtime(workspace=tmp_path / "ws"), connect=False)
+    unknown = dict(seed.SELECTION, run_id="does-not-exist")
+    escaping = {"project_id": "..", "platform_id": "..", "version_id": "..", "run_id": ".."}
+
+    assert client.get(_all_files_url(unknown, "/model")).status_code == 404
+    assert client.get(_all_files_url(escaping, "/download")).status_code == 404
+
+
+def test_every_contexts_file_routes_require_login(client):
+    record = dict(seed.SELECTION, run_id=seed.RUN_1)
+    assert client.get("/api/mdg-files").status_code == 401
+    assert client.post("/api/mdg-files", data=b"{}", content_type="application/json").status_code == 401
+    assert client.get(_all_files_url(record, "/model")).status_code == 401
+    assert client.get(_all_files_url(record, "/download")).status_code == 401
+
+
 # -------------------------------------------------------------- production
 
 
