@@ -200,8 +200,6 @@ let tickedAt = null;
 // Whether the entrance has played; later shows keep the view as left.
 let entered = false;
 
-const reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-
 function mount(node) {
   if (renderer) {
     return;
@@ -1795,13 +1793,10 @@ function fit() {
   controls.update();
 }
 
-// The entrance: the glide down to the hero view. Without motion (the user's preference) it is the hero view alone.
+// The entrance: the glide down to the hero view.
 function enter() {
   fit();
   entered = true;
-  if (reducedMotion.matches) {
-    return;
-  }
   flight = {
     start: performance.now(),
     from: { yaw: hero.ahead + FLY_YAW, pitch: FLY_PITCH, distance: hero.distance * FLY_REACH },
@@ -1888,11 +1883,9 @@ function newStrike() {
 }
 
 // The weather's motion each frame: the ship's roll, pitch and heave on a
-// rough sea, easing in and out, and the lightning. Without motion (the
-// user's preference) neither happens.
+// rough sea, easing in and out, and the lightning.
 function storm(dt) {
-  const still = reducedMotion.matches;
-  const rough = !!current && current.rough && !still;
+  const rough = !!current && current.rough;
   if (sway) {
     swayAmount += ((rough ? 1 : 0) - swayAmount) * Math.min(dt * 0.6, 1);
     swayClock += dt;
@@ -1901,7 +1894,7 @@ function storm(dt) {
     sway.rotation.x = deg(SWAY.pitch) * wave(SWAY.pitchPeriod, 1.3);
     sway.position.y = SWAY.heave * wave(SWAY.heavePeriod, 2.1);
   }
-  if (current && current.lightning && !still) {
+  if (current && current.lightning) {
     lightning(dt);
   }
 }
@@ -2607,12 +2600,6 @@ function approach(goal, reach) {
 function glideTo(to, ms) {
   flight = null;
   settle();
-  if (reducedMotion.matches) {
-    controls.target.copy(to.target);
-    camera.position.copy(to.position);
-    controls.update();
-    return;
-  }
   const from = { target: controls.target.clone(), position: camera.position.clone() };
   const a = new THREE.Spherical().setFromVector3(from.position.clone().sub(from.target));
   const b = new THREE.Spherical().setFromVector3(to.position.clone().sub(to.target));
