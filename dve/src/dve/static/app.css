@@ -3840,12 +3840,14 @@ body .mpanel--glass .mpanel__blur::before {
   text-shadow: var(--ink-shadow);
 }
 
+/* Always one row, the Scene button's summary included. */
 .dock3d__tools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   gap: .8rem;
+  white-space: nowrap;
 }
 
 /* A camera view is an action, not a state: no segment stays lit. */
@@ -3875,11 +3877,30 @@ body .mpanel--glass .mpanel__blur::before {
   text-transform: none;
 }
 
+/* A part of the summary, as wide as its longest title (see renderWeather). */
+.scene3d__part {
+  display: inline-grid;
+}
+
+.scene3d__part > * {
+  grid-area: 1 / 1;
+}
+
+.scene3d__off {
+  visibility: hidden;
+}
+
+/* Right over its button, at the dock's own spacing; the hint it would
+   cover steps aside while it is open. */
 .scene3d__menu {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 1.6rem);
+  bottom: calc(100% + .8rem);
   width: max-content;
+}
+
+.dock3d:has(.scene3d__toggle[aria-expanded="true"]) .dock3d__hint {
+  visibility: hidden;
 }
 
 .scene3d__menu[hidden] {
