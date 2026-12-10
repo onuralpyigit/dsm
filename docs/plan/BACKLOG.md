@@ -5,8 +5,8 @@ Computer Software Configuration Item (CSCI) into releases, epics and user storie
 records the delivery status of each story.
 
 **Scope:** This backlog derives its work items from the requirement agreement,
-[SRS.md](SRS.md), the development plan, [SDP.md](SDP.md), and the decision plan,
-[ADR Roadmap](adr/roadmap.md):
+[SRS.md](../requirements/SRS.md), the development plan, [SDP.md](SDP.md), and the decision
+plan, [ADR Roadmap](../design/decisions/roadmap.md):
 
 * **§1, Conventions.** Tiers, identifiers, roles, sizes, status values and the definition of done.
 * **§2, Deliverable Register.** The SDP work breakdown leaves the epics are built from.
@@ -82,12 +82,12 @@ The seventeen deliverables are the leaves of the work breakdown of
 ## 3. Decision Lane
 
 Each ADR is accepted before the increment that first consumes it starts
-([ADR Roadmap §3](adr/roadmap.md#3-decision-schedule)). The backlog therefore puts the
+([ADR Roadmap §3](../design/decisions/roadmap.md#3-decision-schedule)). The backlog therefore puts the
 work of accepting it in a decision-gate epic of the release before that increment;
 ADR-0001 and ADR-0002, decided by Increment 0 itself, sit in R0. The live status of
-every ADR is kept in [ADR Roadmap Table 1](adr/roadmap.md#2-adr-catalog), and the
+every ADR is kept in [ADR Roadmap Table 1](../design/decisions/roadmap.md#2-adr-catalog), and the
 deferred clauses each one settles in
-[ADR Roadmap §4](adr/roadmap.md#4-critical-design-phase-register).
+[ADR Roadmap §4](../design/decisions/roadmap.md#4-critical-design-phase-register).
 
 **Table 3. Decision Gates**
 

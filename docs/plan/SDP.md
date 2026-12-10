@@ -2,7 +2,7 @@
 
 **Scope:** This plan covers the development of the Digital System Model (DSM) Computer
 Software Configuration Item (CSCI) against its requirement agreement,
-[SRS.md](SRS.md):
+[SRS.md](../requirements/SRS.md):
 
 * **§1, Work Breakdown Structure.** Splits the SRS into deliverables, one or more per component.
 * **§2, Incremental Development Plan.** Sequences the deliverables into strictly serial increments in dependency-safe order. Each increment pairs a component's scope with the matching slice of the DSM user interface, so that every increment ends in an end-to-end demonstration.
@@ -544,7 +544,12 @@ DSM user interface lives inside `dve/`.
 ```text
 dsm/
 ├── README.md
-├── docs/                  project documentation
+├── docs/                  project documentation, by area
+│   ├── requirements/      the requirement agreement
+│   ├── plan/              development plan, backlog
+│   ├── design/decisions/  architecture decision records
+│   ├── research/          studies feeding decisions
+│   └── test/              test plans and evidence
 ├── mdg/                   DSM-MDG: Model Data Generator
 ├── scg/                   DSM-SCG: Scenario Generator
 ├── fdm/                   DSM-FDM: Field Data Manager
@@ -586,7 +591,7 @@ cases that depend on those interfaces only, and `adapters/` the implementations;
 | `smm/` | DSM-SMM System Model Manager | req 1–20 |
 | `dve/` | DSM-DVE Design Verification Engine, including the interface the user and the automation client work through | req 1–54 |
 | `dev/` | Development data sources and offline packaging | — |
-| `docs/` | Project documentation | — |
+| `docs/` | Project documentation, one directory per area | — |
 
 Offline delivery is produced by `dev/bundle.sh`: it fills each component's
 `wheelhouse/` with the wheels of the target platform and writes a tarball of the

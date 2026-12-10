@@ -15,10 +15,12 @@
 
 ## Context and Problem Statement
 
-The six components ship as one offline offering on a host where no package index, broker or service
-registry is reachable at run time ([SDP §5](../SDP.md#5-technology-stack)). [SDP §4](../SDP.md#4-project-structure)
-fixes six Python distributions, each with its own wheelhouse, packed by `dev/bundle.sh` into a
-repository tarball, and [SDP §5](../SDP.md#5-technology-stack) names a packaged `.ini` per component
+The six components ship as one offline offering on a host where no package index, broker or
+service registry is reachable at run time
+([SDP §5](../../plan/SDP.md#5-technology-stack)).
+[SDP §4](../../plan/SDP.md#4-project-structure) fixes six Python distributions, each with its
+own wheelhouse, packed by `dev/bundle.sh` into a repository tarball, and
+[SDP §5](../../plan/SDP.md#5-technology-stack) names a packaged `.ini` per component
 "overridden by a host file". ADR-0001 deliberately left two things open: the process footprint its R7
 permits, "where and how an operation runs is ADR-0002's and ADR-0006's decision"
 ([ADR-0001 R7](0001-component-architecture-and-integration.md)), and the one workspace root its R4
@@ -32,11 +34,11 @@ do the six components agree on the workspace they share?
 ## Decision Drivers
 
 * An offline target host: no package index, message broker, service registry or supervisor is
-  reachable at run time ([SDP §5](../SDP.md#5-technology-stack)).
+  reachable at run time ([SDP §5](../../plan/SDP.md#5-technology-stack)).
 * One demonstrable system per increment on a clean installed system; Increment 0 must install offline
-  from the wheelhouses and run each suite ([SDP §2](../SDP.md#2-incremental-development-plan)).
+  from the wheelhouses and run each suite ([SDP §2](../../plan/SDP.md#2-incremental-development-plan)).
 * Per-component distributions and wheelhouses, so a dependency added to every component is a delivery
-  burden added to every component ([SDP §4](../SDP.md#4-project-structure); ADR-0001).
+  burden added to every component ([SDP §4](../../plan/SDP.md#4-project-structure); ADR-0001).
 * The workspace shared by six components must resolve to one host-chosen root that survives
   reinstalls and holds the retained artefacts the traceability requirements ask for (ADR-0001 R4;
   DSM-MDG req 19; DSM-SMM req 15).
@@ -77,7 +79,7 @@ wherever the system runs.
   they are not part of the delivered bundle, and the target host reaches its real sources.
 * **R2 One install.** All six distributions install together, in dependency order, by one offline
   command that reads the wheelhouses. No component ships a dependency another component must fetch
-  from an index ([SDP §4](../SDP.md#4-project-structure); ADR-0001).
+  from an index ([SDP §4](../../plan/SDP.md#4-project-structure); ADR-0001).
 * **R3 Frozen delivery.** `dev/bundle.sh` fills a per-component wheelhouse for the target platform
   (CPython 3.9, manylinux x86_64) and writes a hash-pinned requirements lock for that component into
   the wheelhouse. The offline install replays that lock with `--no-index`, so one pack installs the
@@ -152,7 +154,7 @@ check the shape: every package installs offline from the wheelhouses and its loc
 and the development sources serve a selected context. To comply, the configuration loader gains the
 layered read of R5 and stops resolving the workspace root relative to a package directory
 (`mdg/config.py`), and `dev/bundle.sh` writes the per-component lock of R3 and fills a wheelhouse for
-each of the six, not only for `mdg` and `dve`. Where [SDP §5](../SDP.md#5-technology-stack)'s
+each of the six, not only for `mdg` and `dve`. Where [SDP §5](../../plan/SDP.md#5-technology-stack)'s
 offline-delivery and configuration rows are narrower than R3–R6, SDP is corrected in the same pull
 request as this ADR's acceptance. This ADR settles no clause deferred to the critical design phase, so
 nothing is marked settled in [ADR Roadmap §4](roadmap.md#4-critical-design-phase-register).
@@ -235,9 +237,10 @@ command.
 
 * [ADR Roadmap](roadmap.md): §2 for this entry, §3 for the increment it is decided by, §5 for the
   requirements it traces; this ADR is cross-cutting and adds no §5 row, as §5 states.
-* [SRS](../SRS.md) DSM-MDG req 4 for the source configuration and DSM-MDG req 2, 19 and DSM-SMM req 15
-  for the artefacts the workspace holds; [SDP](../SDP.md) §4 for the project structure and §5 for the
-  technology stack these rules are written against.
+* [SRS](../../requirements/SRS.md) DSM-MDG req 4 for the source configuration and DSM-MDG req
+  2, 19 and DSM-SMM req 15 for the artefacts the workspace holds;
+  [SDP](../../plan/SDP.md) §4 for the project structure and §5 for the technology stack these
+  rules are written against.
 * Related ADRs: ADR-0001, whose R4 workspace root and R7 footprint this completes; ADR-0004, which
   keeps the credentials this ADR references but never stores; ADR-0003, the API the entry point serves;
   ADR-0005, the Model Setup Data the configured sources yield; ADR-0006, execution, concurrency and
