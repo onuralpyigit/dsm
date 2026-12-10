@@ -1,4 +1,4 @@
-# Architecture Decision Record Roadmap (ADR Roadmap)
+# Architecture Decision Record Roadmap
 
 **Definition:** An Architecture Decision Record (ADR) is a short, versioned Markdown
 document that captures one architecturally significant decision of the Digital System
