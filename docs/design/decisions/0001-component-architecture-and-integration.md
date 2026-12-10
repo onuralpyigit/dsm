@@ -15,7 +15,7 @@
 
 ## Context and Problem Statement
 
-The DSM CSCI is six components ([SRS Table 1](../SRS.md)), delivered as one offline offering.
+The DSM CSCI is six components ([SRS Table 1](../../requirements/SRS.md)), delivered as one offline offering.
 The SRS states each hand between them as a requirement — MDG produces data that can be
 transferred to model construction (DSM-MDG req 1), SCG prepares synthetic data for transfer to
 ADM (DSM-SCG req 7), ADM obtains its inputs from FDM and from SCG (DSM-ADM req 2–3), SMM makes
@@ -30,19 +30,19 @@ another?
 ## Decision Drivers
 
 * An offline target host: no package index, message broker, service registry or service mesh is
-  reachable at run time ([SDP §5](../SDP.md#5-technology-stack)).
+  reachable at run time ([SDP §5](../../plan/SDP.md#5-technology-stack)).
 * One demonstrable system per increment, demonstrated on a clean installed system
-  ([SDP §2](../SDP.md#2-incremental-development-plan)).
+  ([SDP §2](../../plan/SDP.md#2-incremental-development-plan)).
 * Every artefact traceable to its project, platform and system version, and readable long after
   the run that produced it (DSM-MDG req 14, 19; DSM-SMM req 15; DSM-SCG req 5).
 * Analytical Evaluation Data kept separable from the Core System Model (DSM-SMM req 13) and the
   model left unaltered by verification and analysis (DSM-DVE req 15).
 * Six requirement sets that must each be testable without the other five components installed
-  and without an external source reachable ([SDP §5](../SDP.md#5-technology-stack)).
+  and without an external source reachable ([SDP §5](../../plan/SDP.md#5-technology-stack)).
 * A boundary a build tool or the command line must be able to drive as well as the user
   interface, with runs independent of one another (DSM-DVE req 50, 54).
 * One distribution and one offline wheelhouse per component
-  ([SDP §4](../SDP.md#4-project-structure)), so a dependency added to every component is a
+  ([SDP §4](../../plan/SDP.md#4-project-structure)), so a dependency added to every component is a
   delivery burden added to every component.
 
 ## Considered Options
@@ -69,7 +69,7 @@ wherever a component runs.
 * **R1 Layering.** Each component has four layers whose dependencies point inward: `adapters`
   implement `ports`, `services` depend on `ports` only, and `domain` depends on nothing outside
   itself. A composition root wires adapters to services, and no layer reaches outward
-  ([SDP §4](../SDP.md#4-project-structure)).
+  ([SDP §4](../../plan/SDP.md#4-project-structure)).
 * **R2 Public surface.** A component exposes one façade: its published operations, the contract
   types of what it publishes, and its configuration. Nothing outside a component imports its
   internals or constructs its objects; the composition root does.
@@ -143,7 +143,7 @@ wherever a component runs.
   verify against.
 
 **Follow-up work.** Each component complies from its first commit, and the Design paragraph of
-its increment ([SDP §2](../SDP.md#2-incremental-development-plan)) is where compliance is
+its increment ([SDP §2](../../plan/SDP.md#2-incremental-development-plan)) is where compliance is
 checked. If SDP §4's layout paragraph diverges from R1 and R2, SDP is corrected in the same pull
 request as this ADR's acceptance. This ADR settles no clause deferred to the critical design
 phase, so nothing is marked settled in [ADR Roadmap §4](roadmap.md#4-critical-design-phase-register).
@@ -225,8 +225,9 @@ a broker.
 
 * [ADR Roadmap](roadmap.md): §2 for this entry, §3 for the increment it is decided by, §4 for
   the deferred clauses it does not settle, §5 for the requirements it traces.
-* [SRS](../SRS.md) §1–§6 for the traced requirements; [SDP](../SDP.md) §4 for the project
-  structure and §5 for the technology stack these rules are written against.
+* [SRS](../../requirements/SRS.md) §1–§6 for the traced requirements;
+  [SDP](../../plan/SDP.md) §4 for the project structure and §5 for the technology stack these
+  rules are written against.
 * Related ADRs, cited by identifier until their files exist: ADR-0002, which owns the one
   workspace root R4 assumes; ADR-0003, the DVE side of the last row of Table 1; ADR-0005, the
   content of the Model Setup Data file; ADR-0006, execution, concurrency and records, which owes

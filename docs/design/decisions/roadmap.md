@@ -1,4 +1,4 @@
-# Architecture Decision Record Roadmap (ADR Roadmap)
+# Architecture Decision Record Roadmap
 
 **Definition:** An Architecture Decision Record (ADR) is a short, versioned Markdown
 document that captures one architecturally significant decision of the Digital System
@@ -6,8 +6,8 @@ Model (DSM): the problem it answers, the options weighed, the option chosen and 
 consequences.
 
 **Scope:** This roadmap plans the architecture decisions of the DSM Computer Software
-Configuration Item (CSCI) against its requirement agreement, [SRS.md](../SRS.md), and its
-development plan, [SDP.md](../SDP.md):
+Configuration Item (CSCI) against its requirement agreement,
+[SRS.md](../../requirements/SRS.md), and its development plan, [SDP.md](../../plan/SDP.md):
 
 * **§1, Conventions.** How ADRs are written, numbered and tracked.
 * **§2, ADR Catalog.** Every planned ADR, the question it answers, the requirements it covers and when it is decided.
@@ -23,8 +23,9 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
 
 ## 1. Conventions
 
-* **Location and format:** each ADR is one file `docs/adr/NNNN-kebab-case-title.md`
-  written from the [template](template.md) in the MADR format, in English.
+* **Location and format:** each ADR is one file
+  `docs/design/decisions/NNNN-kebab-case-title.md` written from the [template](template.md)
+  in the MADR format, in English.
 * **Numbering:** numbers are gapless and assigned in order. The eleven decisions of §2
   hold 0001–0011; a new decision takes the next free number (0012 onwards) and is added
   to this roadmap in the same pull request.
