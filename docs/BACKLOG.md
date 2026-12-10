@@ -1,4 +1,4 @@
-# Development Backlog (Backlog)
+# Development Backlog
 
 **Definition:** The backlog breaks the development of the Digital System Model (DSM)
 Computer Software Configuration Item (CSCI) into releases, epics and user stories, and
@@ -35,9 +35,9 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
   automation tool or the command line, e.g. Jenkins), `Platform Team`, `CDR Board` (the
   deciders who accept ADRs), `QA`.
 * **Size:** S ≤ 2 days, M ≤ 4 days, L ≤ 8 days.
-* **Status:** `Done` (the story's requirements are satisfied on the current code),
-  `Partial` (implemented in part; the note says what is missing), `Not started` (in a
-  release under way, no work yet), `Planned` (in a release not yet started),
+* **Status:** `Planned` (its release has not started), `Not started` (its release is
+  under way and the story has no work yet), `Partial` (implemented in part; the note says
+  what is missing), `Done` (the story's requirements are satisfied on the current code),
   `In progress` (decision stories: the ADR is `Proposed`).
 * **Ownership:** every SRS requirement is owned by exactly one story. The two
   requirements the SDP delivers across two increments are split by part, and both
@@ -119,12 +119,12 @@ sources serve a selected project, platform and system version.
 
 | Story | Title | Traces | Size | Status |
 |---|---|---|---|---|
-| S0.1-01 | As a developer, I get the six component distributions of SDP §4, each with the four-layer layout of ADR-0001 R1, so every later story lands in a fixed place | — | M | Partial: only `mdg/` and `dve/` exist |
-| S0.1-02 | As the platform team, I get development data sources for all four external source types of DSM-MDG req 2 | — | M | Partial: MySQL and Gitea only; no package repository or network topology source |
-| S0.1-03 | As QA, I get a pytest suite per component and the offline bundle of `dev/bundle.sh` (ADR-0002) | — | S | Done for the existing packages |
-| S0.1-04 | As a maintainer, I get the document set (SRS, SDP, ADR roadmap, backlog) in place with the SDP schedule baselined | — | S | Done |
+| S0.1-01 | As a developer, I get the six component distributions of SDP §4, each with the four-layer layout of ADR-0001 R1, so every later story lands in a fixed place | — | M | Planned |
+| S0.1-02 | As the platform team, I get development data sources for all four external source types of DSM-MDG req 2 | — | M | Planned |
+| S0.1-03 | As QA, I get a pytest suite per component and the offline bundle of `dev/bundle.sh` (ADR-0002) | — | S | Planned |
+| S0.1-04 | As a maintainer, I get the document set (SRS, SDP, ADR roadmap, backlog) in place with the SDP schedule baselined | — | S | Planned |
 | S0.2-01 | As the CDR board, I accept ADR-0001 and ADR-0002 | — | M | In progress: both Proposed |
-| S0.2-02 | As the CDR board, I accept ADR-0003, ADR-0004, ADR-0005 and ADR-0006 | — | L | Planned; overdue against Increment 1 |
+| S0.2-02 | As the CDR board, I accept ADR-0003, ADR-0004, ADR-0005 and ADR-0006 | — | L | Planned |
 
 ### R1: Model Setup Data Generation (2026-07-20 → 2026-09-04, 7w), closes DSM-MDG
 
@@ -141,20 +141,20 @@ obtains a Model Setup Data file of the selected project, platform and system ver
 
 | Story | Title | Traces | Size | Status |
 |---|---|---|---|---|
-| S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Partial: defaults in `.ini`, per-session connect; not user-savable |
-| S1.1-02 | As an operator, I obtain projects, platforms and system versions from the configuration management database with the effective version marked, and a deficient, inaccessible or malformed answer marks the acquisition with an error status | DSM-MDG req 2.1, 5–9, 12 | L | Done |
-| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Done; the mandatory file set awaits ADR-0005 |
-| S1.1-04 | As an operator, I reach the System Software Units Package Repository and the data obtained from it is managed in a controlled, traceable manner | DSM-MDG req 2.3 | M | Planned: no package repository data source; unit versions are listed from source repository tags |
-| S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Partial: read from the cloned ansible repo by a mock parser; no topology source, no manual entry |
-| S1.1-06 | As an operator, I record the Software Unit Version Inventory of the selected project, platform and system version and update it with the candidate version under evaluation | DSM-MDG req 10–11 | M | Done |
-| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Done |
-| S1.1-08 | As the system, I check that the mandatory fields are present in all source data, acquired or entered manually | DSM-MDG req 17 | L | Partial: seven rules over five record types (files, relations, connections, topics, messages); other fields go unchecked |
-| S1.2-01 | As an operator, I sign in through the LDAP directory service and reach only what my authorizations allow, through a user interface that interacts with MDG, SCG, ADM and SMM | DSM-DVE req 1–3 | M | Partial: mock directory with fixed users; authorizations not enforced |
-| S1.2-02 | As an operator, I select project, platform and system version and see the effective version distinctly | DSM-DVE req 4 | S | Done |
-| S1.2-03 | As an operator, I list the Model Setup Data files of the selected project, platform and system version and select the one to use | DSM-DVE req 5 | S | Done |
-| S1.2-04 | As an operator, I start Model Setup Data production and follow it as in progress, successful or failed | DSM-DVE req 6 | M | Done |
-| S1.2-05 | As an operator, I continuously and traceably see the accessibility status of every data source in use | DSM-DVE req 7 | M | Partial: checked only when a source is connected, so the display is not continuous |
-| S1.2-06 | As an operator, I see the missing data, access, authorization, format and integrity errors of production | DSM-DVE req 8 | S | Done |
+| S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Planned |
+| S1.1-02 | As an operator, I obtain projects, platforms and system versions from the configuration management database with the effective version marked, and a deficient, inaccessible or malformed answer marks the acquisition with an error status | DSM-MDG req 2.1, 5–9, 12 | L | Planned |
+| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Planned |
+| S1.1-04 | As an operator, I reach the System Software Units Package Repository and the data obtained from it is managed in a controlled, traceable manner | DSM-MDG req 2.3 | M | Planned |
+| S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Planned |
+| S1.1-06 | As an operator, I record the Software Unit Version Inventory of the selected project, platform and system version and update it with the candidate version under evaluation | DSM-MDG req 10–11 | M | Planned |
+| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Planned |
+| S1.1-08 | As the system, I check that the mandatory fields are present in all source data, acquired or entered manually | DSM-MDG req 17 | L | Planned |
+| S1.2-01 | As an operator, I sign in through the LDAP directory service and reach only what my authorizations allow, through a user interface that interacts with MDG, SCG, ADM and SMM | DSM-DVE req 1–3 | M | Planned |
+| S1.2-02 | As an operator, I select project, platform and system version and see the effective version distinctly | DSM-DVE req 4 | S | Planned |
+| S1.2-03 | As an operator, I list the Model Setup Data files of the selected project, platform and system version and select the one to use | DSM-DVE req 5 | S | Planned |
+| S1.2-04 | As an operator, I start Model Setup Data production and follow it as in progress, successful or failed | DSM-DVE req 6 | M | Planned |
+| S1.2-05 | As an operator, I continuously and traceably see the accessibility status of every data source in use | DSM-DVE req 7 | M | Planned |
+| S1.2-06 | As an operator, I see the missing data, access, authorization, format and integrity errors of production | DSM-DVE req 8 | S | Planned |
 | S1.3-01 | As the CDR board, I accept ADR-0007 (system model: graph schema, graph store and working models) | — | M | Planned |
 
 *DSM-DVE req 2 is owned by S1.2-01 but fully exercised only once SMM (R2) and SCG and ADM
@@ -405,18 +405,22 @@ This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by i
 
 | Release | Status | Open |
 |---|---|---|
-| R0 | Planned | SCG, FDM, ADM and SMM skeletons; package repository and network topology development sources; ADR-0001, 0002 accepted; ADR-0003–0006 accepted |
-| R1 | Planned | Savable source configuration (S1.1-01); package repository access and its development source (S1.1-04); topology source and manual entry (S1.1-05); a complete mandatory-field rule set (S1.1-08); real LDAP directory and authorization enforcement (S1.2-01); continuous and traceable accessibility display (S1.2-05); ADR-0007 |
-| R2–R10 | Planned | — |
+| R0 | Planned | — |
+| R1 | Planned | — |
+| R2 | Planned | — |
+| R3 | Planned | — |
+| R4 | Planned | — |
+| R5 | Planned | — |
+| R6 | Planned | — |
+| R7 | Planned | — |
+| R8 | Planned | — |
+| R9 | Planned | — |
+| R10 | Planned | — |
 
 Release status follows [SDP Table 2](SDP.md#2-incremental-development-plan); a story's
-**Status** follows the code. R1 therefore reads `Planned`, as SDP Table 2 has it, while
-most of its stories already read `Done` or `Partial`: the work has run ahead of the
-increment's formal start.
-
-By SDP Table 3, Increments 1 and 2 should have ended and Increment 3 should have
-started on 2026-11-09. The schedule is not re-baselined here. A re-baseline is an SDP
-change, and this backlog follows it (§7).
+**Status** follows the code. **Open** lists what a release still owes its increment's
+acceptance criteria, as story or ADR identifiers; a release that has not started lists
+`—`. No release is under way at this baseline, so no story reads `Not started`.
 
 ---
 
