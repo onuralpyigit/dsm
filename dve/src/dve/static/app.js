@@ -2561,7 +2561,7 @@
   }
 
   /* The ship model, fetched and parsed while the browser is idle instead of
-   * when the 3D view is opened: 13 MB of hull, and otherwise the wait is the
+   * when the 3D view is opened: 6 MB of hull, and otherwise the wait is the
    * user's. Only for those who use that picture — the form they left the
    * hardware view in, kept between sessions — and only once the 2D picture is
    * on screen, since the layout it would compete with is the one they are

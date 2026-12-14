@@ -59,7 +59,7 @@ trap 'rm -rf "$built"' EXIT
 "$PYTHON" -m pip wheel --no-deps -w "$built" ./mdg ./dve
 
 # setuptools leaves these build artifacts in the package dirs; they would
-# double the tarball (dve ships a 14 MB model) and are already gitignored.
+# double the tarball (dve ships a 6 MB model) and are already gitignored.
 rm -rf mdg/build dve/build mdg/*.egg-info dve/*.egg-info
 
 mdg_whl=("$built"/mdg-*.whl)

@@ -63,12 +63,13 @@ const MIRROR_SIZE = 256;
 // pixels square that holds this many of its coarsest cells across, and read
 // from it per pixel rather than worked out per pixel each frame.
 const CLOUD_TILE = { size: 512, cells: 16, octaves: 5 };
-// The picture is drawn at this share of the stage's CSS pixels and stretched
-// back up by the browser: a software rasteriser pays for every pixel of the sea
-// and sky, and they fill the whole stage, so the number of pixels is what it
-// costs. 0.7 draws 49% of them, and softens thin rigging to get there; set it
-// to 1 for the sharp picture again, at the cost of the frames this one saves.
-const RENDER_SCALE = 0.7;
+// The picture is drawn at this share of the stage's CSS pixels: a software
+// rasteriser pays for every pixel of the sea and sky, and they fill the whole
+// stage, so the number of pixels is what it costs. 1 draws the stage's own
+// pixels, which is the sharp picture; lower it when those pixels are the frames
+// the machine cannot afford (0.7 draws 49% of them, and softens thin rigging to
+// get there).
+const RENDER_SCALE = 1;
 // The picture is drawn no more than once per FRAME_MS: a software rasteriser
 // pays for every frame, and the swell does not ask for sixty of them a second.
 // The camera is not gated (see tick), so this is the drawing's rate rather than
@@ -1528,11 +1529,11 @@ function preload(url) {
 function size() {
   const w = host.clientWidth || 1;
   const h = host.clientHeight || 1;
-  // The drawing buffer, not the stage: the canvas keeps the stage's CSS size
-  // either way, so the browser stretches the smaller picture up to it. Rounded
-  // rather than floored, so a stage measured while hidden still gets a canvas
-  // and not a zero-sized one. The camera's aspect stays the stage's, which
-  // differs from the buffer's by under a pixel.
+  // The drawing buffer, at RENDER_SCALE of the stage's CSS pixels: the canvas
+  // keeps the stage's CSS size either way, so anything under 1 is stretched up
+  // by the browser. Rounded rather than floored, so a stage measured while hidden
+  // still gets a canvas and not a zero-sized one. The camera's aspect stays the
+  // stage's, which differs from the buffer's by under a pixel.
   renderer.setSize(Math.round(w * RENDER_SCALE), Math.round(h * RENDER_SCALE), false);
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
@@ -1540,7 +1541,7 @@ function size() {
   camera.updateProjectionMatrix();
   // The streaks are as wide as so many CSS pixels, which is what the screen
   // shows whatever the buffer's scale: the same thickness, in fewer of the
-  // smaller pixels under it rather than in fatter ones.
+  // pixels under it rather than in fatter ones.
   [rain, snow].forEach((fall) => {
     if (fall) {
       fall.material.uniforms.pixel.value = (2 * Math.tan(deg(camera.fov) / 2)) / h;
