@@ -27,6 +27,7 @@ SECRET = "s3cr3t@pw"
 NOT_FOUND = "fatal: repository not found"
 UNREACHABLE = "fatal: unable to access 'http://localhost:3000/': Failed to connect to localhost port 3000: Connection refused"
 AUTH_REFUSED = "fatal: Authentication failed"
+HTTP_REFUSED = "fatal: unable to access 'http://localhost:3000/dsm-src/nav_app.git/': The requested URL returned error: {status}"
 LOGGER = "mdg.adapters.source_code.git_source_code_repository"
 
 
@@ -199,6 +200,69 @@ def test_refused_credentials_are_never_tried_at_the_second_address(monkeypatch, 
         _repository(fallback=seed.FALLBACK_SOURCE_REPO_URL).clone(NAV_APP, tmp_path)
 
     assert len(captured) == 1
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        "fatal: Authentication failed for 'http://localhost:3000/dsm-src/nav_app.git/'",
+        HTTP_REFUSED.format(status=401),
+        HTTP_REFUSED.format(status=403),
+        "error: RPC failed; HTTP 403 curl 22 The requested URL returned error: 403\nfatal: expected flush after ref listing",
+    ],
+)
+def test_a_real_401_or_403_is_an_authentication_error_tried_nowhere_else(monkeypatch, tmp_path: Path, refusal):
+    captured = []
+    stderr = f"Cloning into '{tmp_path / seed.NAV_APP}'...\n{refusal}"
+    _fake_git_calls(monkeypatch, [(128, stderr)], captured)
+
+    with pytest.raises(SourceRepoAuthError, match=seed.NAV_APP):
+        _repository(fallback=seed.FALLBACK_SOURCE_REPO_URL).clone(NAV_APP, tmp_path)
+
+    assert len(captured) == 1
+
+
+@pytest.mark.parametrize("stderr, error_type", [
+    (HTTP_REFUSED.format(status=403), SourceRepoAuthError),
+    (UNREACHABLE, SourceRepoOfflineError),
+])
+def test_a_password_found_in_git_wording_does_not_hide_the_failure(monkeypatch, tmp_path: Path, stderr, error_type):
+    _fake_git(monkeypatch, returncode=128, stderr=stderr)
+
+    with pytest.raises(error_type) as error:
+        _repository("dsm:e").clone(NAV_APP, tmp_path)
+
+    assert "unabl*** to acc***ss" in str(error.value)
+
+
+@pytest.mark.parametrize("run_id", ["9f401c2e", "9f403c2e", "Authentication"])
+def test_a_path_that_reads_like_a_refusal_is_still_a_missing_repository(monkeypatch, tmp_path: Path, run_id):
+    stderr = (
+        f"Cloning into '{tmp_path / run_id / seed.SENSOR_APP}'...\n"
+        f"fatal: repository 'http://localhost:3000/{run_id}/sensor_app.git/' not found"
+    )
+    _fake_git(monkeypatch, returncode=128, stderr=stderr)
+    with pytest.raises(SourceRepoAccessError, match="not found") as error:
+        _repository().clone(SENSOR_APP, tmp_path / run_id)
+    assert not isinstance(error.value, SourceRepoOfflineError)
+
+    captured = []
+    _fake_git_calls(monkeypatch, [(128, stderr), (0, "")], captured)
+    _repository(fallback=seed.FALLBACK_SOURCE_REPO_URL).clone(SENSOR_APP, tmp_path / run_id)
+
+    assert [command[-2] for command in captured] == [
+        "http://localhost:3000/dsm-src/sensor_app.git",
+        "http://backup:3000/dsm-mirror/sensor_app.git",
+    ]
+
+
+@pytest.mark.parametrize("status", [500, 503])
+def test_a_server_error_at_a_path_with_403_is_an_unreachable_address(monkeypatch, tmp_path: Path, status):
+    stderr = f"Cloning into '{tmp_path / '9f403c2e' / seed.NAV_APP}'...\n{HTTP_REFUSED.format(status=status)}"
+    _fake_git(monkeypatch, returncode=128, stderr=stderr)
+
+    with pytest.raises(SourceRepoOfflineError):
+        _repository().clone(NAV_APP, tmp_path / "9f403c2e")
 
 
 def test_an_address_that_cannot_be_reached_is_left_out_of_the_rest_of_the_run(monkeypatch, tmp_path: Path):
