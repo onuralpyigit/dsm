@@ -11,6 +11,7 @@ setup(
         "PyMySQL[rsa]==1.0.3",
         "PyYAML==6.0",
     ],
+    extras_require={"dev": ["pytest==8.4.2", "wheel==0.48.0"]},
     package_data={"mdg": ["mdg.ini"]},
     include_package_data=True,
 )

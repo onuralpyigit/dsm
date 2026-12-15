@@ -10,8 +10,10 @@ setup(
     install_requires=[
         "Flask==2.3.2",
         "Flask-WTF==1.2.2",
+        "Werkzeug==2.3.8",
         "mdg",
     ],
+    extras_require={"dev": ["pytest==8.4.2", "wheel==0.48.0"]},
     entry_points={"console_scripts": ["dsm=dve.__main__:main"]},
     package_data={
         "dve": [

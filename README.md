@@ -122,14 +122,16 @@ Settings live in `mdg/src/mdg/mdg.ini` and `dve/src/dve/dve.ini`.
 **1. Mock data sources** (MySQL and Gitea)
 
 ```bash
-cd dev && docker compose up
+cd dev
+docker compose up
 ```
 
 **2. Install**
 
 ```bash
-python3 -m venv venv && source venv/bin/activate
-pip install -e ./mdg -e ./dve
+python3 -m venv venv
+source venv/bin/activate
+pip install -e "./mdg[dev]" -e "./dve[dev]"
 ```
 
 **3. Launch** (Ctrl+C stops the API and its runs)
@@ -150,9 +152,11 @@ pip install --no-index --find-links mdg/wheelhouse --find-links dve/wheelhouse -
 
 ### Test
 
+Run the tests from a component directory (`mdg`, `dve`):
+
 ```bash
-cd mdg && python3 -m pytest
-cd dve && python3 -m pytest
+cd <component>
+python3 -m pytest
 ```
 
 <br>
