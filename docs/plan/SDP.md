@@ -9,6 +9,7 @@ Software Configuration Item (CSCI) against its requirement agreement,
 * **§3, Development Schedule.** Dates the increments.
 * **§4, Project Structure.** Shows the repository layout.
 * **§5, Technology Stack.** Lists the technology choices.
+* **§6, Progress Status.** Shows how many requirements of each component the current code satisfies.
 
 **Citation:** Requirements are cited as the SRS numbers them: `DSM-MDG req 4`, an item
 of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS section.
@@ -659,3 +660,28 @@ Versions are not tracked here: each component's `setup.py` fixes its dependencie
 
 The clauses the SRS defers to the critical design phase are listed in Increment 10's
 Design paragraph; §2 gives the increment in which each is settled.
+
+---
+
+## 6. Progress Status
+
+Every SRS requirement counted once by what the current code does: **Satisfied** in full,
+**Partial** when part of it is implemented, **Not started** otherwise. What each partial
+requirement still lacks is stated in the acceptance criteria of its increment (§2).
+A component is `Planned` until work on it begins, `In progress` until all its
+requirements are satisfied, then `Complete`.
+
+**Table 6. Component Progress Status (2026-12-16)**
+
+| Component | Increments | Requirements | Satisfied | Partial | Not started | Status |
+|---|---|---|---|---|---|---|
+| DSM-MDG Model Data Generator | 1 | 19 | 9 (req 5–11, 15, 18) | 10 (req 1–4, 12–14, 16–17, 19) | 0 | In progress |
+| DSM-SCG Scenario Generator | 4 | 7 | 0 | 0 | 7 (req 1–7) | Planned |
+| DSM-FDM Field Data Manager | 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
+| DSM-ADM Analytical Data Manager | 4, 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
+| DSM-SMM System Model Manager | 2, 5 | 20 | 0 | 0 | 20 (req 1–20) | Planned |
+| DSM-DVE Design Verification Engine | 1–7 | 54 | 4 (req 4–6, 8) | 5 (req 1–3, 7, 43) | 45 (req 9–42, 44–54) | In progress |
+| **TOTAL** | | **112** | **13 (12%)** | **15 (13%)** | **84 (75%)** | |
+
+The change that satisfies a requirement, in full or in part, updates this table together
+with the status line of its acceptance criterion.
