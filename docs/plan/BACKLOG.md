@@ -141,21 +141,21 @@ obtains a Model Setup Data file of the selected project, platform and system ver
 
 | Story | Title | Traces | Size | Status |
 |---|---|---|---|---|
-| S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Planned |
-| S1.1-02 | As an operator, I obtain projects, platforms and system versions from the configuration management database with the effective version marked, and a deficient, inaccessible or malformed answer marks the acquisition with an error status | DSM-MDG req 2.1, 5–9, 12 | L | Planned |
-| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Planned |
-| S1.1-04 | As an operator, I reach the System Software Units Package Repository and the data obtained from it is managed in a controlled, traceable manner | DSM-MDG req 2.3 | M | Planned |
-| S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Planned |
-| S1.1-06 | As an operator, I record the Software Unit Version Inventory of the selected project, platform and system version and update it with the candidate version under evaluation | DSM-MDG req 10–11 | M | Planned |
-| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Planned |
-| S1.1-08 | As the system, I check that the mandatory fields are present in all source data, acquired or entered manually | DSM-MDG req 17 | L | Planned |
-| S1.2-01 | As an operator, I sign in through the LDAP directory service and reach only what my authorizations allow, through a user interface that interacts with MDG, SCG, ADM and SMM | DSM-DVE req 1–3 | M | Planned |
-| S1.2-02 | As an operator, I select project, platform and system version and see the effective version distinctly | DSM-DVE req 4 | S | Planned |
-| S1.2-03 | As an operator, I list the Model Setup Data files of the selected project, platform and system version and select the one to use | DSM-DVE req 5 | S | Planned |
-| S1.2-04 | As an operator, I start Model Setup Data production and follow it as in progress, successful or failed | DSM-DVE req 6 | M | Planned |
-| S1.2-05 | As an operator, I continuously and traceably see the accessibility status of every data source in use | DSM-DVE req 7 | M | Planned |
-| S1.2-06 | As an operator, I see the missing data, access, authorization, format and integrity errors of production | DSM-DVE req 8 | S | Planned |
-| S1.3-01 | As the CDR board, I accept ADR-0007 (system model: graph schema, graph store and working models) | — | M | Planned |
+| S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Partial: source configuration is kept per session, not saved |
+| S1.1-02 | As an operator, I obtain projects, platforms and system versions from the configuration management database with the effective version marked, and a deficient, inaccessible or malformed answer marks the acquisition with an error status | DSM-MDG req 2.1, 5–9, 12 | L | Partial: a unit without system hierarchy data is not marked with an error status |
+| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Partial: libraries of the inventory are not acquired, only mandatory files get a file record, and a malformed manifest or a run-stopping error is not recorded in a file; the mandatory file set awaits ADR-0005 |
+| S1.1-04 | As an operator, I reach the System Software Units Package Repository and the data obtained from it is managed in a controlled, traceable manner | DSM-MDG req 2.3 | M | Not started |
+| S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Partial: read from the Ansible repository by a parser that returns fixed data; no manual entry |
+| S1.1-06 | As an operator, I record the Software Unit Version Inventory of the selected project, platform and system version and update it with the candidate version under evaluation | DSM-MDG req 10–11 | M | Done |
+| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Partial: failures are recorded and the file is saved, but part of its content comes from fixed-data parsers or is generated |
+| S1.1-08 | As the system, I check that the mandatory fields are present in all source data, acquired or entered manually | DSM-MDG req 17 | L | Partial: the check covers five record types only |
+| S1.2-01 | As an operator, I sign in through the LDAP directory service and reach only what my authorizations allow, through a user interface that interacts with MDG, SCG, ADM and SMM | DSM-DVE req 1–3 | M | Partial: the directory service is a fixed set of users, roles are not enforced, and only MDG exists to interact with |
+| S1.2-02 | As an operator, I select project, platform and system version and see the effective version distinctly | DSM-DVE req 4 | S | Done |
+| S1.2-03 | As an operator, I list the Model Setup Data files of the selected project, platform and system version and select the one to use | DSM-DVE req 5 | S | Done |
+| S1.2-04 | As an operator, I start Model Setup Data production and follow it as in progress, successful or failed | DSM-DVE req 6 | M | Done |
+| S1.2-05 | As an operator, I continuously and traceably see the accessibility status of every data source in use | DSM-DVE req 7 | M | Partial: accessibility is checked only when a source is connected |
+| S1.2-06 | As an operator, I see the missing data, access, authorization, format and integrity errors of production | DSM-DVE req 8 | S | Done |
+| S1.3-01 | As the CDR board, I accept ADR-0007 (system model: graph schema, graph store and working models) | — | M | Not started |
 
 *DSM-DVE req 2 is owned by S1.2-01 but fully exercised only once SMM (R2) and SCG and ADM
 (R4) exist.*
@@ -406,7 +406,7 @@ This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by i
 | Release | Status | Open |
 |---|---|---|
 | R0 | Complete | S0.2-02 (ADR-0003–0006, due before Increment 1) |
-| R1 | Planned | — |
+| R1 | In progress | S1.1-01 to S1.1-05, S1.1-07, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007) |
 | R2 | Planned | — |
 | R3 | Planned | — |
 | R4 | Planned | — |

@@ -75,14 +75,15 @@ and is demonstrated on a clean installed system.
 it states coverage, not a result. **Acceptance criteria** apply to every increment:
 the listed requirements are satisfied, the SRS clauses its Design paragraph defers
 are settled or carried with a recorded reason, its Test items are demonstrated, and
-its Demo runs end to end.
+its Demo runs end to end. A box is checked when its criterion holds in full on the
+current code; an open criterion that is met in part carries a dated status line.
 
 **Table 2. Increment Overview**
 
 | # | Increment | Requirements delivered | Closes | Status |
 |---|---|---|---|---|
 | 0 | Project Scaffolding | — | — | Complete |
-| 1 | Model Setup Data Generation | DSM-MDG req 1–19; DSM-DVE req 1–8 | DSM-MDG | Planned |
+| 1 | Model Setup Data Generation | DSM-MDG req 1–19; DSM-DVE req 1–8 | DSM-MDG | In progress |
 | 2 | Core System Model Construction | DSM-SMM req 1–9, 15–20; DSM-DVE req 9, 43 | — | Planned |
 | 3 | Structural Design Verification | DSM-DVE req 15, 17–30, 42, 44–47 | — | Planned |
 | 4 | Synthetic Data Pipeline | DSM-SCG req 1–7; DSM-ADM req 1, 3–4, 6; DSM-DVE req 10.2, 12–14 | DSM-SCG | Planned |
@@ -161,8 +162,25 @@ error, and obtains a Model Setup Data file of the selected context.
 
 **Acceptance criteria:**
 - [ ] DSM-MDG req 1–19 and DSM-DVE req 1–8 are satisfied
+  - **Partial (2026-12-15), satisfied:** DSM-MDG req 5–11, 15, 18; DSM-DVE req 4–6, 8
+  - **Open, DSM-MDG:**
+    - req 2.3: no package repository access
+    - req 2.4, 3: the topology parser returns fixed data, and there is no manual entry
+    - req 4: source configuration is kept per session, not saved
+    - req 12: a unit without system hierarchy data is not marked with an error status
+    - req 13–14: libraries of the inventory are not acquired, and only mandatory files get a file record
+    - req 16: a malformed topic manifest, or an error that stops the run, is displayed but not recorded in a file
+    - req 17: the mandatory-field check covers five record types only
+    - req 19: the file is saved, but its topics, messages, roles and unit-to-node assignments come from fixed-data parsers, and its priority and hot-standby values are generated
+    - req 1: follows from the items above
+  - **Open, DSM-DVE:**
+    - req 1–2: only DSM-MDG exists to interact with
+    - req 3: the directory service is a fixed set of users, and roles are not enforced
+    - req 7: accessibility is checked only when a source is connected
 - [ ] The deferred points DSM-MDG req 3.1 and DSM-MDG req 15 are settled or carried with a recorded reason
+  - **Open (2026-12-15):** both await ADR-0005; the code provisionally reads the topology from the Ansible repository and requires a `Makefile` and a topic manifest per unit
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
+  - **Partial (2026-12-15):** on the development data sources, a production runs from sign-in to a saved file, and access, authorization and missing-file errors are reported; the Demo is open because only two of the four external sources can be connected, and the hand-over to Increment 2 is open because DSM-SMM does not exist
 
 ### Increment 2: Core System Model Construction
 
@@ -195,6 +213,7 @@ while a second session works on the same model and neither is disturbed.
 
 **Acceptance criteria:**
 - [ ] DSM-SMM req 1–9, 15–20 and DSM-DVE req 9, 43 are satisfied
+  - **Partial (2026-12-15):** the browsing operations of DSM-DVE req 43 exist, but on the Model Setup Data file and without its project, platform, system version and software unit filters; DSM-SMM and DSM-DVE req 9 are not started
 - [ ] The deferred point DSM-SMM req 19 is settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
