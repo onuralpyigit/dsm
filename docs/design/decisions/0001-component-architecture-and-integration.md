@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-07 |
-| Deciders | TBD — named at acceptance |
-| Consulted | TBD — named at acceptance |
+| Deciders | — |
+| Consulted | — |
 | Traces | DSM-MDG req 1; DSM-SCG req 7; DSM-ADM req 2–3; DSM-SMM req 16–17; DSM-DVE req 1–2; cross-cutting every component boundary ([ADR Roadmap §5](roadmap.md#5-requirement-coverage)) |
 | Settles | — |
 | Decide by | Increment 0, 2026-07-06 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
@@ -160,8 +160,9 @@ boundary:
   context, producer, producing run and contract version (R4);
 * a read surface is a port, never storage access (R5).
 
-Increment 0's acceptance criteria close the same shape from the other side: every package named
-in SDP §4 exists, installs offline and runs its suite.
+Increment 0's acceptance criteria close the same shape from the other side: each distribution named
+in SDP §4 is created by the increment that first needs it, and from the moment it exists it installs
+offline and runs its suite.
 
 ## Pros and Cons of the Options
 

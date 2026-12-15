@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-07 |
-| Deciders | TBD — named at acceptance |
-| Consulted | TBD — named at acceptance |
+| Deciders | — |
+| Consulted | — |
 | Traces | DSM-MDG req 4; cross-cutting the deployment, configuration, offline delivery and logging of every component, and the one workspace root [ADR-0001 R4, R7](0001-component-architecture-and-integration.md); SDP §4, §5 ([ADR Roadmap §2](roadmap.md#2-adr-catalog)) |
 | Settles | — |
 | Decide by | Increment 0, 2026-07-06 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
@@ -20,8 +20,8 @@ service registry is reachable at run time
 ([SDP §5](../../plan/SDP.md#5-technology-stack)).
 [SDP §4](../../plan/SDP.md#4-project-structure) fixes six Python distributions, each with its
 own wheelhouse, packed by `dev/bundle.sh` into a repository tarball, and
-[SDP §5](../../plan/SDP.md#5-technology-stack) names a packaged `.ini` per component
-"overridden by a host file". ADR-0001 deliberately left two things open: the process footprint its R7
+[SDP §5](../../plan/SDP.md#5-technology-stack) names a packaged `.ini` per component and
+leaves how the host overrides it open. ADR-0001 deliberately left two things open: the process footprint its R7
 permits, "where and how an operation runs is ADR-0002's and ADR-0006's decision"
 ([ADR-0001 R7](0001-component-architecture-and-integration.md)), and the one workspace root its R4
 assumes, "a configuration row that belongs to ADR-0002". Neither is resolved in code today: each
@@ -149,15 +149,16 @@ wherever the system runs.
   credentials held elsewhere, so a misconfiguration can be a precedence bug; the layered loader is the
   one place the effective answer is composed (R5).
 
-**Follow-up work.** Each component complies from its next change, and Increment 0's acceptance criteria
-check the shape: every package installs offline from the wheelhouses and its lock, every suite runs,
-and the development sources serve a selected context. To comply, the configuration loader gains the
-layered read of R5 and stops resolving the workspace root relative to a package directory
-(`mdg/config.py`), and `dev/bundle.sh` writes the per-component lock of R3 and fills a wheelhouse for
-each of the six, not only for `mdg` and `dve`. Where [SDP §5](../../plan/SDP.md#5-technology-stack)'s
-offline-delivery and configuration rows are narrower than R3–R6, SDP is corrected in the same pull
-request as this ADR's acceptance. This ADR settles no clause deferred to the critical design phase, so
-nothing is marked settled in [ADR Roadmap §4](roadmap.md#4-critical-design-phase-register).
+**Follow-up work.** Each component complies from its next change: its configuration loader reads
+through the layered rule of R5 and resolves the workspace root as the shared absolute root of R6, and
+`dev/bundle.sh` writes the per-component lock of R3 and fills the wheelhouse of each distribution as
+that distribution is created. Increment 0's acceptance criteria check this shape — every distribution
+installs offline from its wheelhouse, every suite runs, and the development sources serve a selected
+context — and Increment 0 closes on it.
+[SDP §5](../../plan/SDP.md#5-technology-stack) stays a short list of general technology choices, so the
+mechanics of R3–R6 are recorded here and not repeated there. This ADR settles no clause deferred to the
+critical design phase, so nothing is marked settled in
+[ADR Roadmap §4](roadmap.md#4-critical-design-phase-register).
 
 ### Confirmation
 

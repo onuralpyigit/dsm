@@ -37,7 +37,7 @@ Chosen option: "{Option N}", because {justification: which drivers it satisfies,
 
 * Good, because {positive consequence, e.g. a requirement now satisfiable, simpler deployment}
 * Bad, because {negative consequence, e.g. migration work, a new dependency to operate}
-* {Follow-up work: SDP §5 rows to update, deferred clauses to mark settled in ADR Roadmap §4, code to change}
+* {Follow-up work: deferred clauses to mark settled in ADR Roadmap §4, code to change}
 
 ### Confirmation
 
