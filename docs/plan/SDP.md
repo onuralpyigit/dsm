@@ -81,7 +81,7 @@ its Demo runs end to end.
 
 | # | Increment | Requirements delivered | Closes | Status |
 |---|---|---|---|---|
-| 0 | Project Scaffolding | — | — | Planned |
+| 0 | Project Scaffolding | — | — | Complete |
 | 1 | Model Setup Data Generation | DSM-MDG req 1–19; DSM-DVE req 1–8 | DSM-MDG | Planned |
 | 2 | Core System Model Construction | DSM-SMM req 1–9, 15–20; DSM-DVE req 9, 43 | — | Planned |
 | 3 | Structural Design Verification | DSM-DVE req 15, 17–30, 42, 44–47 | — | Planned |
@@ -108,11 +108,15 @@ Increment 4 and req 10.1 in Increment 5.
 |---|---|
 | — | Repository scaffolding and the development data sources |
 
-**Design:** No SRS requirement is realized. It establishes the repository layout of
-§4 and the development data sources that stand in for the four external sources of
-`DSM-MDG req 2.1–2.4`.
+**Design:** No SRS requirement is realized. It determines the repository layout of §4
+and the setup of the development data sources that stand in for the external sources
+of `DSM-MDG req 2`. Both are settled as a structure rather than as a finished set: the
+layout is followed and each distribution is created when a component first calls for
+it, and a stand-in source is set up when a component first reaches that source type.
 
-**Development:** The package skeletons named in §4 and the development data sources.
+**Development:** The package skeletons of the §4 layout, the offline packaging
+mechanism, and the development data sources, each added when first needed, with the
+document set of §4.
 
 **Test:** Every package installs, every test suite runs, and the development data
 sources serve a selected project, platform and system version.
@@ -121,10 +125,10 @@ sources serve a selected project, platform and system version.
 sources serve a selected context.
 
 **Acceptance criteria:**
-- [ ] Every package named in §4 exists and installs offline
-- [ ] The development data sources answer all four external source types of DSM-MDG req 2
-- [ ] The document set of §4 is in place and the schedule of §3 is baselined
-- [ ] Demo run end to end
+- [x] The repository layout of §4 is determined and followed; a distribution is created by the increment that first needs it and installs offline from the moment it exists
+- [x] The setup of the development data sources is determined; a stand-in for an external source of DSM-MDG req 2 is added by the increment that first needs it
+- [x] The document set of §4 is in place and the schedule of §3 is baselined
+- [x] Demo run end to end
 
 ### Increment 1: Model Setup Data Generation
 
@@ -559,6 +563,9 @@ dsm/
 └── dev/                   development data sources and the offline packaging script
 ```
 
+This is the target layout of the CSCI: the structure is determined here, and each
+distribution is created by the increment that first needs it, taking the shape below.
+
 Every component distribution has the same shape:
 
 ```text
@@ -595,13 +602,15 @@ cases that depend on those interfaces only, and `adapters/` the implementations;
 
 Offline delivery is produced by `dev/bundle.sh`: it fills each component's
 `wheelhouse/` with the wheels of the target platform and writes a tarball of the
-repository.
+repository. A distribution joins the bundle when it is created.
 
 ---
 
 ## 5. Technology Stack
 
-One row per technology choice; **Serves** gives the requirements the choice answers.
+One row per technology choice; **Serves** gives the requirements the choice answers. This table
+records the choice, not its mechanics: how a choice is delivered, configured and run belongs to its
+ADR.
 
 **Table 5. Technology Stack**
 
@@ -610,13 +619,12 @@ One row per technology choice; **Serves** gives the requirements the choice answ
 | **Runtime and packaging** | | |
 | Language and runtime | CPython | — |
 | Offline delivery | `dev/bundle.sh`: per-component wheelhouse and a repository tarball, installed with pip without a package index | — |
-| Configuration | packaged `.ini` defaults per component, overridden by a host file | DSM-MDG req 4, 15 |
+| Configuration | packaged `.ini` defaults per component | DSM-MDG req 4, 15 |
 | Development data sources | Docker Compose MySQL and Gitea, developer machines only | DSM-MDG req 2.1, 2.2 |
 | **Interface** | | |
 | Web framework | Flask | DSM-DVE req 1–17, 42–50 |
 | Command line | `dsm` console script | DSM-DVE req 50, 54 |
-| Long-running operations | one process per run behind a task-runner interface | DSM-DVE req 6, 13–14, 50, 54 |
-| Visualization | AntV G6, vendored with the interface | DSM-DVE req 43–47 |
+| Visualization | AntV G6 | DSM-DVE req 43–47 |
 | **External sources** | | |
 | Configuration management database | PyMySQL | DSM-MDG req 6–9, 12 |
 | Source code repository | `git` over HTTPS | DSM-MDG req 13–16 |

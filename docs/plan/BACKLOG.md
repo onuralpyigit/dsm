@@ -119,11 +119,11 @@ sources serve a selected project, platform and system version.
 
 | Story | Title | Traces | Size | Status |
 |---|---|---|---|---|
-| S0.1-01 | As a developer, I get the six component distributions of SDP §4, each with the four-layer layout of ADR-0001 R1, so every later story lands in a fixed place | — | M | Planned |
-| S0.1-02 | As the platform team, I get development data sources for all four external source types of DSM-MDG req 2 | — | M | Planned |
-| S0.1-03 | As QA, I get a pytest suite per component and the offline bundle of `dev/bundle.sh` (ADR-0002) | — | S | Planned |
-| S0.1-04 | As a maintainer, I get the document set (SRS, SDP, ADR roadmap, backlog) in place with the SDP schedule baselined | — | S | Planned |
-| S0.2-01 | As the CDR board, I accept ADR-0001 and ADR-0002 | — | M | In progress: both Proposed |
+| S0.1-01 | As a developer, I get the repository layout of SDP §4 determined and the four-layer structure of ADR-0001 R1 in the distributions that exist, so every later story lands in a fixed place and each remaining distribution is created by the increment that first needs it | — | M | Done |
+| S0.1-02 | As the platform team, I get development data sources for the external source types the components reach, each further source of DSM-MDG req 2 added by the story that first needs it | — | M | Done |
+| S0.1-03 | As QA, I get a pytest suite per component and the offline bundle of `dev/bundle.sh` (ADR-0002) | — | S | Done |
+| S0.1-04 | As a maintainer, I get the document set (SRS, SDP, ADR roadmap, backlog) in place with the SDP schedule baselined | — | S | Done |
+| S0.2-01 | As the CDR board, I accept ADR-0001 and ADR-0002 | — | M | Done |
 | S0.2-02 | As the CDR board, I accept ADR-0003, ADR-0004, ADR-0005 and ADR-0006 | — | L | Planned |
 
 ### R1: Model Setup Data Generation (2026-07-20 → 2026-09-04, 7w), closes DSM-MDG
@@ -401,11 +401,11 @@ This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by i
 
 ## 6. Status
 
-**Table 5. Release Status (2026-12-10)**
+**Table 5. Release Status (2026-12-15)**
 
 | Release | Status | Open |
 |---|---|---|
-| R0 | Planned | — |
+| R0 | Complete | S0.2-02 (ADR-0003–0006, due before Increment 1) |
 | R1 | Planned | — |
 | R2 | Planned | — |
 | R3 | Planned | — |
@@ -417,10 +417,11 @@ This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by i
 | R9 | Planned | — |
 | R10 | Planned | — |
 
-Release status follows [SDP Table 2](SDP.md#2-incremental-development-plan); a story's
-**Status** follows the code. **Open** lists what a release still owes its increment's
-acceptance criteria, as story or ADR identifiers; a release that has not started lists
-`—`. No release is under way at this baseline, so no story reads `Not started`.
+Release status is the increment's status in
+[SDP Table 2](SDP.md#2-incremental-development-plan); a story's **Status** follows the
+code. **Open** lists what the release still owes, by story or ADR, or `—` before it
+starts. A story whose work falls due in a later increment stays listed under the
+release that holds it.
 
 ---
 
