@@ -35,6 +35,13 @@ _TAG_PREFIX = "refs/tags/"
 _T = TypeVar("_T")
 Endpoint = Tuple[str, str]
 """One address of the repository, as its `<base_url>` and its `<org>`."""
+_AUTH_FAILURE = re.compile(
+    r"^(?:fatal: Authentication failed\b|(?:fatal|error): .*The requested URL returned error: (?:401|403)\b)",
+    re.MULTILINE,
+)
+"""What git reports when the server refuses the credentials or the access they
+give. Only git's own message counts: its output also carries the destination path
+and the repository URL, where a run id or a unit name may hold the same digits."""
 _OFFLINE_MARKERS = (
     "could not resolve host",
     "failed to connect",
@@ -251,9 +258,11 @@ class GitSourceCodeRepository(ISourceCodeRepository):
             raise SourceRepoOfflineError(f"Could not {attempt}: {self._redact(str(exc))}") from exc
         if result.returncode != 0:
             stderr = self._redact(result.stderr.strip())
-            if "Authentication" in stderr or "401" in stderr or "403" in stderr:
+            # Classified before redaction, which could garble git's wording, and
+            # before the offline check: git words a 403 as "unable to access" too.
+            if _AUTH_FAILURE.search(result.stderr):
                 raise SourceRepoAuthError(f"Authentication failed, could not {attempt}: {stderr}")
-            if self._is_offline(stderr):
+            if self._is_offline(result.stderr):
                 raise SourceRepoOfflineError(f"Could not {attempt}: {stderr}")
             raise SourceRepoAccessError(f"Could not {attempt}: {stderr}")
         return result
