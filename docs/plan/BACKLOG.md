@@ -437,3 +437,6 @@ release that holds it.
 4. A new story takes the next free number in its epic; a story is never renumbered, and
    a dropped story is removed with its traces moved to another story in the same
    pull request.
+5. The pull request that updates a story's **Status** also updates the requirement rows
+   that story owns and the summary table of the requirement status snapshot,
+   [STATUS.md](../requirements/STATUS.md).
