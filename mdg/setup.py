@@ -4,7 +4,7 @@ setup(
     name="mdg",
     version="0.1.0",
     description="DSM-MDG: Model Data Generator",
-    python_requires=">=3.8",
+    python_requires=">=3.9",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
     install_requires=[
