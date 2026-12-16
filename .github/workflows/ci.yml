@@ -13,7 +13,8 @@ permissions:
 jobs:
   test:
     name: pytest (py3.9)
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) has no Python 3.9 build for setup-python.
+    runs-on: ubuntu-24.04
     steps:
       # This repository uses SHA-256 object IDs; actions/checkout@v4 initialises
       # a SHA-1 repository and cannot fetch 64-character commit IDs.
