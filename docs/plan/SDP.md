@@ -163,17 +163,16 @@ error, and obtains a Model Setup Data file of the selected context.
 
 **Acceptance criteria:**
 - [ ] DSM-MDG req 1–19 and DSM-DVE req 1–8 are satisfied
-  - **Partial (2026-12-15), satisfied:** DSM-MDG req 5–11, 15, 18; DSM-DVE req 4–6, 8
+  - **Partial (2026-12-16), satisfied:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18, 19; DSM-DVE req 4–6, 8
   - **Open, DSM-MDG:**
     - req 2.3: no package repository access
-    - req 2.4, 3: the topology parser returns fixed data, and there is no manual entry
+    - req 3: there is no manual entry; the automatic path reads the Ansible repository
+      through the intentional stand-in parser (ADR-0005)
     - req 4: source configuration is kept per session, not saved
     - req 12: a unit without system hierarchy data is not marked with an error status
-    - req 13–14: libraries of the inventory are not acquired, and only mandatory files get a file record
+    - req 14: only mandatory files get a file record
     - req 16: a malformed topic manifest, or an error that stops the run, is displayed but not recorded in a file
     - req 17: the mandatory-field check covers five record types only
-    - req 19: the file is saved, but its topics, messages, roles and unit-to-node assignments come from fixed-data parsers, and its priority and hot-standby values are generated
-    - req 1: follows from the items above
   - **Open, DSM-DVE:**
     - req 1–2: only DSM-MDG exists to interact with
     - req 3: the directory service is a fixed set of users, and roles are not enforced
@@ -214,7 +213,7 @@ while a second session works on the same model and neither is disturbed.
 
 **Acceptance criteria:**
 - [ ] DSM-SMM req 1–9, 15–20 and DSM-DVE req 9, 43 are satisfied
-  - **Partial (2026-12-15):** the browsing operations of DSM-DVE req 43 exist, but on the Model Setup Data file and without its project, platform, system version and software unit filters; DSM-SMM and DSM-DVE req 9 are not started
+  - **Partial (2026-12-15):** the browsing operations of DSM-DVE req 43 exist, but on the Model Setup Data file and without its project, platform, system version and software unit filters; DSM-SMM and DSM-DVE req 9 are not implemented
 - [ ] The deferred point DSM-SMM req 19 is settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
@@ -384,6 +383,10 @@ detailed report behind it.
 
 **Acceptance criteria:**
 - [ ] DSM-DVE req 49–54 are satisfied
+  - **Partial (2026-12-16):** of req 50 the command line entry point, the web API and the
+    operations that run concurrently and independently with status reporting already exist,
+    over Model Setup Data production; the build-tool entry point, the analysis requests and
+    req 49, 51–54 are not implemented
 - [ ] The deferred points DSM-DVE req 49 and 52 are settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
@@ -666,22 +669,24 @@ Design paragraph; §2 gives the increment in which each is settled.
 ## 6. Progress Status
 
 Every SRS requirement counted once by what the current code does: **Satisfied** in full,
-**Partial** when part of it is implemented, **Not started** otherwise. What each partial
+**Partial** when part of it is implemented, **Not implemented** otherwise. What each partial
 requirement still lacks is stated in the acceptance criteria of its increment (§2).
-A component is `Planned` until work on it begins, `In progress` until all its
+Content that comes from an intentional stand-in adapter ([BACKLOG §1](BACKLOG.md)) counts as
+satisfied; the LDAP directory service of `DSM-DVE req 3` is the one requirement held open on
+such an adapter. A component is `Planned` until work on it begins, `In progress` until all its
 requirements are satisfied, then `Complete`.
 
 **Table 6. Component Progress Status (2026-12-16)**
 
-| Component | Increments | Requirements | Satisfied | Partial | Not started | Status |
+| Component | Increments | Requirements | Satisfied | Partial | Not implemented | Status |
 |---|---|---|---|---|---|---|
-| DSM-MDG Model Data Generator | 1 | 19 | 9 (req 5–11, 15, 18) | 10 (req 1–4, 12–14, 16–17, 19) | 0 | In progress |
+| DSM-MDG Model Data Generator | 1 | 19 | 12 (req 1, 5–11, 13, 15, 18, 19) | 7 (req 2–4, 12, 14, 16–17) | 0 | In progress |
 | DSM-SCG Scenario Generator | 4 | 7 | 0 | 0 | 7 (req 1–7) | Planned |
 | DSM-FDM Field Data Manager | 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
 | DSM-ADM Analytical Data Manager | 4, 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
 | DSM-SMM System Model Manager | 2, 5 | 20 | 0 | 0 | 20 (req 1–20) | Planned |
-| DSM-DVE Design Verification Engine | 1–7 | 54 | 4 (req 4–6, 8) | 5 (req 1–3, 7, 43) | 45 (req 9–42, 44–54) | In progress |
-| **TOTAL** | | **112** | **13 (12%)** | **15 (13%)** | **84 (75%)** | |
+| DSM-DVE Design Verification Engine | 1–7 | 54 | 4 (req 4–6, 8) | 6 (req 1–3, 7, 43, 50) | 44 (req 9–42, 44–49, 51–54) | In progress |
+| **TOTAL** | | **112** | **16 (14%)** | **13 (12%)** | **83 (74%)** | |
 
 The change that satisfies a requirement, in full or in part, updates this table together
 with the status line of its acceptance criterion.

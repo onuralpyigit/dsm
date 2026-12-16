@@ -39,6 +39,17 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
   under way and the story has no work yet), `Partial` (implemented in part; the note says
   what is missing), `Done` (the story's requirements are satisfied on the current code),
   `In progress` (decision stories: the ADR is `Proposed`).
+* **Stand-in adapter:** an Increment 1 adapter that answers from the development seed rather
+  than from a live external source, together with the two application attributes the model
+  graph generates. It is the intended implementation while the clauses it stands in for await
+  ADR-0005, so it never holds a story or a requirement open; the story note names it as a
+  stand-in instead of a shortfall. The LDAP directory service of `DSM-DVE req 3` is the one
+  exception: the SRS asks for a defined directory service with scoped authorizations, so its
+  fixed set of users is an open gap, not a stand-in.
+* **Acquisition scope:** the units DSM-MDG acquires from the source code repository are those
+  the system repository assigns to nodes; a library enters the Model Setup Data through the
+  applications that use it, so a library with no repository of its own is not a shortfall of
+  `DSM-MDG req 13`.
 * **Ownership:** every SRS requirement is owned by exactly one story. The two
   requirements the SDP delivers across two increments are split by part, and both
   parts are named in place: `DSM-DVE req 10` (req 10.2 in R4, req 10.1 in R5) and
@@ -143,11 +154,11 @@ obtains a Model Setup Data file of the selected project, platform and system ver
 |---|---|---|---|---|
 | S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Partial: source configuration is kept per session, not saved |
 | S1.1-02 | As an operator, I obtain projects, platforms and system versions from the configuration management database with the effective version marked, and a deficient, inaccessible or malformed answer marks the acquisition with an error status | DSM-MDG req 2.1, 5–9, 12 | L | Partial: a unit without system hierarchy data is not marked with an error status |
-| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Partial: libraries of the inventory are not acquired, only mandatory files get a file record, and a malformed manifest or a run-stopping error is not recorded in a file; the mandatory file set awaits ADR-0005 |
+| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Partial: only mandatory files get a file record, and a malformed manifest or a run-stopping error is not recorded in a file; the mandatory file set awaits ADR-0005 |
 | S1.1-04 | As an operator, I reach the System Software Units Package Repository and the data obtained from it is managed in a controlled, traceable manner | DSM-MDG req 2.3 | M | Not started |
-| S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Partial: read from the Ansible repository by a parser that returns fixed data; no manual entry |
+| S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Partial: no manual entry; the automatic path reads the Ansible repository through the intentional stand-in parser (ADR-0005) |
 | S1.1-06 | As an operator, I record the Software Unit Version Inventory of the selected project, platform and system version and update it with the candidate version under evaluation | DSM-MDG req 10–11 | M | Done |
-| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Partial: failures are recorded and the file is saved, but part of its content comes from fixed-data parsers or is generated |
+| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Done |
 | S1.1-08 | As the system, I check that the mandatory fields are present in all source data, acquired or entered manually | DSM-MDG req 17 | L | Partial: the check covers five record types only |
 | S1.2-01 | As an operator, I sign in through the LDAP directory service and reach only what my authorizations allow, through a user interface that interacts with MDG, SCG, ADM and SMM | DSM-DVE req 1–3 | M | Partial: the directory service is a fixed set of users, roles are not enforced, and only MDG exists to interact with |
 | S1.2-02 | As an operator, I select project, platform and system version and see the effective version distinctly | DSM-DVE req 4 | S | Done |
@@ -185,7 +196,7 @@ a second session works on the same model undisturbed.
 | S2.1-09 | As the system, I keep model integrity and query consistency under concurrent read/write by multiple sessions | DSM-SMM req 18 | L | Planned |
 | S2.1-10 | As the pipeline, I run pipeline, analysis and simulation operations concurrently and independently, and get a separate model built with the candidate versions for each installation suitability evaluation | DSM-SMM req 19–20 | L | Planned |
 | S2.2-01 | As an operator, I start model construction from the selected Model Setup Data and see it succeed or fail | DSM-DVE req 9 | S | Planned |
-| S2.2-02 | As an operator, I search entities and relationships, filter by type, project, platform, system version or software unit, zoom, pan, select and read attributes | DSM-DVE req 43 | L | Planned |
+| S2.2-02 | As an operator, I search entities and relationships, filter by type, project, platform, system version or software unit, zoom, pan, select and read attributes | DSM-DVE req 43 | L | Partial: the browsing operations exist over the Model Setup Data file; the Core System Model and its project, platform, system version and software unit filters are missing |
 | S2.3-01 | As the CDR board, I accept ADR-0008 (verification rules and findings) | — | M | Planned |
 | S2.3-02 | As the CDR board, I approve the QoS, communication, load balancing, CPU allocation, OS settings, memory, architecture and classification rule families of ADR-0008 | — | L | Planned |
 
@@ -325,7 +336,7 @@ with the aggregate result in machine-readable form, plus the detailed report.
 | S7.1-05 | As the system, I evaluate resource and performance sufficiency | DSM-DVE req 51.4 | M | Planned |
 | S7.1-06 | As the pipeline, I receive a "non-conforming" decision that stops deployment on a critical or blocking finding, whatever the score | DSM-DVE req 53 | M | Planned |
 | S7.1-07 | As an automation client, I evaluate several units with independent operation identifiers and get per-unit and aggregate results in a machine-processable format | DSM-DVE req 54 | L | Planned |
-| S7.2-01 | As an automation client, I submit analysis requests from a build tool or the command line, follow their status, and run them concurrently and independently | DSM-DVE req 50 | L | Planned |
+| S7.2-01 | As an automation client, I submit analysis requests from a build tool or the command line, follow their status, and run them concurrently and independently | DSM-DVE req 50 | L | Partial: the command line entry point, the web API and operations that run concurrently and independently with status reporting exist over Model Setup Data production; the build-tool entry point and analysis requests are missing |
 | S7.2-02 | As an operator, I export summary or detailed reports in the ADR-0011 format with every item of req 49 | DSM-DVE req 49 | L | Planned |
 | S7.3-01 | As QA, I run the full-stack acceptance demo across all six components | — | L | Planned |
 
@@ -401,18 +412,18 @@ This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by i
 
 ## 6. Status
 
-**Table 5. Release Status (2026-12-15)**
+**Table 5. Release Status (2026-12-16)**
 
 | Release | Status | Open |
 |---|---|---|
 | R0 | Complete | S0.2-02 (ADR-0003–0006, due before Increment 1) |
-| R1 | In progress | S1.1-01 to S1.1-05, S1.1-07, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007) |
-| R2 | Planned | — |
+| R1 | In progress | S1.1-01 to S1.1-05, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007) |
+| R2 | Planned | S2.2-02 (its browsing operations landed early, in R1) |
 | R3 | Planned | — |
 | R4 | Planned | — |
 | R5 | Planned | — |
 | R6 | Planned | — |
-| R7 | Planned | — |
+| R7 | Planned | S7.2-01 (its command line entry point and concurrency landed early, in R1) |
 | R8 | Planned | — |
 | R9 | Planned | — |
 | R10 | Planned | — |
