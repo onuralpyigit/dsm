@@ -4,7 +4,7 @@ setup(
     name="dve",
     version="0.1.0",
     description="DSM-DVE: Design Verification Engine",
-    python_requires=">=3.8",
+    python_requires=">=3.9",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
     install_requires=[
