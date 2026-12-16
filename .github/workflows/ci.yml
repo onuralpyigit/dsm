@@ -15,7 +15,19 @@ jobs:
     name: pytest (py3.9)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object IDs; actions/checkout@v4 initialises
+      # a SHA-1 repository and cannot fetch 64-character commit IDs.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" \
+            fetch --no-tags --depth=1 origin "+${{ github.sha }}:refs/remotes/origin/ci"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --oneline
 
       - uses: actions/setup-python@v5
         with:
