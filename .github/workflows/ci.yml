@@ -34,6 +34,9 @@ jobs:
         with:
           python-version: "3.9"
           cache: pip
+          cache-dependency-path: |
+            mdg/setup.py
+            dve/setup.py
 
       - name: Install packages (editable, dev extra)
         run: python -m pip install -U pip && pip install -e "./mdg[dev]" -e "./dve[dev]"
