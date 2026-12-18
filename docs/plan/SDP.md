@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](SDP.tr.md)
+
 # Software Development Plan (SDP)
 
 **Scope:** This plan covers the development of the Digital System Model (DSM) Computer

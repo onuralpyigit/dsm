@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](0002-deployment-configuration-and-offline-delivery.tr.md)
+
 # ADR-0002: Deployment, configuration and offline delivery
 
 | Field | Value |

@@ -165,7 +165,7 @@ python3 -m pytest
 
 <div align="center">
 
-**[Requirements](docs/requirements/SRS.md)** &nbsp;·&nbsp; **[Development Plan](docs/plan/SDP.md)** &nbsp;·&nbsp; **[Issues](https://github.com/onuralpyigit/dsm/issues)** &nbsp;·&nbsp; **[License](LICENSE)**
+**[Requirements](docs/requirements/SRS.md)** &nbsp;·&nbsp; **[Development Plan](docs/plan/SDP.md)** &nbsp;·&nbsp; **[Gereksinimler (TR)](docs/requirements/SRS.tr.md)** &nbsp;·&nbsp; **[Geliştirme Planı (TR)](docs/plan/SDP.tr.md)** &nbsp;·&nbsp; **[Issues](https://github.com/onuralpyigit/dsm/issues)** &nbsp;·&nbsp; **[License](LICENSE)**
 
 <sub>Model the system. Question the design. Ship with confidence.</sub>
 

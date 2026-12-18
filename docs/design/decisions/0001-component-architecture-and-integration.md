@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](0001-component-architecture-and-integration.tr.md)
+
 # ADR-0001: Component architecture and integration
 
 | Field | Value |
