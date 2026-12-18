@@ -451,10 +451,14 @@ installation suitability evaluation without support from the team.
 |---|---|
 | — | CSCI acceptance, deferred-clause closure, and production handover |
 
-**Design:** No new design. Every clause the SRS defers — `DSM-MDG req 3.1 and 15`,
-`DSM-SCG req 2`, `DSM-ADM req 4`, `DSM-FDM req 6`, `DSM-SMM req 19`,
-`DSM-DVE req 20, 22–26, 30, 42, 49 and 52` — is settled or carried beyond acceptance
-with a recorded reason, and the SRS is baselined as the agreement of record.
+**Design:** No new design. Every clause the SRS defers is settled or carried beyond
+acceptance with a recorded reason, and the SRS is baselined as the agreement of record.
+Each clause is due by the decision date of the ADR that settles it
+([ADR Roadmap §3](../design/decisions/roadmap.md#3-decision-schedule)):
+- 2026-12-07, ADR-0005 and ADR-0006: `DSM-MDG req 3.1 and 15`, `DSM-SMM req 19`
+- 2027-06-01, ADR-0008 and its rule families: `DSM-DVE req 20, 22–26, 30 and 42`
+- 2027-09-01, ADR-0009 and ADR-0010: `DSM-SCG req 2`, `DSM-ADM req 4`, `DSM-FDM req 6`
+- 2027-12-01, ADR-0011: `DSM-DVE req 49 and 52`
 
 **Development:** Burn down the residual defects of Increment 9, and prepare the
 pilot-to-production migration with its rollback and the support handover.
