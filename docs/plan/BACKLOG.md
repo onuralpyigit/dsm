@@ -10,7 +10,7 @@ plan, [ADR Roadmap](../design/decisions/roadmap.md):
 
 * **§1, Conventions.** Tiers, identifiers, roles, sizes, status values and the definition of done.
 * **§2, Deliverable Register.** The SDP work breakdown leaves the epics are built from.
-* **§3, Decision Lane.** The ADRs each release must see accepted before the next one starts.
+* **§3, Decision Lane.** The ADRs each release must see accepted, and the date each is decided by.
 * **§4, Releases, Epics, Stories.** One release per SDP increment, with its epics and stories.
 * **§5, Requirement Coverage.** Every SRS requirement mapped to the release that delivers it.
 * **§6, Status.** Where each release stands and what is open.
@@ -92,10 +92,11 @@ The seventeen deliverables are the leaves of the work breakdown of
 
 ## 3. Decision Lane
 
-Each ADR is accepted before the increment that first consumes it starts
-([ADR Roadmap §3](../design/decisions/roadmap.md#3-decision-schedule)). The backlog therefore puts the
-work of accepting it in a decision-gate epic of the release before that increment;
-ADR-0001 and ADR-0002, decided by Increment 0 itself, sit in R0. The live status of
+Each ADR is accepted by its own decision date, between September 2026 and December 2027
+([ADR Roadmap §3](../design/decisions/roadmap.md#3-decision-schedule)); the increment that
+consumes it works on provisional design until then. The backlog puts the work of
+accepting it in a decision-gate epic of the release before that increment;
+ADR-0001 and ADR-0002, consumed by Increment 0 itself, sit in R0. The live status of
 every ADR is kept in [ADR Roadmap Table 1](../design/decisions/roadmap.md#2-adr-catalog), and the
 deferred clauses each one settles in
 [ADR Roadmap §4](../design/decisions/roadmap.md#4-critical-design-phase-register).
@@ -104,15 +105,15 @@ deferred clauses each one settles in
 
 | Gate epic | ADRs to accept | Decide by | Settles |
 |---|---|---|---|
-| E0.2 | ADR-0001, ADR-0002 | Increment 0 | — |
-| E0.2 | ADR-0003, ADR-0004, ADR-0005, ADR-0006 | Increment 1 | DSM-MDG req 3.1, 15; DSM-SMM req 19 |
-| E1.3 | ADR-0007 | Increment 2 | — |
-| E2.3 | ADR-0008 and its eight rule families | Increment 3 | DSM-DVE req 20, 22–26, 30, 42 |
-| E3.3 | ADR-0009, ADR-0010 | Increment 4 | DSM-ADM req 4; DSM-FDM req 6; DSM-SCG req 2 |
-| E6.5 | ADR-0011 | Increment 7 | DSM-DVE req 49, 52 |
+| E0.2 | ADR-0001, ADR-0002 | 2026-09-07 (Increment 0) | — |
+| E0.2 | ADR-0003, ADR-0004, ADR-0005, ADR-0006 | 2026-12-07 (Increment 1) | DSM-MDG req 3.1, 15; DSM-SMM req 19 |
+| E1.3 | ADR-0007 | 2027-03-01 (Increment 2) | — |
+| E2.3 | ADR-0008 and its eight rule families | 2027-06-01 (Increment 3) | DSM-DVE req 20, 22–26, 30, 42 |
+| E3.3 | ADR-0009, ADR-0010 | 2027-09-01 (Increment 4) | DSM-ADM req 4; DSM-FDM req 6; DSM-SCG req 2 |
+| E6.5 | ADR-0011 | 2027-12-01 (Increment 7) | DSM-DVE req 49, 52 |
 | E10.1 | every clause of the register settled or carried | Increment 10 | the whole register |
 
-R4 and R5 hold no gate: no ADR is decided by Increment 5 or 6.
+R4 and R5 hold no gate: no ADR is consumed by Increment 5 or 6.
 
 ---
 
@@ -416,8 +417,8 @@ This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by i
 
 | Release | Status | Open |
 |---|---|---|
-| R0 | Complete | S0.2-02 (ADR-0003–0006, due before Increment 1) |
-| R1 | In progress | S1.1-01 to S1.1-05, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007) |
+| R0 | Complete | S0.2-02 (ADR-0003–0006, due 2026-12-07) |
+| R1 | In progress | S1.1-01 to S1.1-05, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007, due 2027-03-01) |
 | R2 | Planned | S2.2-02 (its browsing operations landed early, in R1) |
 | R3 | Planned | — |
 | R4 | Planned | — |
