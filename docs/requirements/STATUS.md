@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](STATUS.tr.md)
+
 # SRS Requirement Status
 
 **Definition:** This document is a dated snapshot of the implementation status of every

@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](BACKLOG.tr.md)
+
 # Development Backlog
 
 **Definition:** The backlog breaks the development of the Digital System Model (DSM)
