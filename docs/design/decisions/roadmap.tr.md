@@ -26,9 +26,11 @@ her SRS bölümünde 1'den yeniden başlar.
 
 ## 1. Kurallar
 
-* **Konum ve biçim:** her ADR, [şablondan](template.tr.md) MADR biçiminde ve İngilizce
-  olarak yazılan tek bir `docs/design/decisions/NNNN-kebab-case-title.md`
-  dosyasıdır.
+* **Konum ve biçim:** her ADR, [İngilizce şablondan](template.md) MADR biçiminde yazılan
+  tek bir `docs/design/decisions/NNNN-kebab-case-title.md` dosyasıdır. Esas metin İngilizce
+  dosyadır. Türkçe çevirisi olan `NNNN-kebab-case-title.tr.md`, [Türkçe şablondan](template.tr.md)
+  yazılır ve İngilizce dosyadaki her değişiklikle aynı pull request içinde eklenir veya
+  güncellenir.
 * **Numaralandırma:** numaralar boşluksuzdur ve sırayla atanır. §2'deki on bir karar
   0001–0011 numaralarını taşır; yeni bir karar bir sonraki boş numarayı (0012 ve
   sonrası) alır ve aynı pull request içinde bu yol haritasına eklenir.

@@ -27,7 +27,9 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
 
 * **Location and format:** each ADR is one file
   `docs/design/decisions/NNNN-kebab-case-title.md` written from the [template](template.md)
-  in the MADR format, in English.
+  in the MADR format. The English file is the authoritative text. Its Turkish translation,
+  `NNNN-kebab-case-title.tr.md`, is written from the [Turkish template](template.tr.md) and
+  added or updated in the same pull request as any change to the English file.
 * **Numbering:** numbers are gapless and assigned in order. The eleven decisions of §2
   hold 0001–0011; a new decision takes the next free number (0012 onwards) and is added
   to this roadmap in the same pull request.

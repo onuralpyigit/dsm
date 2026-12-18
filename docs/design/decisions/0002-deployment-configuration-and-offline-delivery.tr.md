@@ -13,7 +13,7 @@
 | Son Karar Tarihi | 2026-09-07, Artım 0 ([ADR Yol Haritası §3](roadmap.tr.md#3-karar-takvimi)) |
 | Yerine Geçtiği | — |
 
-<!-- ADR'ler İngilizce yazılır. Gereksinimlere SRS'teki numaralandırmayla atıf yapılır: DSM-MDG req 4, DSM-MDG req 2.1. -->
+<!-- Esas metin İngilizce dosyadır; Türkçe çevirisi aynı klasördeki NNNN-title.tr.md dosyasıdır ve aynı pull request içinde güncellenir. Gereksinimlere SRS'teki numaralandırmayla atıf yapılır: DSM-MDG req 4, DSM-MDG req 2.1. -->
 
 ## Bağlam ve Problem Tanımı
 

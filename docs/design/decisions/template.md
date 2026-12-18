@@ -11,7 +11,7 @@
 | Decide by | {decision date and consuming SDP increment, from [ADR Roadmap §3](roadmap.md#3-decision-schedule)} |
 | Supersedes | {[ADR-NNNN](NNNN-title.md) or —} |
 
-<!-- ADRs are written in English. Cite requirements as the SRS numbers them: DSM-MDG req 4, DSM-MDG req 2.1. -->
+<!-- The English file is the authoritative text; its Turkish translation is the sibling NNNN-title.tr.md, updated in the same pull request. Cite requirements as the SRS numbers them: DSM-MDG req 4, DSM-MDG req 2.1. -->
 
 ## Context and Problem Statement
 
