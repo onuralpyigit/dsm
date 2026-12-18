@@ -8,7 +8,7 @@
 | Consulted | — |
 | Traces | DSM-MDG req 4; cross-cutting the deployment, configuration, offline delivery and logging of every component, and the one workspace root [ADR-0001 R4, R7](0001-component-architecture-and-integration.md); SDP §4, §5 ([ADR Roadmap §2](roadmap.md#2-adr-catalog)) |
 | Settles | — |
-| Decide by | Increment 0, 2026-07-06 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
+| Decide by | 2026-09-07, Increment 0 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
 | Supersedes | — |
 
 <!-- ADRs are written in English. Cite requirements as the SRS numbers them: DSM-MDG req 4, DSM-MDG req 2.1. -->

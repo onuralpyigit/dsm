@@ -8,7 +8,7 @@
 | Consulted | — |
 | Traces | DSM-MDG req 1; DSM-SCG req 7; DSM-ADM req 2–3; DSM-SMM req 16–17; DSM-DVE req 1–2; cross-cutting every component boundary ([ADR Roadmap §5](roadmap.md#5-requirement-coverage)) |
 | Settles | — |
-| Decide by | Increment 0, 2026-07-06 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
+| Decide by | 2026-09-07, Increment 0 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
 | Supersedes | — |
 
 <!-- ADRs are written in English. Cite requirements as the SRS numbers them: DSM-MDG req 4, DSM-MDG req 2.1. -->
