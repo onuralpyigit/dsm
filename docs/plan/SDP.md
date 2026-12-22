@@ -165,16 +165,17 @@ error, and obtains a Model Setup Data file of the selected context.
 
 **Acceptance criteria:**
 - [ ] DSM-MDG req 1–19 and DSM-DVE req 1–8 are satisfied
-  - **Partial (2026-12-16), satisfied:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18, 19; DSM-DVE req 4–6, 8
+  - **Partial (2026-12-22), satisfied:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18; DSM-DVE req 4–6, 8
   - **Open, DSM-MDG:**
     - req 2.3: no package repository access
     - req 3: there is no manual entry; the automatic path reads the Ansible repository
       through the intentional stand-in parser (ADR-0005)
-    - req 4: source configuration is kept per session, not saved
+    - req 4: source configuration is kept per session, not saved; the source name and access method come from `dve.ini`, not from the user
     - req 12: a unit without system hierarchy data is not marked with an error status
-    - req 14: only mandatory files get a file record
+    - req 14: only mandatory files get a file record, stamped with the acquisition time rather than the file's update time
     - req 16: a malformed topic manifest, or an error that stops the run, is displayed but not recorded in a file
     - req 17: the mandatory-field check covers five record types only
+    - req 19: source data that fails the mandatory-field check is recorded as an error but still saved in the file
   - **Open, DSM-DVE:**
     - req 1–2: only DSM-MDG exists to interact with
     - req 3: the directory service is a fixed set of users, and roles are not enforced
@@ -385,10 +386,10 @@ detailed report behind it.
 
 **Acceptance criteria:**
 - [ ] DSM-DVE req 49–54 are satisfied
-  - **Partial (2026-12-16):** of req 50 the command line entry point, the web API and the
-    operations that run concurrently and independently with status reporting already exist,
-    over Model Setup Data production; the build-tool entry point, the analysis requests and
-    req 49, 51–54 are not implemented
+  - **Partial (2026-12-22):** of req 50 the web API and the operations that run
+    concurrently and independently with status reporting already exist, over Model Setup
+    Data production; the `dsm` command only starts the server, and command line requests,
+    the build-tool entry point, the analysis requests and req 49, 51–54 are not implemented
 - [ ] The deferred points DSM-DVE req 49 and 52 are settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
@@ -507,6 +508,10 @@ days (weekends excluded).
 | 9 — Pilot Operations, Training & Documentation | 2028-01-31 | 2028-05-05 | 14w |
 | 10 — Acceptance & Production Handover | 2028-05-08 | 2028-06-30 | 8w |
 
+**Status against the schedule (2026-12-22):** the dates above are the baseline and are
+unchanged. Increment 1 is past its end date and still in progress. The dates of Increment 2
+have passed and those of Increment 3 are running, and neither has begun.
+
 **Figure 1. DSM Development Schedule**
 
 ```mermaid
@@ -604,7 +609,7 @@ Every component distribution has the same shape:
 ├── src/<component>/
 │   ├── domain/  ports/  services/  adapters/
 │   ├── __init__.py        public façade and runtime wiring
-│   ├── config.py          packaged defaults and host overrides
+│   ├── config.py          packaged defaults; host overrides per ADR-0002 R5
 │   └── <component>.ini    packaged defaults, e.g. dve.ini
 └── tests/                 mirrors src/, with tests/fakes/ for stand-in adapters
 ```
@@ -612,7 +617,8 @@ Every component distribution has the same shape:
 Inside a component, `domain/` holds the entities and value objects, `ports/` the
 abstract interfaces each external interaction is reached through, `services/` the use
 cases that depend on those interfaces only, and `adapters/` the implementations;
-`config.py` loads `<component>.ini` with the host's override file. `dve/` adds
+`config.py` loads `<component>.ini`. Today it reads the packaged file only; layering the
+host's override files over it is the target of ADR-0002 R5. `dve/` adds
 `api.py` and `__main__.py` for the API and the `dsm` command, and `templates/` and
 `static/` for the user interface.
 
@@ -652,20 +658,24 @@ ADR.
 | Development data sources | Docker Compose MySQL and Gitea, developer machines only | DSM-MDG req 2.1, 2.2 |
 | **Interface** | | |
 | Web framework | Flask | DSM-DVE req 1–17, 42–50 |
-| Command line | `dsm` console script | DSM-DVE req 50, 54 |
+| Request forgery protection | Flask-WTF | DSM-DVE req 3 |
+| Command line | `dsm` console script; today it only starts the server | DSM-DVE req 50, 54 |
 | Visualization | AntV G6 | DSM-DVE req 43–47 |
+| 3D ship view | Three.js | — |
 | **External sources** | | |
 | Configuration management database | PyMySQL | DSM-MDG req 6–9, 12 |
-| Source code repository | `git` over HTTPS | DSM-MDG req 13–16 |
-| Network topology data | PyYAML | DSM-MDG req 3 |
-| Directory service | LDAP | DSM-DVE req 3 |
+| Source code repository | `git` over HTTPS, with an optional fallback address tried when the first lacks a repository or cannot be reached | DSM-MDG req 13–16 |
+| Source regeneration | `gmake regenerate_code` in each unit before parsing; optional, off by default | DSM-MDG req 13, 19 |
+| Network topology data | PyYAML; declared, not used yet (stand-in parser) | DSM-MDG req 3 |
+| Directory service | LDAP; not connected yet (a fixed set of users) | DSM-DVE req 3 |
 | **Files and storage** | | |
 | Model Setup Data | JSON files under the component workspace | DSM-MDG req 19; DSM-DVE req 5 |
 | **Testing** | | |
 | Tests | pytest per component | — |
 
-Versions are not tracked here: each component's `setup.py` fixes its dependencies and
-`dev/bundle.sh` freezes them in that component's `wheelhouse/` at pack time.
+Versions are not tracked here: each component's `setup.py` pins its direct dependencies and
+`dev/bundle.sh` collects the wheels in that component's `wheelhouse/`. Transitive versions are
+resolved at pack time; the hash-pinned lock of ADR-0002 R3 is not written yet.
 
 The clauses the SRS defers to the critical design phase are listed in Increment 10's
 Design paragraph; §2 gives the increment in which each is settled.
@@ -682,17 +692,17 @@ satisfied; the LDAP directory service of `DSM-DVE req 3` is the one requirement 
 such an adapter. A component is `Planned` until work on it begins, `In progress` until all its
 requirements are satisfied, then `Complete`.
 
-**Table 6. Component Progress Status (2026-12-16)**
+**Table 6. Component Progress Status (2026-12-22)**
 
 | Component | Increments | Requirements | Satisfied | Partial | Not implemented | Status |
 |---|---|---|---|---|---|---|
-| DSM-MDG Model Data Generator | 1 | 19 | 12 (req 1, 5–11, 13, 15, 18, 19) | 7 (req 2–4, 12, 14, 16–17) | 0 | In progress |
+| DSM-MDG Model Data Generator | 1 | 19 | 11 (req 1, 5–11, 13, 15, 18) | 8 (req 2–4, 12, 14, 16–17, 19) | 0 | In progress |
 | DSM-SCG Scenario Generator | 4 | 7 | 0 | 0 | 7 (req 1–7) | Planned |
 | DSM-FDM Field Data Manager | 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
 | DSM-ADM Analytical Data Manager | 4, 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
 | DSM-SMM System Model Manager | 2, 5 | 20 | 0 | 0 | 20 (req 1–20) | Planned |
 | DSM-DVE Design Verification Engine | 1–7 | 54 | 4 (req 4–6, 8) | 6 (req 1–3, 7, 43, 50) | 44 (req 9–42, 44–49, 51–54) | In progress |
-| **TOTAL** | | **112** | **16 (14%)** | **13 (12%)** | **83 (74%)** | |
+| **TOTAL** | | **112** | **15 (13%)** | **14 (13%)** | **83 (74%)** | |
 
 The change that satisfies a requirement, in full or in part, updates this table together
 with the status line of its acceptance criterion.

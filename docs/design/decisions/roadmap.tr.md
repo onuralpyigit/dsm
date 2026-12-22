@@ -394,6 +394,9 @@ getirilir. Artım başlangıç tarihleri SDP Tablo 3'teki tarihlerdir.
 Artım 5 ve 6 yeni bir ADR kullanmaz. Artım 8–10 sırasında (2027-10-11'den itibaren)
 ortaya çıkan bir karar bir sonraki boş numarayı alır (§6).
 
+**Gecikmiş (2026-12-22):** ADR-0003, ADR-0004, ADR-0005 ve ADR-0006, 2026-12-07 olan karar
+tarihlerini geçmiştir ve hâlâ `Planned` durumundadır. Yeniden planlanana kadar tarihleri olduğu gibi kalır.
+
 **Şekil 1. DSM Geliştirme Takviminde ADR Kararları**
 
 ```mermaid

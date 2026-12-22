@@ -163,16 +163,17 @@ ve seçilen bağlamın Model Kurulum Verisi dosyasını elde eder.
 
 **Kabul kriterleri:**
 - [ ] DSM-MDG req 1–19 ve DSM-DVE req 1–8 karşılanmıştır
-  - **Kısmi (2026-12-16), karşılananlar:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18, 19; DSM-DVE req 4–6, 8
+  - **Kısmi (2026-12-22), karşılananlar:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18; DSM-DVE req 4–6, 8
   - **Açık, DSM-MDG:**
     - req 2.3: paket deposu erişimi yoktur
     - req 3: elle giriş yoktur; otomatik yol, Ansible deposunu kasıtlı yer tutucu
       ayrıştırıcı üzerinden okur (ADR-0005)
-    - req 4: kaynak konfigürasyonu oturum başına tutulur, kaydedilmez
+    - req 4: kaynak konfigürasyonu oturum başına tutulur, kaydedilmez; kaynak adı ve erişim yöntemi kullanıcıdan değil, `dve.ini` dosyasından gelir
     - req 12: sistem hiyerarşisi verisi bulunmayan bir birim hata durumuyla işaretlenmez
-    - req 14: yalnızca zorunlu dosyalar bir dosya kaydı alır
+    - req 14: yalnızca zorunlu dosyalar bir dosya kaydı alır ve kayıt, dosyanın güncellenme zamanını değil, edinim zamanını taşır
     - req 16: hatalı biçimlendirilmiş bir konu (topic) manifestosu veya çalıştırmayı durduran bir hata gösterilir, ancak bir dosyaya kaydedilmez
     - req 17: zorunlu alan denetimi yalnızca beş kayıt türünü kapsar
+    - req 19: zorunlu alan denetiminden geçemeyen kaynak veri hata olarak kaydedilir, ancak yine de dosyaya yazılır
   - **Açık, DSM-DVE:**
     - req 1–2: etkileşime girilecek yalnızca DSM-MDG mevcuttur
     - req 3: dizin hizmeti sabit bir kullanıcı kümesidir ve roller uygulanmaz
@@ -383,10 +384,10 @@ raporu düzenler.
 
 **Kabul kriterleri:**
 - [ ] DSM-DVE req 49–54 karşılanmıştır
-  - **Kısmi (2026-12-16):** req 50'nin komut satırı giriş noktası, web API'si ve durum
-    raporlamasıyla eşzamanlı ve bağımsız çalışan işlemleri Model Kurulum Verisi üretimi
-    üzerinde zaten mevcuttur; derleme aracı giriş noktası, analiz istekleri ve
-    req 49, 51–54 uygulanmamıştır
+  - **Kısmi (2026-12-22):** req 50'nin web API'si ve durum raporlamasıyla eşzamanlı ve
+    bağımsız çalışan işlemleri Model Kurulum Verisi üretimi üzerinde zaten mevcuttur;
+    `dsm` komutu yalnızca sunucuyu başlatır; komut satırı istekleri, derleme aracı giriş
+    noktası, analiz istekleri ve req 49, 51–54 uygulanmamıştır
 - [ ] Ertelenen DSM-DVE req 49 ve 52 noktaları kararlaştırılmış veya kayıtlı bir gerekçeyle devredilmiştir
 - [ ] Test kalemleri gösterilmiş ve Gösterim temiz kurulmuş bir sistem üzerinde uçtan uca çalıştırılmıştır
 
@@ -505,6 +506,10 @@ günü (hafta sonları hariç).
 | 9 — Pilot İşletim, Eğitim ve Dokümantasyon | 2028-01-31 | 2028-05-05 | 14w |
 | 10 — Kabul ve Üretime Devir | 2028-05-08 | 2028-06-30 | 8w |
 
+**Takvime göre durum (2026-12-22):** yukarıdaki tarihler temel çizgidir (baseline) ve
+değişmemiştir. Artım 1 bitiş tarihini geçmiştir ve hâlâ devam etmektedir. Artım 2'nin tarihleri
+geçmiştir, Artım 3'ün takvim dönemi ise sürmektedir; ikisi de henüz başlamamıştır.
+
 **Şekil 1. DSM Geliştirme Takvimi**
 
 ```mermaid
@@ -602,7 +607,7 @@ Her bileşen dağıtım paketi aynı biçime sahiptir:
 ├── src/<component>/
 │   ├── domain/  ports/  services/  adapters/
 │   ├── __init__.py        genel cephe (façade) ve çalışma zamanı bağlantıları
-│   ├── config.py          paketlenmiş varsayılanlar ve sunucu geçersiz kılmaları
+│   ├── config.py          paketlenmiş varsayılanlar; sunucu geçersiz kılmaları ADR-0002 R5 uyarınca
 │   └── <component>.ini    paketlenmiş varsayılanlar, ör. dve.ini
 └── tests/                 src/ yapısını yansıtır; yer tutucu adaptörler için tests/fakes/
 ```
@@ -610,7 +615,8 @@ Her bileşen dağıtım paketi aynı biçime sahiptir:
 Bir bileşenin içinde `domain/` varlıkları ve değer nesnelerini, `ports/` her dış etkileşime
 erişilen soyut arayüzleri, `services/` yalnızca bu arayüzlere bağımlı kullanım senaryolarını
 ve `adapters/` gerçekleştirimleri barındırır; `config.py`, `<component>.ini` dosyasını
-sunucunun geçersiz kılma dosyasıyla birlikte yükler. `dve/`, API ve `dsm` komutu için
+yükler. Bugün yalnızca paketlenmiş dosyayı okur; sunucunun geçersiz kılma dosyalarının bunun
+üzerine katmanlanması ADR-0002 R5'in hedefidir. `dve/`, API ve `dsm` komutu için
 `api.py` ve `__main__.py` dosyalarını, kullanıcı arayüzü için ise `templates/` ve
 `static/` dizinlerini ekler.
 
@@ -650,20 +656,24 @@ ADR'ye aittir.
 | Geliştirme veri kaynakları | Docker Compose MySQL ve Gitea, yalnızca geliştirici makinelerinde | DSM-MDG req 2.1, 2.2 |
 | **Arayüz** | | |
 | Web çatısı | Flask | DSM-DVE req 1–17, 42–50 |
-| Komut satırı | `dsm` konsol betiği | DSM-DVE req 50, 54 |
+| İstek sahteciliği (CSRF) koruması | Flask-WTF | DSM-DVE req 3 |
+| Komut satırı | `dsm` konsol betiği; bugün yalnızca sunucuyu başlatır | DSM-DVE req 50, 54 |
 | Görselleştirme | AntV G6 | DSM-DVE req 43–47 |
+| 3B gemi görünümü | Three.js | — |
 | **Dış kaynaklar** | | |
 | Konfigürasyon yönetimi veritabanı | PyMySQL | DSM-MDG req 6–9, 12 |
-| Kaynak kod deposu | HTTPS üzerinden `git` | DSM-MDG req 13–16 |
-| Ağ topolojisi verisi | PyYAML | DSM-MDG req 3 |
-| Dizin hizmeti | LDAP | DSM-DVE req 3 |
+| Kaynak kod deposu | HTTPS üzerinden `git`; ilk adreste depo bulunmadığında veya adrese erişilemediğinde denenen isteğe bağlı bir yedek adresle | DSM-MDG req 13–16 |
+| Kaynak yeniden üretimi | ayrıştırmadan önce her birimde `gmake regenerate_code`; isteğe bağlı, varsayılan olarak kapalı | DSM-MDG req 13, 19 |
+| Ağ topolojisi verisi | PyYAML; bağımlılık olarak tanımlı, henüz kullanılmıyor (yer tutucu ayrıştırıcı) | DSM-MDG req 3 |
+| Dizin hizmeti | LDAP; henüz bağlı değil (sabit bir kullanıcı kümesi) | DSM-DVE req 3 |
 | **Dosyalar ve depolama** | | |
 | Model Kurulum Verisi | bileşen çalışma alanı altındaki JSON dosyaları | DSM-MDG req 19; DSM-DVE req 5 |
 | **Test** | | |
 | Testler | bileşen başına pytest | — |
 
-Sürümler burada izlenmez: her bileşenin `setup.py` dosyası bağımlılıklarını sabitler ve
-`dev/bundle.sh` bunları paketleme anında o bileşenin `wheelhouse/` dizininde dondurur.
+Sürümler burada izlenmez: her bileşenin `setup.py` dosyası doğrudan bağımlılıklarını sabitler ve
+`dev/bundle.sh` wheel'leri o bileşenin `wheelhouse/` dizininde toplar. Dolaylı bağımlılıkların
+sürümleri paketleme anında çözülür; ADR-0002 R3'ün hash ile sabitlenmiş kilit dosyası henüz yazılmamaktadır.
 
 SRS'nin kritik tasarım aşamasına ertelediği maddeler Artım 10'un Tasarım paragrafında
 listelenir; §2, her birinin kararlaştırıldığı artımı belirtir.
@@ -680,17 +690,17 @@ sayılır; `DSM-DVE req 3`'ün LDAP dizin hizmeti, böyle bir adaptör nedeniyle
 tek gereksinimdir. Bir bileşen, üzerinde çalışma başlayana kadar `Planned`, tüm
 gereksinimleri karşılanana kadar `In progress`, ardından `Complete` durumundadır.
 
-**Tablo 6. Bileşen İlerleme Durumu (2026-12-16)**
+**Tablo 6. Bileşen İlerleme Durumu (2026-12-22)**
 
 | Bileşen | Artımlar | Gereksinimler | Karşılandı | Kısmi | Uygulanmadı | Durum |
 |---|---|---|---|---|---|---|
-| DSM-MDG Model Veri Üretici | 1 | 19 | 12 (req 1, 5–11, 13, 15, 18, 19) | 7 (req 2–4, 12, 14, 16–17) | 0 | Devam Ediyor |
+| DSM-MDG Model Veri Üretici | 1 | 19 | 11 (req 1, 5–11, 13, 15, 18) | 8 (req 2–4, 12, 14, 16–17, 19) | 0 | Devam Ediyor |
 | DSM-SCG Senaryo Üretici | 4 | 7 | 0 | 0 | 7 (req 1–7) | Planlandı |
 | DSM-FDM Saha Verisi Yöneticisi | 5 | 6 | 0 | 0 | 6 (req 1–6) | Planlandı |
 | DSM-ADM Analitik Veri Yöneticisi | 4, 5 | 6 | 0 | 0 | 6 (req 1–6) | Planlandı |
 | DSM-SMM Sistem Modeli Yöneticisi | 2, 5 | 20 | 0 | 0 | 20 (req 1–20) | Planlandı |
 | DSM-DVE Tasarım Doğrulama Motoru | 1–7 | 54 | 4 (req 4–6, 8) | 6 (req 1–3, 7, 43, 50) | 44 (req 9–42, 44–49, 51–54) | Devam Ediyor |
-| **TOPLAM** | | **112** | **16 (%14)** | **13 (%12)** | **83 (%74)** | |
+| **TOPLAM** | | **112** | **15 (%13)** | **14 (%13)** | **83 (%74)** | |
 
 Bir gereksinimi tamamen veya kısmen karşılayan değişiklik, bu tabloyu ilgili kabul
 kriterinin durum satırıyla birlikte günceller.

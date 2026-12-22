@@ -393,6 +393,9 @@ line with the decision. Increment start dates are those of SDP Table 3.
 Increments 5 and 6 consume no new ADR. A decision raised during Increments 8–10
 (from 2027-10-11) takes the next free number (§6).
 
+**Overdue (2026-12-22):** ADR-0003, ADR-0004, ADR-0005 and ADR-0006 passed their decision date
+of 2026-12-07 and are still `Planned`. Their dates stay as planned until they are rescheduled.
+
 **Figure 1. ADR Decisions on the DSM Development Schedule**
 
 ```mermaid

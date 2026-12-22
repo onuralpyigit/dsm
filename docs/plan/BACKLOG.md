@@ -42,8 +42,8 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
   what is missing), `Done` (the story's requirements are satisfied on the current code),
   `In progress` (decision stories: the ADR is `Proposed`).
 * **Stand-in adapter:** an Increment 1 adapter that answers from the development seed rather
-  than from a live external source, together with the two application attributes the model
-  graph generates. It is the intended implementation while the clauses it stands in for await
+  than from a live external source, together with the attributes the model graph
+  generates: `priority` and `hotstandby` of an application, `frequency` and `criticality` of a topic. It is the intended implementation while the clauses it stands in for await
   ADR-0005, so it never holds a story or a requirement open; the story note names it as a
   stand-in instead of a shortfall. The LDAP directory service of `DSM-DVE req 3` is the one
   exception: the SRS asks for a defined directory service with scoped authorizations, so its
@@ -138,7 +138,7 @@ sources serve a selected project, platform and system version.
 | S0.1-03 | As QA, I get a pytest suite per component and the offline bundle of `dev/bundle.sh` (ADR-0002) | — | S | Done |
 | S0.1-04 | As a maintainer, I get the document set (SRS, SDP, ADR roadmap, backlog) in place with the SDP schedule baselined | — | S | Done |
 | S0.2-01 | As the CDR board, I accept ADR-0001 and ADR-0002 | — | M | Done |
-| S0.2-02 | As the CDR board, I accept ADR-0003, ADR-0004, ADR-0005 and ADR-0006 | — | L | Planned |
+| S0.2-02 | As the CDR board, I accept ADR-0003, ADR-0004, ADR-0005 and ADR-0006 | — | L | Not started |
 
 ### R1: Model Setup Data Generation (2026-07-20 → 2026-09-04, 7w), closes DSM-MDG
 
@@ -152,16 +152,17 @@ obtains a Model Setup Data file of the selected project, platform and system ver
 | E1.1 Model Data Generator | D-01 | DSM-MDG req 1–19 |
 | E1.2 Access and Model Setup Data operations | D-08 | DSM-DVE req 1–8 |
 | E1.3 Decision gate: ADR-0007 (for R2) | — | — |
+| E1.4 ADR compliance | Rules of ADR-0001 and ADR-0002 the code does not follow yet | — |
 
 | Story | Title | Traces | Size | Status |
 |---|---|---|---|---|
-| S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Partial: source configuration is kept per session, not saved |
+| S1.1-01 | As an operator, I define and save each data source's type, name, access method, connection address and the user information required to connect | DSM-MDG req 4 | M | Partial: source configuration is kept per session, not saved, and the source name and access method come from `dve.ini` |
 | S1.1-02 | As an operator, I obtain projects, platforms and system versions from the configuration management database with the effective version marked, and a deficient, inaccessible or malformed answer marks the acquisition with an error status | DSM-MDG req 2.1, 5–9, 12 | L | Partial: a unit without system hierarchy data is not marked with an error status |
-| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Partial: only mandatory files get a file record, and a malformed manifest or a run-stopping error is not recorded in a file; the mandatory file set awaits ADR-0005 |
+| S1.1-03 | As an operator, I obtain source code, installation scripts and configuration files from the source code repository with each file's name, path, package/version and update time, a "missing data" status for a missing mandatory file, and access, authorization or integrity errors shown and recorded | DSM-MDG req 2.2, 13–16 | L | Partial: only mandatory files get a file record, stamped with the acquisition time, and a malformed manifest or a run-stopping error is not recorded in a file |
 | S1.1-04 | As an operator, I reach the System Software Units Package Repository and the data obtained from it is managed in a controlled, traceable manner | DSM-MDG req 2.3 | M | Not started |
 | S1.1-05 | As an operator, I obtain the network topology automatically from the System Network Topology Data Source or by entering its parameters manually | DSM-MDG req 2.4, 3 | M | Partial: no manual entry; the automatic path reads the Ansible repository through the intentional stand-in parser (ADR-0005) |
 | S1.1-06 | As an operator, I record the Software Unit Version Inventory of the selected project, platform and system version and update it with the candidate version under evaluation | DSM-MDG req 10–11 | M | Done |
-| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Done |
+| S1.1-07 | As the system, I record each failure with its error reason, source name, source type, associated project and platform, and error time, and save the source data that passes the checks as a Model Setup Data file | DSM-MDG req 1, 18–19 | L | Partial: source data that fails the mandatory-field check is recorded as an error but still saved in the file (req 19) |
 | S1.1-08 | As the system, I check that the mandatory fields are present in all source data, acquired or entered manually | DSM-MDG req 17 | L | Partial: the check covers five record types only |
 | S1.2-01 | As an operator, I sign in through the LDAP directory service and reach only what my authorizations allow, through a user interface that interacts with MDG, SCG, ADM and SMM | DSM-DVE req 1–3 | M | Partial: the directory service is a fixed set of users, roles are not enforced, and only MDG exists to interact with |
 | S1.2-02 | As an operator, I select project, platform and system version and see the effective version distinctly | DSM-DVE req 4 | S | Done |
@@ -170,6 +171,7 @@ obtains a Model Setup Data file of the selected project, platform and system ver
 | S1.2-05 | As an operator, I continuously and traceably see the accessibility status of every data source in use | DSM-DVE req 7 | M | Partial: accessibility is checked only when a source is connected |
 | S1.2-06 | As an operator, I see the missing data, access, authorization, format and integrity errors of production | DSM-DVE req 8 | S | Done |
 | S1.3-01 | As the CDR board, I accept ADR-0007 (system model: graph schema, graph store and working models) | — | M | Not started |
+| S1.4-01 | As a maintainer, I bring the existing components into line with the accepted ADRs: the hash-pinned lock (ADR-0002 R3), `$DSM_HOME` with layered configuration (R4–R5), one shared workspace root with its start-up check (R6; today it defaults to the `mdg` package directory), the per-run log (R8), the producer, producing run and contract version inside the Model Setup Data file (ADR-0001 R4), DVE services reaching MDG through a port (ADR-0001 R1), and a DVE suite that neither imports MDG internals nor needs MDG installed (ADR-0001 R2, R8) | — | L | Not started |
 
 *DSM-DVE req 2 is owned by S1.2-01 but fully exercised only once SMM (R2) and SCG and ADM
 (R4) exist.*
@@ -339,7 +341,7 @@ with the aggregate result in machine-readable form, plus the detailed report.
 | S7.1-05 | As the system, I evaluate resource and performance sufficiency | DSM-DVE req 51.4 | M | Planned |
 | S7.1-06 | As the pipeline, I receive a "non-conforming" decision that stops deployment on a critical or blocking finding, whatever the score | DSM-DVE req 53 | M | Planned |
 | S7.1-07 | As an automation client, I evaluate several units with independent operation identifiers and get per-unit and aggregate results in a machine-processable format | DSM-DVE req 54 | L | Planned |
-| S7.2-01 | As an automation client, I submit analysis requests from a build tool or the command line, follow their status, and run them concurrently and independently | DSM-DVE req 50 | L | Partial: the command line entry point, the web API and operations that run concurrently and independently with status reporting exist over Model Setup Data production; the build-tool entry point and analysis requests are missing |
+| S7.2-01 | As an automation client, I submit analysis requests from a build tool or the command line, follow their status, and run them concurrently and independently | DSM-DVE req 50 | L | Partial: the web API and operations that run concurrently and independently with status reporting exist over Model Setup Data production; the `dsm` command only starts the server, and command line requests, the build-tool entry point and analysis requests are missing |
 | S7.2-02 | As an operator, I export summary or detailed reports in the ADR-0011 format with every item of req 49 | DSM-DVE req 49 | L | Planned |
 | S7.3-01 | As QA, I run the full-stack acceptance demo across all six components | — | L | Planned |
 
@@ -407,29 +409,32 @@ evaluation, end to end. No new requirement.
 | DSM-DVE | req 1–54 | 1–8 | 9, 43 | 15, 17–30, 42, 44–47 | 10.2, 12–14 | 10.1, 11, 16 | 31–41, 48 | 49–54 |
 
 **Totals:** all 112 SRS requirements, each owned by one story, with `DSM-DVE req 10`
-and `DSM-ADM req 4` split as §1 states. 11 releases, 29 epics, 108 stories: 85 trace
-requirements and land in R1–R7; 23 are foundation, decision-gate and closing stories.
+and `DSM-ADM req 4` split as §1 states. 11 releases, 30 epics, 109 stories: 85 trace
+requirements and land in R1–R7; 24 are foundation, decision-gate and closing stories.
 This matches [SDP Table 2](SDP.md#2-incremental-development-plan) increment by increment.
 
 ---
 
 ## 6. Status
 
-**Table 5. Release Status (2026-12-16)**
+**Table 5. Release Status (2026-12-22)**
 
 | Release | Status | Open |
 |---|---|---|
-| R0 | Complete | S0.2-02 (ADR-0003–0006, due 2026-12-07) |
-| R1 | In progress | S1.1-01 to S1.1-05, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007, due 2027-03-01) |
+| R0 | Complete | S0.2-02 (ADR-0003–0006, overdue since 2026-12-07) |
+| R1 | In progress | S1.1-01 to S1.1-05, S1.1-07, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007, due 2027-03-01), S1.4-01 |
 | R2 | Planned | S2.2-02 (its browsing operations landed early, in R1) |
 | R3 | Planned | — |
 | R4 | Planned | — |
 | R5 | Planned | — |
 | R6 | Planned | — |
-| R7 | Planned | S7.2-01 (its command line entry point and concurrency landed early, in R1) |
+| R7 | Planned | S7.2-01 (its web API and concurrency landed early, in R1) |
 | R8 | Planned | — |
 | R9 | Planned | — |
 | R10 | Planned | — |
+
+The planned dates of §4 are unchanged. As of 2026-12-22, R1 is past its end date and still in
+progress; the dates of R2 have passed and those of R3 are running, and neither has begun.
 
 Release status is the increment's status in
 [SDP Table 2](SDP.md#2-incremental-development-plan); a story's **Status** follows the
