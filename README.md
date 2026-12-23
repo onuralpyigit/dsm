@@ -109,6 +109,8 @@ flowchart LR
 | **SMM** | System Model Manager | Builds the node-relationship Core System Model and maps behaviour onto it |
 | **DVE** | Design Verification Engine | The cockpit: verification, analysis, scenarios and visualisation |
 
+**Today:** MDG and DVE exist and are in active development; SCG, FDM, ADM and SMM are planned. See the [requirement status](docs/requirements/STATUS.md).
+
 Every artefact is tied to a **project**, **platform** and **system version**, so every result can be traced back to its sources.
 
 <br>
@@ -165,7 +167,7 @@ python3 -m pytest
 
 <div align="center">
 
-**[Requirements](docs/requirements/SRS.md)** &nbsp;·&nbsp; **[Development Plan](docs/plan/SDP.md)** &nbsp;·&nbsp; **[Issues](https://github.com/onuralpyigit/dsm/issues)** &nbsp;·&nbsp; **[License](LICENSE)**
+**[Requirements](docs/requirements/SRS.md)** &nbsp;·&nbsp; **[Development Plan](docs/plan/SDP.md)** &nbsp;·&nbsp; **[Gereksinimler (TR)](docs/requirements/SRS.tr.md)** &nbsp;·&nbsp; **[Geliştirme Planı (TR)](docs/plan/SDP.tr.md)** &nbsp;·&nbsp; **[Issues](https://github.com/onuralpyigit/dsm/issues)** &nbsp;·&nbsp; **[License](LICENSE)**
 
 <sub>Model the system. Question the design. Ship with confidence.</sub>
 

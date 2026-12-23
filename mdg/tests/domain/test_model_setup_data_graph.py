@@ -1,5 +1,5 @@
 """The node-relationship graph and the QoS-derived topic attributes
-(SRS DSM-MDG req 2.4, 19; DSM-SMM req 6-7)."""
+(SRS DSM-MDG req 2.4, 20; DSM-SMM req 6-7)."""
 
 from fakes import seed
 from mdg.domain.inventory import SoftwareUnitVersionInventory

@@ -1,4 +1,4 @@
-"""The mandatory field presence check and its error records (SRS DSM-MDG req 17-18)."""
+"""The mandatory field presence check and its error records (SRS DSM-MDG req 18-19)."""
 
 from datetime import datetime
 

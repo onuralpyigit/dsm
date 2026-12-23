@@ -1,4 +1,4 @@
-"""The workspace layout and the Model Setup Data file name (SRS DSM-MDG req 19)."""
+"""The workspace layout and the Model Setup Data file name (SRS DSM-MDG req 20)."""
 
 from pathlib import Path
 

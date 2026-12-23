@@ -1681,7 +1681,7 @@ html::-webkit-scrollbar-corner,
   flex: none;
 }
 
-/* Marks a candidate version (SRS DSM-MDG req 11). */
+/* Marks a candidate version (SRS DSM-MDG req 12). */
 .units__badge {
   flex: none;
   padding: 2px .7rem;
@@ -1694,12 +1694,12 @@ html::-webkit-scrollbar-corner,
 }
 
 /* Each inventory row ends in its version picker: the unit's own version, or a
-   candidate one from the source repository (SRS DSM-MDG req 11). */
+   candidate one from the source repository (SRS DSM-MDG req 12). */
 .units__row {
   align-items: center;
 }
 
-/* The row's version control (SRS DSM-MDG req 11): the version and an edit icon
+/* The row's version control (SRS DSM-MDG req 12): the version and an edit icon
    until the unit's versions are read, then a native select in a pill. */
 .vedit {
   display: flex;

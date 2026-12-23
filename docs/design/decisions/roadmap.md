@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](roadmap.tr.md)
+
 # Architecture Decision Record Roadmap
 
 **Definition:** An Architecture Decision Record (ADR) is a short, versioned Markdown
@@ -25,7 +27,9 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
 
 * **Location and format:** each ADR is one file
   `docs/design/decisions/NNNN-kebab-case-title.md` written from the [template](template.md)
-  in the MADR format, in English.
+  in the MADR format. The English file is the authoritative text. Its Turkish translation,
+  `NNNN-kebab-case-title.tr.md`, is written from the [Turkish template](template.tr.md) and
+  added or updated in the same pull request as any change to the English file.
 * **Numbering:** numbers are gapless and assigned in order. The eleven decisions of §2
   hold 0001–0011; a new decision takes the next free number (0012 onwards) and is added
   to this roadmap in the same pull request.
@@ -58,14 +62,14 @@ with the SDP increment that consumes it (§3). **Scope of work**, under each Que
 |---|---|---|---|---|
 | [ADR-0001](0001-component-architecture-and-integration.md) | Component architecture and integration | — | 2026-09-07 (Increment 0) | Accepted |
 | [ADR-0002](0002-deployment-configuration-and-offline-delivery.md) | Deployment, configuration and offline delivery | — | 2026-09-07 (Increment 0) | Accepted |
-| ADR-0003 | Web API and user interface | — | 2026-12-07 (Increment 1) | Planned |
-| ADR-0004 | Security: authentication, authorization and credentials | — | 2026-12-07 (Increment 1) | Planned |
-| ADR-0005 | Model data acquisition and the Model Setup Data file | DSM-MDG req 3.1, 15 | 2026-12-07 (Increment 1) | Planned |
-| ADR-0006 | Operations: execution, concurrency and records | DSM-SMM req 19 | 2026-12-07 (Increment 1) | Planned |
+| ADR-0003 | Web API and user interface | — | 2026-12-31 (Increment 1) | Planned |
+| ADR-0004 | Security: authentication, authorization and credentials | — | 2026-12-31 (Increment 8) | Planned |
+| ADR-0005 | Model data acquisition and the Model Setup Data file | DSM-MDG req 3.1, 16 | 2026-12-31 (Increment 1) | Planned |
+| ADR-0006 | Operations: execution, concurrency and records | DSM-SMM req 19 | 2026-12-31 (Increment 8) | Planned |
 | ADR-0007 | System model: graph schema, graph store and working models | — | 2027-03-01 (Increment 2) | Planned |
 | ADR-0008 | Verification rules and findings | DSM-DVE req 20, 22–26, 30, 42 | 2027-06-01 (Increment 3) | Planned |
-| ADR-0009 | Analytical Evaluation Data and field records | DSM-ADM req 4; DSM-FDM req 6 | 2027-09-01 (Increment 4) | Planned |
-| ADR-0010 | Simulation and behavioral analysis | DSM-SCG req 2 | 2027-09-01 (Increment 4) | Planned |
+| ADR-0009 | Simulation and behavioral analysis | DSM-SCG req 2 | 2027-09-01 (Increment 4) | Planned |
+| ADR-0010 | Analytical Evaluation Data and field records | DSM-ADM req 4; DSM-FDM req 6 | 2027-09-01 (Increment 4) | Planned |
 | ADR-0011 | Installation suitability evaluation, reports and automation | DSM-DVE req 49, 52 | 2027-12-01 (Increment 7) | Planned |
 
 ### ADR-0001: Component architecture and integration
@@ -99,7 +103,7 @@ to one another?
 
 | Component | Requirements |
 |---|---|
-| All | DSM-MDG req 4; SDP §4, §5 runtime and packaging |
+| All | DSM-MDG req 4–5; SDP §4, §5 runtime and packaging |
 
 **Question:** How is DSM installed, configured, run and logged on an offline target
 host?
@@ -111,7 +115,7 @@ host?
 > - Keep host settings under `$DSM_HOME`, layered over each component's packaged `.ini`
 > - Resolve one shared workspace root that every component reads
 > - Start the whole system with the single `dsm` command, with console and per-run logging
-> - Treat data source settings as user-set configuration data (DSM-MDG req 4)
+> - Treat data source settings as user-set configuration data (DSM-MDG req 4–5)
 
 **Settles:** —
 
@@ -128,10 +132,10 @@ user interface, including the node-relationship view?
 
 > **Scope of work**
 >
-> - Weigh the web framework (Flask, SDP §5) and fix the API style, routes and error
->   responses
+> - Record the selected web framework (Flask, SDP §5) and fix the API style, routes and
+>   error responses
 > - Define how DVE reaches each component's façade (DSM-DVE req 1–2)
-> - Choose the front-end approach and the node-relationship view (AntV G6): search,
+> - Record the selected front-end technologies and the node-relationship view (AntV G6): search,
 >   filter, zoom, pan, selection and attributes (DSM-DVE req 43)
 > - Specify the context selection, Model Setup Data file list and source accessibility
 >   screens (DSM-DVE req 4–5, 7)
@@ -140,14 +144,19 @@ user interface, including the node-relationship view?
 
 **Settles:** —
 
-**Decide by:** 2026-12-07 (Increment 1)
+**Decide by:** 2026-12-31 (Increment 1)
+
+**Current state (2026-12-24):** The technologies are selected and the development is built on
+them: Flask with a JSON API under `/api`, Flask-WTF, AntV G6 for the node-relationship view and
+Three.js for the 3D ship view ([SDP §5](../../plan/SDP.md#5-technology-stack)). The ADR records
+these selections.
 
 ### ADR-0004: Security: authentication, authorization and credentials
 
 | Component | Requirements |
 |---|---|
 | DSM-DVE | req 3 |
-| DSM-MDG | req 4 |
+| DSM-MDG | req 4–5 |
 
 **Question:** How are users authenticated against LDAP, what authorizations do they
 hold, how are sessions protected, and how are data source credentials kept?
@@ -161,17 +170,20 @@ hold, how are sessions protected, and how are data source credentials kept?
 > - Decide session protection: cookie settings, timeout and request forgery protection
 > - Decide how automation clients (command line, Jenkins) authenticate
 > - Decide where data source credentials are kept, never in an `.ini` file
->   (DSM-MDG req 4; ADR-0002 R5)
+>   (DSM-MDG req 4–5; ADR-0002 R5)
 
 **Settles:** —
 
-**Decide by:** 2026-12-07 (Increment 1)
+**Decide by:** 2026-12-31 (Increment 8)
+
+**Implementation:** Increment 8, the last increment with development work. Until then the
+fixed development user set stays in use.
 
 ### ADR-0005: Model data acquisition and the Model Setup Data file
 
 | Component | Requirements |
 |---|---|
-| DSM-MDG | req 1–19 |
+| DSM-MDG | req 1–20 |
 | DSM-SMM | req 2–3 |
 | DSM-DVE | req 4–8 |
 
@@ -181,21 +193,27 @@ file?
 
 > **Scope of work**
 >
-> - Settle the external source and method for automatic network topology acquisition,
->   and the manual entry path (DSM-MDG req 3, 3.1); decide the fate of the Ansible
->   stand-in parser
-> - Settle the mandatory file set of the source code repository (DSM-MDG req 15); the
->   code provisionally requires a `Makefile` and a topic manifest per unit
+> - Settle which files of the Ansible repository the network topology is read from and how,
+>   replacing the stand-in parser, and the format of the topology file the user uploads
+>   (DSM-MDG req 3)
+> - Settle the mandatory file set of the source code repository (DSM-MDG req 16); the
+>   code provisionally requires a `Makefile` and a topic manifest per unit. The pull request
+>   that accepts this ADR lists the decided files in DSM-MDG req 16
 > - Define access to all four external sources, the package repository included
 >   (DSM-MDG req 2)
-> - Define how source configuration is saved (DSM-MDG req 4)
+> - Define how source configuration is saved (DSM-MDG req 5)
 > - Fix the content, schema and contract version of the Model Setup Data file and the
->   mandatory-field check over every record type (DSM-MDG req 17, 19; DSM-SMM req 2–3)
-> - Define the error, missing-data and file records (DSM-MDG req 12, 14, 16, 18)
+>   mandatory-field check over every record type (DSM-MDG req 18, 20; DSM-SMM req 2–3)
+> - Define the error, missing-data and file records (DSM-MDG req 13, 15, 17, 19)
 
-**Settles:** DSM-MDG req 3.1, DSM-MDG req 15
+**Settles:** DSM-MDG req 3.1, DSM-MDG req 16
 
-**Decide by:** 2026-12-07 (Increment 1)
+**Decide by:** 2026-12-31 (Increment 1)
+
+**Current state (2026-12-24):** Development was carried out to meet the requirements of this
+ADR, and MDG produces the Model Setup Data file. The ADR records that implementation and decides
+the points [STATUS.md](../../requirements/STATUS.md) still lists as open: DSM-MDG req 2–5, 13,
+15, 17–18, 20 and DSM-DVE req 7.
 
 ### ADR-0006: Operations: execution, concurrency and records
 
@@ -220,7 +238,10 @@ kept?
 
 **Settles:** DSM-SMM req 19
 
-**Decide by:** 2026-12-07 (Increment 1)
+**Decide by:** 2026-12-31 (Increment 8)
+
+**Implementation:** Increment 8, the last increment with development work. Until then
+operations run on the provisional design of the increment that delivers them.
 
 ### ADR-0007: System model: graph schema, graph store and working models
 
@@ -258,11 +279,7 @@ derived from it without altering it?
 | DSM-DVE | req 18–30, 42, 44–47 |
 
 **Question:** How are verification rules expressed, versioned, approved and run against
-the Core System Model, and how are findings classified and recorded? The rule content
-the SRS defers is domain data, not architecture: this ADR decides how rules are held
-and approved, and each deferred clause is settled by its own rule family — QoS (req 20),
-communication (req 22), load balancing (req 23), CPU allocation (req 24), OS settings
-(req 25), memory (req 26), architecture (req 30) and classification (req 42).
+the Core System Model, and how are findings classified and recorded?
 
 > **Scope of work**
 >
@@ -283,7 +300,34 @@ communication (req 22), load balancing (req 23), CPU allocation (req 24), OS set
 
 **Decide by:** 2027-06-01 (Increment 3)
 
-### ADR-0009: Analytical Evaluation Data and field records
+### ADR-0009: Simulation and behavioral analysis
+
+| Component | Requirements |
+|---|---|
+| DSM-SCG | req 1–6 |
+| DSM-DVE | req 10–14, 31–41, 48 |
+
+**Question:** Which simulation processes does the synthetic data feed, how is synthetic
+data generated, and how are propagation, traffic and architectural drift computed on
+the model?
+
+> **Scope of work**
+>
+> - Settle the system-wide simulation processes the synthetic data feeds (DSM-SCG req 2)
+> - Define the scenario inputs and how schema-conforming synthetic data is generated and
+>   recorded (DSM-SCG req 3–6; DSM-DVE req 12, 48)
+> - Define the propagation analysis for inactive entities, faults, load, interruption and
+>   bandwidth, with its propagation path (DSM-DVE req 33, 35)
+> - Define the traffic and message flow analyses and the summary indicators
+>   (DSM-DVE req 32, 34, 36, 41)
+> - Define the field-data analyses and architectural drift detection
+>   (DSM-DVE req 37–40)
+
+**Settles:** DSM-SCG req 2
+
+**Decide by:** 2027-09-01 (Increment 4)
+
+### ADR-0010: Analytical Evaluation Data and field records
 
 | Component | Requirements |
 |---|---|
@@ -310,33 +354,6 @@ Field Records uploaded, stored and sized?
 > - Settle the disk capacity of the FDM storage hardware (DSM-FDM req 6)
 
 **Settles:** DSM-ADM req 4, DSM-FDM req 6
-
-**Decide by:** 2027-09-01 (Increment 4)
-
-### ADR-0010: Simulation and behavioral analysis
-
-| Component | Requirements |
-|---|---|
-| DSM-SCG | req 1–6 |
-| DSM-DVE | req 10–14, 31–41, 48 |
-
-**Question:** Which simulation processes does the synthetic data feed, how is synthetic
-data generated, and how are propagation, traffic and architectural drift computed on
-the model?
-
-> **Scope of work**
->
-> - Settle the system-wide simulation processes the synthetic data feeds (DSM-SCG req 2)
-> - Define the scenario inputs and how schema-conforming synthetic data is generated and
->   recorded (DSM-SCG req 3–6; DSM-DVE req 12, 48)
-> - Define the propagation analysis for inactive entities, faults, load, interruption and
->   bandwidth, with its propagation path (DSM-DVE req 33, 35)
-> - Define the traffic and message flow analyses and the summary indicators
->   (DSM-DVE req 32, 34, 36, 41)
-> - Define the field-data analyses and architectural drift detection
->   (DSM-DVE req 37–40)
-
-**Settles:** DSM-SCG req 2
 
 **Decide by:** 2027-09-01 (Increment 4)
 
@@ -380,7 +397,8 @@ line with the decision. Increment start dates are those of SDP Table 3.
 | ADR group | Decide by | Consuming increment | Increment start |
 |---|---|---|---|
 | ADR-0001, ADR-0002 | 2026-09-07 | 0 — Project Scaffolding | 2026-07-06 |
-| ADR-0003, ADR-0004, ADR-0005, ADR-0006 | 2026-12-07 | 1 — Model Setup Data Generation | 2026-07-20 |
+| ADR-0003, ADR-0005 | 2026-12-31 | 1 — Model Setup Data Generation | 2026-07-20 |
+| ADR-0004, ADR-0006 | 2026-12-31 | 8 — Integration Hardening & Capacity Verification | 2027-10-11 |
 | ADR-0007 | 2027-03-01 | 2 — Core System Model Construction | 2026-09-07 |
 | ADR-0008 | 2027-06-01 | 3 — Structural Design Verification | 2026-11-09 |
 | ADR-0009, ADR-0010 | 2027-09-01 | 4 — Synthetic Data Pipeline | 2027-01-25 |
@@ -388,6 +406,13 @@ line with the decision. Increment start dates are those of SDP Table 3.
 
 Increments 5 and 6 consume no new ADR. A decision raised during Increments 8–10
 (from 2027-10-11) takes the next free number (§6).
+
+ADR-0004 and ADR-0006 are decided with ADR-0003 and ADR-0005 but implemented in Increment 8.
+The earlier increments that touch their requirements keep their provisional design, and
+Increment 8 brings that work into line with the two decisions.
+
+**Rescheduled (2026-12-24):** the decision date of ADR-0003, ADR-0004, ADR-0005 and ADR-0006
+moved from 2026-12-07 to 2026-12-31.
 
 **Figure 1. ADR Decisions on the DSM Development Schedule**
 
@@ -412,7 +437,7 @@ gantt
 
     section ADR decisions
     ADR-0001, 0002                        :milestone, 2026-09-07, 0d
-    ADR-0003 to 0006                      :milestone, 2026-12-07, 0d
+    ADR-0003 to 0006                      :milestone, 2026-12-31, 0d
     ADR-0007                              :milestone, 2027-03-01, 0d
     ADR-0008                              :milestone, 2027-06-01, 0d
     ADR-0009, 0010                        :milestone, 2027-09-01, 0d
@@ -423,16 +448,17 @@ gantt
 
 ## 4. Critical Design Phase Register
 
-The SRS defers sixteen clauses "to the critical design phase". The table lists each one,
-the SDP increment in which it is settled (the increment's Design paragraph) and the ADR
-that settles it. It is the same list SDP Increment 10 closes at acceptance.
+The SRS defers fourteen clauses "to the critical design phase". DSM-MDG req 3.1 and 16 no
+longer carry that wording, but their details still await ADR-0005, so the table keeps all sixteen.
+For each clause it gives the SDP increment in which it is settled (the increment's Design
+paragraph) and the ADR that settles it. It is the same list SDP Increment 10 closes at acceptance.
 
 **Table 3. Critical Design Phase Register**
 
 | Clause | What the SRS defers | Settled in | Settled by |
 |---|---|---|---|
-| DSM-MDG req 3.1 | External source and method of automatic network topology acquisition | Increment 1 | ADR-0005 |
-| DSM-MDG req 15 | Files mandatory to obtain from the source code repository | Increment 1 | ADR-0005 |
+| DSM-MDG req 3.1 | Files and method of the automatic network topology acquisition from the Ansible repository | Increment 1 | ADR-0005 |
+| DSM-MDG req 16 | Files mandatory to obtain from the source code repository | Increment 1 | ADR-0005 |
 | DSM-SMM req 19 | Number of users whose operations run concurrently and independently | Increment 2 | ADR-0006 |
 | DSM-DVE req 20 | Topic QoS conformance rules (Durability, Reliability, Lifespan, Transport Priority) | Increment 3 | ADR-0008, QoS rule family |
 | DSM-DVE req 22 | Communication services subject to external-to-middleware consistency verification | Increment 3 | ADR-0008, communication rule family |
@@ -442,9 +468,9 @@ that settles it. It is the same list SDP Increment 10 closes at acceptance.
 | DSM-DVE req 26 | Runtime environment memory allocation rules | Increment 3 | ADR-0008, memory rule family |
 | DSM-DVE req 30 | Architectural rules for design-pattern violation detection | Increment 3 | ADR-0008, architecture rule family |
 | DSM-DVE req 42 | Rules and metrics of the conforming / non-conforming classification | Increment 3 | ADR-0008, classification rule family |
-| DSM-SCG req 2 | System-wide simulation processes fed by the synthetic data | Increment 4 | ADR-0010 |
-| DSM-ADM req 4 | Format and content of the Analytical Evaluation Data | Increment 4 (synthetic path), closed in Increment 5 | ADR-0009 |
-| DSM-FDM req 6 | Disk capacity of the Field Data Manager storage hardware | Increment 5 | ADR-0009 |
+| DSM-SCG req 2 | System-wide simulation processes fed by the synthetic data | Increment 4 | ADR-0009 |
+| DSM-ADM req 4 | Format and content of the Analytical Evaluation Data | Increment 4 (synthetic path), closed in Increment 5 | ADR-0010 |
+| DSM-FDM req 6 | Disk capacity of the Field Data Manager storage hardware | Increment 5 | ADR-0010 |
 | DSM-DVE req 49 | Exportable report file format | Increment 7 | ADR-0011 |
 | DSM-DVE req 52 | Conformance categories, classification and scoring method of the control rules | Increment 7 | ADR-0011 |
 
@@ -462,7 +488,7 @@ that settles it. It is the same list SDP Increment 10 closes at acceptance.
 
 ## 5. Requirement Coverage
 
-Each of the 112 SRS requirements appears in exactly one row, mapped to its primary
+Each of the 113 SRS requirements appears in exactly one row, mapped to its primary
 governing ADRs. Cross-cutting traces, such as ADR-0001 over every component boundary
 or ADR-0006 over every long-running operation, are stated in each ADR's own header.
 
@@ -471,17 +497,17 @@ or ADR-0006 over every long-running operation, are stated in each ADR's own head
 | Component | Requirements | ADRs |
 |---|---|---|
 | DSM-MDG | req 1 | 0001, 0005 |
-| DSM-MDG | req 2–3, 5–19 | 0005 |
-| DSM-MDG | req 4 | 0004, 0005 |
-| DSM-SCG | req 1–3, 5–6 | 0010 |
+| DSM-MDG | req 2–3, 6–20 | 0005 |
+| DSM-MDG | req 4–5 | 0004, 0005 |
+| DSM-SCG | req 1–3, 5–6 | 0009 |
 | DSM-SCG | req 4 | 0009, 0010 |
-| DSM-SCG | req 7 | 0001, 0009 |
-| DSM-FDM | req 1–6 | 0009 |
-| DSM-ADM | req 1, 4–6 | 0009 |
-| DSM-ADM | req 2–3 | 0001, 0009 |
+| DSM-SCG | req 7 | 0001, 0010 |
+| DSM-FDM | req 1–6 | 0010 |
+| DSM-ADM | req 1, 4–6 | 0010 |
+| DSM-ADM | req 2–3 | 0001, 0010 |
 | DSM-SMM | req 1, 4–9, 15 | 0007 |
 | DSM-SMM | req 2–3 | 0005, 0007 |
-| DSM-SMM | req 10–14 | 0009 |
+| DSM-SMM | req 10–14 | 0010 |
 | DSM-SMM | req 16–17 | 0001, 0007 |
 | DSM-SMM | req 18–20 | 0006, 0007 |
 | DSM-DVE | req 1–2 | 0001, 0003 |
@@ -492,16 +518,16 @@ or ADR-0006 over every long-running operation, are stated in each ADR's own head
 | DSM-DVE | req 10–12 | 0009, 0010 |
 | DSM-DVE | req 13–14 | 0006, 0009, 0010 |
 | DSM-DVE | req 15, 17 | 0007 |
-| DSM-DVE | req 16 | 0009 |
+| DSM-DVE | req 16 | 0010 |
 | DSM-DVE | req 18–30, 42, 44–46 | 0008 |
-| DSM-DVE | req 31–41 | 0010 |
+| DSM-DVE | req 31–41 | 0009 |
 | DSM-DVE | req 47 | 0006, 0008 |
-| DSM-DVE | req 48 | 0006, 0010 |
+| DSM-DVE | req 48 | 0006, 0009 |
 | DSM-DVE | req 49, 51–53 | 0011 |
 | DSM-DVE | req 50, 54 | 0006, 0011 |
 
 The SRS states no separate non-functional chapter; non-functional decisions trace to the
-requirements that carry the need: security to DSM-DVE req 3 and DSM-MDG req 4,
+requirements that carry the need: security to DSM-DVE req 3 and DSM-MDG req 4–5,
 concurrency to DSM-SMM req 18–19 and DSM-DVE req 50, 54, capacity to DSM-FDM req 6.
 
 ---

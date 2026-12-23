@@ -1,5 +1,5 @@
 """Port for regenerating a software unit's build-time code before parsing
-(SRS DSM-MDG req 13, 19)."""
+(SRS DSM-MDG req 14, 20)."""
 
 from __future__ import annotations
 

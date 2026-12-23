@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](SRS.tr.md)
+
 # Software Requirements Specification (SRS)
 
 **Definition:** The Digital System Model is a static digital system model developed using an architectural digital twin approach, which models the structural and relational architecture of the system using a node-relationship representation, without actually running the system applications. In this model, system entities such as software units, middleware and communication services, processor/console units, topics, and messages are represented as nodes; the dependency, publishing, and consuming relationships between them are represented as relationships. The behavioral analysis dimension of the model is achieved not by running the components, but by overlaying Analytical Evaluation Data — derived from field records or the scenario generator — onto this model.
@@ -6,13 +8,13 @@
 
 | No | Component | Abbreviation | Number of Requirements |
 |---|---|---|---|
-| 1 | Model Data Generator | DSM-MDG | 19 |
+| 1 | Model Data Generator | DSM-MDG | 20 |
 | 2 | Scenario Generator | DSM-SCG | 7 |
 | 3 | Field Data Manager | DSM-FDM | 6 |
 | 4 | Analytical Data Manager | DSM-ADM | 6 |
 | 5 | System Model Manager | DSM-SMM | 20 |
 | 6 | Design Verification Engine | DSM-DVE | 54 |
-| **TOTAL** | | | **112** |
+| **TOTAL** | | | **113** |
 
 **Purpose:** The primary purpose of the model is architectural verification. Within this scope, structural/circular dependencies, publisher/consumer matches, the conformance of topic quality-of-service (QoS) parameters, the capacity conformance of hardware present in the system (CPU core count, RAM size, network bandwidth, etc.), and design patterns that violate architectural rules are statically audited at the design stage. Architectural verification also covers the detection of deviations (architectural drift) between the architecture envisioned in the design and the runtime structure observed in field data. In addition to architectural verification, the model allows for hypothetical scenario analyses; without breaking structural integrity, the user can create experimental design constructs by adding/removing nodes/relationships or changing attributes. In these hypothetical scenarios, the propagation of situations such as an entity becoming inactive, an increase in message density, or a narrowing of bandwidth to dependent entities, and their effects on the architecture, are evaluated analytically. Thus, the Digital System Model provides a repeatable verification environment aimed at predicting the architectural consequences of design decisions and changes before software units are even installed in the target environment.
 
@@ -29,40 +31,42 @@
    4. System Network Topology Data Source,
 
 3. DSM-MDG shall be able to obtain the system network topology data by one of the following methods:
-   1. Automatically from an external data source (file, database, etc.) whose details will be determined during the critical design phase,
-   2. Through the user manually entering the network topology parameters.
+   1. Automatically from the Ansible repository held in the source code repository,
+   2. Through the user uploading a file that defines the network topology.
 
-4. DSM-MDG shall manage, for each data source, the source type, source name, access method, connection address, and the user information required for connection, as user-definable and savable configuration information.
+4. DSM-MDG shall enable the user to define or select, for each data source, the source type, source name, access method, connection address, and the user information required for connection.
 
-5. DSM-MDG shall carry out data acquisition operations in association with project information, platform information, and system version number.
+5. DSM-MDG shall save the data source connection configurations that the user has defined or selected.
 
-6. DSM-MDG shall be able to obtain current project information from the configuration management database.
+6. DSM-MDG shall carry out data acquisition operations in association with project information, platform information, and system version number.
 
-7. DSM-MDG shall be able to obtain platform information belonging to the selected project from the configuration management database.
+7. DSM-MDG shall be able to obtain current project information from the configuration management database.
 
-8. DSM-MDG shall be able to obtain system version information belonging to the selected project and platform from the configuration management database.
+8. DSM-MDG shall be able to obtain platform information belonging to the selected project from the configuration management database.
 
-9. DSM-MDG shall mark the currently effective version information within the system version information obtained from the configuration management database.
+9. DSM-MDG shall be able to obtain system version information belonging to the selected project and platform from the configuration management database.
 
-10. DSM-MDG shall record, as the "Software Unit Version Inventory," the name and version information of the software units that will run in the system environment, according to the selected project, platform, and version information.
+10. DSM-MDG shall mark the currently effective version information within the system version information obtained from the configuration management database.
 
-11. DSM-MDG shall update and record the Software Unit Version Inventory using the candidate version of the software unit being evaluated for installation into the target environment together with the other software unit versions defined in the selected system version.
+11. DSM-MDG shall record, as the "Software Unit Version Inventory," the name and version information of the software units that will run in the system environment, according to the selected project, platform, and version information.
 
-12. DSM-MDG shall mark the data acquisition process with an error status upon detecting deficiency, access error, or format incompatibility in the data obtained from the configuration management database.
+12. DSM-MDG shall update and record the Software Unit Version Inventory using the candidate version of the software unit being evaluated for installation into the target environment together with the other software unit versions defined in the selected system version.
 
-13. DSM-MDG shall access and transfer into the system the source code, installation scripts, and configuration files of the software units within the scope of the Software Unit Version Inventory, via the source code repository.
+13. DSM-MDG shall mark the data acquisition process with an error status upon detecting deficiency, access error, or format incompatibility in the data obtained from the configuration management database.
 
-14. DSM-MDG shall record the file name, file path, package/version information, and update timestamp for each file obtained from the source code repository.
+14. DSM-MDG shall access and transfer into the system the source code, installation scripts, and configuration files of the software units within the scope of the Software Unit Version Inventory, via the source code repository.
 
-15. DSM-MDG shall report the data acquisition process with a "missing data" status if any of the files that are mandatory to obtain from the source code repository — whose details will be determined during the critical design phase — are missing.
+15. DSM-MDG shall record the file name, file path, package/version information, and update timestamp for each file obtained from the source code repository.
 
-16. DSM-MDG shall display and record the relevant error in the event of an access, authorization, or integrity error occurring in files obtained from the source code repository.
+16. DSM-MDG shall report the data acquisition process with a "missing data" status if any of the files that are mandatory to obtain from the source code repository are missing.
 
-17. DSM-MDG shall perform a mandatory-field-presence check, within the scope of model construction, for all source data received or manually entered.
+17. DSM-MDG shall display and record the relevant error in the event of an access, authorization, or integrity error occurring in files obtained from the source code repository.
 
-18. DSM-MDG shall record, for each piece of data that fails the check, the error reason, source name, source type, associated project/platform information, and error time.
+18. DSM-MDG shall perform a mandatory-field-presence check, within the scope of model construction, for all source data received or uploaded by the user.
 
-19. DSM-MDG shall prepare the source data that passes the verification checks for transfer to the model construction process, and shall save it as a Model Setup Data file.
+19. DSM-MDG shall record, for each piece of data that fails the check, the error reason, source name, source type, associated project/platform information, and error time.
+
+20. DSM-MDG shall prepare the source data that passes the verification checks for transfer to the model construction process, and shall save it as a Model Setup Data file.
 
 ---
 

@@ -1,5 +1,5 @@
 """MySQL adapter of the configuration management database port, over the
-schema in dev/mysql/init.sql (SRS DSM-MDG req 2.1, 6-12)."""
+schema in dev/mysql/init.sql (SRS DSM-MDG req 2.1, 7-13)."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ class MysqlConfigManagementRepository(IConfigManagementRepository):
         return SystemHierarchyRecord(**rows[0]) if rows else None
 
     def _query(self, sql: str, args: tuple = ()) -> list:
-        """Runs one query; any MySQL failure raises ConfigManagementAccessError (req 12)."""
+        """Runs one query; any MySQL failure raises ConfigManagementAccessError (req 13)."""
         try:
             with pymysql.connect(cursorclass=pymysql.cursors.DictCursor, connect_timeout=5, **self._connection) as conn:
                 with conn.cursor() as cursor:

@@ -1,3 +1,5 @@
+🇹🇷 [Türkçe](SDP.tr.md)
+
 # Software Development Plan (SDP)
 
 **Scope:** This plan covers the development of the Digital System Model (DSM) Computer
@@ -28,13 +30,13 @@ of a requirement as `DSM-MDG req 2.1`, numbering restarting at 1 in each SRS sec
 | 4 | Analytical Data Manager | DSM-ADM | 6 | 2 |
 | 5 | System Model Manager | DSM-SMM | 20 | 2 |
 | 6 | Design Verification Engine | DSM-DVE | 54 | 10 |
-| **TOTAL** | | | **112** | **17** |
+| **TOTAL** | | | **113** | **17** |
 
 Each leaf below cites the SRS requirement numbers it realizes.
 
 - **DSM**
   - **DSM-MDG**
-    - **MDG: Model Data Generator** (req 1–19)
+    - **MDG: Model Data Generator** (req 1–20)
   - **DSM-SCG**
     - **SCG: Scenario Generator** (req 1–7)
   - **DSM-FDM**
@@ -84,7 +86,7 @@ current code; an open criterion that is met in part carries a dated status line.
 | # | Increment | Requirements delivered | Closes | Status |
 |---|---|---|---|---|
 | 0 | Project Scaffolding | — | — | Complete |
-| 1 | Model Setup Data Generation | DSM-MDG req 1–19; DSM-DVE req 1–8 | DSM-MDG | In progress |
+| 1 | Model Setup Data Generation | DSM-MDG req 1–20; DSM-DVE req 1–8 | DSM-MDG | In progress |
 | 2 | Core System Model Construction | DSM-SMM req 1–9, 15–20; DSM-DVE req 9, 43 | — | Planned |
 | 3 | Structural Design Verification | DSM-DVE req 15, 17–30, 42, 44–47 | — | Planned |
 | 4 | Synthetic Data Pipeline | DSM-SCG req 1–7; DSM-ADM req 1, 3–4, 6; DSM-DVE req 10.2, 12–14 | DSM-SCG | Planned |
@@ -136,24 +138,24 @@ sources serve a selected context.
 
 | Component | Deliverable |
 |---|---|
-| DSM-MDG | Model Setup Data Generation (req 1–19) |
+| DSM-MDG | Model Setup Data Generation (req 1–20) |
 | DSM-DVE | Access and Model Setup Data operations (req 1–8) |
 
 **Closes:** DSM-MDG
 
-**Design:** Settles the two clauses the SRS defers to this point: the external
-network-topology source of `DSM-MDG req 3.1` and the mandatory file set of
-`DSM-MDG req 15`.
+**Design:** Settles the two points ADR-0005 decides: how the network topology is read
+from the Ansible repository (`DSM-MDG req 3.1`) and the mandatory file set of
+`DSM-MDG req 16`.
 
-**Development:** MDG acquires the context and inventory (req 4–11), the network
-topology automatically or by manual entry (req 3), and the source files with their
-file records (req 13–14), runs the mandatory-field check (req 17) and saves the
-Model Setup Data file (req 19). DVE adds sign-in and authorization, context
+**Development:** MDG acquires the context and inventory (req 4–12), the network
+topology automatically or from a file the user uploads (req 3), and the source files with their
+file records (req 14–15), runs the mandatory-field check (req 18) and saves the
+Model Setup Data file (req 20). DVE adds sign-in and authorization, context
 selection, source configuration, production start and status, and error display.
 
-**Test:** The failure paths as well as the working ones: the error status of req 12,
-the "missing data" status of req 15, the file errors of req 16, and the record
-content of req 18. A production carried end to end yields a file Increment 2 takes
+**Test:** The failure paths as well as the working ones: the error status of req 13,
+the "missing data" status of req 16, the file errors of req 17, and the record
+content of req 19. A production carried end to end yields a file Increment 2 takes
 as its input.
 
 **Demo:** An operator signs in, selects a project, platform and system version and
@@ -162,23 +164,25 @@ follows Model Setup Data production, sees each source's accessibility and every
 error, and obtains a Model Setup Data file of the selected context.
 
 **Acceptance criteria:**
-- [ ] DSM-MDG req 1–19 and DSM-DVE req 1–8 are satisfied
-  - **Partial (2026-12-16), satisfied:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18, 19; DSM-DVE req 4–6, 8
+- [ ] DSM-MDG req 1–20 and DSM-DVE req 1–8 are satisfied
+  - **Partial (2026-12-24), satisfied:** DSM-MDG req 1, 2.4, 6–12, 14, 16, 19; DSM-DVE req 4–6, 8
   - **Open, DSM-MDG:**
     - req 2.3: no package repository access
-    - req 3: there is no manual entry; the automatic path reads the Ansible repository
+    - req 3: a topology file cannot be uploaded; the automatic path reads the Ansible repository
       through the intentional stand-in parser (ADR-0005)
-    - req 4: source configuration is kept per session, not saved
-    - req 12: a unit without system hierarchy data is not marked with an error status
-    - req 14: only mandatory files get a file record
-    - req 16: a malformed topic manifest, or an error that stops the run, is displayed but not recorded in a file
-    - req 17: the mandatory-field check covers five record types only
+    - req 4: the source name and access method come from `dve.ini`, not from the user
+    - req 5: source configuration is kept per session, not saved
+    - req 13: a unit without system hierarchy data is not marked with an error status
+    - req 15: only mandatory files get a file record, stamped with the acquisition time rather than the file's update time
+    - req 17: a malformed topic manifest, or an error that stops the run, is displayed but not recorded in a file
+    - req 18: the mandatory-field check covers five record types only
+    - req 20: source data that fails the mandatory-field check is recorded as an error but still saved in the file
   - **Open, DSM-DVE:**
     - req 1–2: only DSM-MDG exists to interact with
-    - req 3: the directory service is a fixed set of users, and roles are not enforced
+    - req 3: the directory service is a fixed set of users, and roles are not enforced; carried to Increment 8 with ADR-0004
     - req 7: accessibility is checked only when a source is connected
-- [ ] The deferred points DSM-MDG req 3.1 and DSM-MDG req 15 are settled or carried with a recorded reason
-  - **Open (2026-12-15):** both await ADR-0005; the code provisionally reads the topology from the Ansible repository and requires a `Makefile` and a topic manifest per unit
+- [ ] The deferred points DSM-MDG req 3.1 and DSM-MDG req 16 are settled or carried with a recorded reason
+  - **Open (2026-12-24):** both await ADR-0005; the code provisionally reads the topology from the Ansible repository and requires a `Makefile` and a topic manifest per unit
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
   - **Partial (2026-12-15):** on the development data sources, a production runs from sign-in to a saved file, and access, authorization and missing-file errors are reported; the Demo is open because only two of the four external sources can be connected, and the hand-over to Increment 2 is open because DSM-SMM does not exist
 
@@ -383,10 +387,10 @@ detailed report behind it.
 
 **Acceptance criteria:**
 - [ ] DSM-DVE req 49–54 are satisfied
-  - **Partial (2026-12-16):** of req 50 the command line entry point, the web API and the
-    operations that run concurrently and independently with status reporting already exist,
-    over Model Setup Data production; the build-tool entry point, the analysis requests and
-    req 49, 51–54 are not implemented
+  - **Partial (2026-12-22):** of req 50 the web API and the operations that run
+    concurrently and independently with status reporting already exist, over Model Setup
+    Data production; the `dsm` command only starts the server, and command line requests,
+    the build-tool entry point, the analysis requests and req 49, 51–54 are not implemented
 - [ ] The deferred points DSM-DVE req 49 and 52 are settled or carried with a recorded reason
 - [ ] Test items demonstrated and Demo run end to end on a clean installed system
 
@@ -400,7 +404,9 @@ detailed report behind it.
 system against the settled values of `DSM-SMM req 19`, `DSM-FDM req 6` and the
 automation behaviour of `DSM-DVE req 50, 54`.
 
-**Development:** Re-run every demonstration under concurrent sessions, harden the
+**Development:** Implement ADR-0004 (LDAP authentication, authorizations, session protection
+and credentials) and ADR-0006 (execution, concurrency and records), bringing the provisional
+design of the earlier increments into line with them. Re-run every demonstration under concurrent sessions, harden the
 behaviour of interrupted and resumed operations per `DSM-DVE req 47`, and verify the
 accessibility display (`req 7`) and the authentication and authorization boundary
 (`req 3`) at every entry point, including the automation one.
@@ -455,7 +461,7 @@ installation suitability evaluation without support from the team.
 acceptance with a recorded reason, and the SRS is baselined as the agreement of record.
 Each clause is due by the decision date of the ADR that settles it
 ([ADR Roadmap §3](../design/decisions/roadmap.md#3-decision-schedule)):
-- 2026-12-07, ADR-0005 and ADR-0006: `DSM-MDG req 3.1 and 15`, `DSM-SMM req 19`
+- 2026-12-31, ADR-0005 and ADR-0006: `DSM-MDG req 3.1 and 16`, `DSM-SMM req 19`
 - 2027-06-01, ADR-0008 and its rule families: `DSM-DVE req 20, 22–26, 30 and 42`
 - 2027-09-01, ADR-0009 and ADR-0010: `DSM-SCG req 2`, `DSM-ADM req 4`, `DSM-FDM req 6`
 - 2027-12-01, ADR-0011: `DSM-DVE req 49 and 52`
@@ -463,7 +469,7 @@ Each clause is due by the decision date of the ADR that settles it
 **Development:** Burn down the residual defects of Increment 9, and prepare the
 pilot-to-production migration with its rollback and the support handover.
 
-**Test:** The acceptance run re-performs all 112 requirements through the increment
+**Test:** The acceptance run re-performs all 113 requirements through the increment
 demonstrations, followed by an acceptance-criteria review of every increment.
 
 **Demo:** Model Setup Data production, model construction, structural verification,
@@ -504,6 +510,10 @@ days (weekends excluded).
 | 8 — Integration Hardening & Capacity Verification | 2027-10-11 | 2028-01-28 | 16w |
 | 9 — Pilot Operations, Training & Documentation | 2028-01-31 | 2028-05-05 | 14w |
 | 10 — Acceptance & Production Handover | 2028-05-08 | 2028-06-30 | 8w |
+
+**Status against the schedule (2026-12-22):** the dates above are the baseline and are
+unchanged. Increment 1 is past its end date and still in progress. The dates of Increment 2
+have passed and those of Increment 3 are running, and neither has begun.
 
 **Figure 1. DSM Development Schedule**
 
@@ -602,7 +612,7 @@ Every component distribution has the same shape:
 ├── src/<component>/
 │   ├── domain/  ports/  services/  adapters/
 │   ├── __init__.py        public façade and runtime wiring
-│   ├── config.py          packaged defaults and host overrides
+│   ├── config.py          packaged defaults; host overrides per ADR-0002 R5
 │   └── <component>.ini    packaged defaults, e.g. dve.ini
 └── tests/                 mirrors src/, with tests/fakes/ for stand-in adapters
 ```
@@ -610,7 +620,8 @@ Every component distribution has the same shape:
 Inside a component, `domain/` holds the entities and value objects, `ports/` the
 abstract interfaces each external interaction is reached through, `services/` the use
 cases that depend on those interfaces only, and `adapters/` the implementations;
-`config.py` loads `<component>.ini` with the host's override file. `dve/` adds
+`config.py` loads `<component>.ini`. Today it reads the packaged file only; layering the
+host's override files over it is the target of ADR-0002 R5. `dve/` adds
 `api.py` and `__main__.py` for the API and the `dsm` command, and `templates/` and
 `static/` for the user interface.
 
@@ -618,7 +629,7 @@ cases that depend on those interfaces only, and `adapters/` the implementations;
 
 | Directory | Component | Requirements covered |
 |---|---|---|
-| `mdg/` | DSM-MDG Model Data Generator | req 1–19 |
+| `mdg/` | DSM-MDG Model Data Generator | req 1–20 |
 | `scg/` | DSM-SCG Scenario Generator | req 1–7 |
 | `fdm/` | DSM-FDM Field Data Manager | req 1–6 |
 | `adm/` | DSM-ADM Analytical Data Manager | req 1–6 |
@@ -646,26 +657,30 @@ ADR.
 | **Runtime and packaging** | | |
 | Language and runtime | CPython | — |
 | Offline delivery | `dev/bundle.sh`: per-component wheelhouse and a repository tarball, installed with pip without a package index | — |
-| Configuration | packaged `.ini` defaults per component | DSM-MDG req 4, 15 |
+| Configuration | packaged `.ini` defaults per component | DSM-MDG req 4–5, 16 |
 | Development data sources | Docker Compose MySQL and Gitea, developer machines only | DSM-MDG req 2.1, 2.2 |
 | **Interface** | | |
 | Web framework | Flask | DSM-DVE req 1–17, 42–50 |
-| Command line | `dsm` console script | DSM-DVE req 50, 54 |
+| Request forgery protection | Flask-WTF | DSM-DVE req 3 |
+| Command line | `dsm` console script; today it only starts the server | DSM-DVE req 50, 54 |
 | Visualization | AntV G6 | DSM-DVE req 43–47 |
+| 3D ship view | Three.js | — |
 | **External sources** | | |
-| Configuration management database | PyMySQL | DSM-MDG req 6–9, 12 |
-| Source code repository | `git` over HTTPS | DSM-MDG req 13–16 |
-| Network topology data | PyYAML | DSM-MDG req 3 |
-| Directory service | LDAP | DSM-DVE req 3 |
+| Configuration management database | PyMySQL | DSM-MDG req 7–10, 13 |
+| Source code repository | `git` over HTTPS, with an optional fallback address tried when the first lacks a repository or cannot be reached | DSM-MDG req 14–17 |
+| Source regeneration | `gmake regenerate_code` in each unit before parsing; optional, off by default | DSM-MDG req 14, 20 |
+| Network topology data | PyYAML; declared, not used yet (stand-in parser) | DSM-MDG req 3 |
+| Directory service | LDAP; not connected yet (a fixed set of users) | DSM-DVE req 3 |
 | **Files and storage** | | |
-| Model Setup Data | JSON files under the component workspace | DSM-MDG req 19; DSM-DVE req 5 |
+| Model Setup Data | JSON files under the component workspace | DSM-MDG req 20; DSM-DVE req 5 |
 | **Testing** | | |
 | Tests | pytest per component | — |
 
-Versions are not tracked here: each component's `setup.py` fixes its dependencies and
-`dev/bundle.sh` freezes them in that component's `wheelhouse/` at pack time.
+Versions are not tracked here: each component's `setup.py` pins its direct dependencies and
+`dev/bundle.sh` collects the wheels in that component's `wheelhouse/`. Transitive versions are
+resolved at pack time; the hash-pinned lock of ADR-0002 R3 is not written yet.
 
-The clauses the SRS defers to the critical design phase are listed in Increment 10's
+The clauses settled in the critical design phase are listed in Increment 10's
 Design paragraph; §2 gives the increment in which each is settled.
 
 ---
@@ -680,17 +695,17 @@ satisfied; the LDAP directory service of `DSM-DVE req 3` is the one requirement 
 such an adapter. A component is `Planned` until work on it begins, `In progress` until all its
 requirements are satisfied, then `Complete`.
 
-**Table 6. Component Progress Status (2026-12-16)**
+**Table 6. Component Progress Status (2026-12-24)**
 
 | Component | Increments | Requirements | Satisfied | Partial | Not implemented | Status |
 |---|---|---|---|---|---|---|
-| DSM-MDG Model Data Generator | 1 | 19 | 12 (req 1, 5–11, 13, 15, 18, 19) | 7 (req 2–4, 12, 14, 16–17) | 0 | In progress |
+| DSM-MDG Model Data Generator | 1 | 20 | 11 (req 1, 6–12, 14, 16, 19) | 8 (req 2–4, 13, 15, 17–18, 20) | 1 (req 5) | In progress |
 | DSM-SCG Scenario Generator | 4 | 7 | 0 | 0 | 7 (req 1–7) | Planned |
 | DSM-FDM Field Data Manager | 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
 | DSM-ADM Analytical Data Manager | 4, 5 | 6 | 0 | 0 | 6 (req 1–6) | Planned |
 | DSM-SMM System Model Manager | 2, 5 | 20 | 0 | 0 | 20 (req 1–20) | Planned |
 | DSM-DVE Design Verification Engine | 1–7 | 54 | 4 (req 4–6, 8) | 6 (req 1–3, 7, 43, 50) | 44 (req 9–42, 44–49, 51–54) | In progress |
-| **TOTAL** | | **112** | **16 (14%)** | **13 (12%)** | **83 (74%)** | |
+| **TOTAL** | | **113** | **15 (13%)** | **14 (12%)** | **84 (74%)** | |
 
 The change that satisfies a requirement, in full or in part, updates this table together
 with the status line of its acceptance criterion.

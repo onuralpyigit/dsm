@@ -1,5 +1,5 @@
 """Source code parser adapter: topic publishes / subscribes from the unit's
-topic manifest and library uses from its Java imports (SRS DSM-MDG req 13, 19)."""
+topic manifest and library uses from its Java imports (SRS DSM-MDG req 14, 20)."""
 
 from __future__ import annotations
 

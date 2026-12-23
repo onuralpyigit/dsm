@@ -1,6 +1,6 @@
 """The run order of the production process with recording fakes: system repo
 first, then the ansible repo, only the placed units, build before parse, type
-support last (SRS DSM-MDG req 2.4, 3, 10-13, 19)."""
+support last (SRS DSM-MDG req 2.4, 3, 11-14, 20)."""
 
 import json
 from pathlib import Path

@@ -2,11 +2,11 @@
 
 A run (`produce_model_setup_data`) acquires the project context and the
 Software Unit Version Inventory from the configuration management database
-(req 5-11), clones the system repo and the ansible repo named in mdg.ini and
-parses them (req 2.4, 3, 13), clones the software units the system repo names
-and records their files and errors (req 13-16), regenerates and parses each
+(req 6-12), clones the system repo and the ansible repo named in mdg.ini and
+parses them (req 2.4, 3, 14), clones the software units the system repo names
+and records their files and errors (req 14-17), regenerates and parses each
 unit's source data, parses type support once, checks mandatory fields
-(req 17-18) and saves the Model Setup Data file under the workspace (req 19).
+(req 18-19) and saves the Model Setup Data file under the workspace (req 20).
 """
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def source_code_repository(source: DataSourceConfig) -> ISourceCodeRepository:
 
 
 def model_setup_data_store(workspace: Optional[Path] = None) -> IModelSetupDataStore:
-    """The store of the Model Setup Data files under the workspace (req 19; DSM-DVE req 5)."""
+    """The store of the Model Setup Data files under the workspace (req 20; DSM-DVE req 5)."""
     return FilesystemModelSetupDataStore(_workspace(workspace))
 
 
@@ -119,7 +119,7 @@ def produce_model_setup_data(
     workspace: Optional[Path] = None,
 ) -> ProductionResult:
     """Runs the Model Setup Data production process for one selection in the
-    run directory keyed by run_id (req 5-19). `progress` receives the percent
+    run directory keyed by run_id (req 6-20). `progress` receives the percent
     done and the phase name after each work unit."""
     settings = config()
     files = _mandatory_files()

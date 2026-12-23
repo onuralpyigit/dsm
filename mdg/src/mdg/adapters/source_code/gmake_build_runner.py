@@ -1,5 +1,5 @@
 """Build runner adapter running `gmake regenerate_code` in a unit's Makefile
-directory (SRS DSM-MDG req 13, 19)."""
+directory (SRS DSM-MDG req 14, 20)."""
 
 from __future__ import annotations
 

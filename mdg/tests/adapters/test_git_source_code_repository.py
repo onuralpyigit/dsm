@@ -1,5 +1,5 @@
 """The git adapter with subprocess mocked: clone command, error mapping, acquired
-file records, version listing and the second address (SRS DSM-MDG req 11, 13-16)."""
+file records, version listing and the second address (SRS DSM-MDG req 12, 14-17)."""
 
 import logging
 import subprocess

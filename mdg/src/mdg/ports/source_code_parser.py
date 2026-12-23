@@ -1,5 +1,5 @@
 """Port for parsing one cloned software unit into its topic and library
-relationships (SRS DSM-MDG req 13, 19)."""
+relationships (SRS DSM-MDG req 14, 20)."""
 
 from __future__ import annotations
 
