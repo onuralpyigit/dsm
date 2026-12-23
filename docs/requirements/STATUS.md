@@ -9,7 +9,7 @@ enumerated requirement are inlined below it, except where the items carry their 
 (DSM-MDG req 2): there the parent row keeps only its lead-in and each item is a sub-row. The
 *Note* column says what a **Partial** requirement still lacks, or annotates a **Done** row.
 
-**Snapshot date:** 2026-12-22 · **Source of truth:** [BACKLOG.md](../plan/BACKLOG.md)
+**Snapshot date:** 2026-12-24 · **Source of truth:** [BACKLOG.md](../plan/BACKLOG.md)
 story statuses and requirement traces (§4–§6), cross-checked against the `mdg/` and `dve/`
 code for every requirement marked Done; content that comes from an intentional stand-in
 adapter (below) is not a gap and does not demote a requirement. The backlog states `Planned`
@@ -40,13 +40,13 @@ and its unenforced roles are an open gap, not a stand-in.
 
 | Component | 🟢 Done | 🟡 Partial | ⚪ Not implemented | Total |
 |---|---:|---:|---:|---:|
-| DSM-MDG | 11 | 8 | 0 | 19 |
+| DSM-MDG | 11 | 8 | 1 | 20 |
 | DSM-SCG | 0 | 0 | 7 | 7 |
 | DSM-FDM | 0 | 0 | 6 | 6 |
 | DSM-ADM | 0 | 0 | 6 | 6 |
 | DSM-SMM | 0 | 0 | 20 | 20 |
 | DSM-DVE | 4 | 6 | 44 | 54 |
-| **TOTAL** | **15** | **14** | **83** | **112** |
+| **TOTAL** | **15** | **14** | **84** | **113** |
 
 ---
 
@@ -59,24 +59,25 @@ and its unenforced roles are an open gap, not a stand-in.
 | 2.1 | System configuration management database. | 🟢 Done | — | S1.1-02 |
 | 2.2 | System software units and installation scripts source code repository. | 🟢 Done | — | S1.1-03 |
 | 2.3 | System Software Units Package Repository. | ⚪ Not implemented | — | S1.1-04 |
-| 2.4 | System Network Topology Data Source. | 🟢 Done | Ansible repository parser is the intentional stand-in; the external source awaits ADR-0005. | S1.1-05 |
-| 3 | DSM-MDG shall be able to obtain the system network topology data by one of the following methods:<br>1. Automatically from an external data source (file, database, etc.) whose details will be determined during the critical design phase,<br>2. Through the user manually entering the network topology parameters. | 🟡 Partial | Manual entry absent; the automatic path is the intentional stand-in (ADR-0005). | S1.1-05 |
-| 4 | DSM-MDG shall manage, for each data source, the source type, source name, access method, connection address, and the user information required for connection, as user-definable and savable configuration information. | 🟡 Partial | Source configuration is kept per session, not saved; the user defines only the addresses and credentials, while the source name and access method come from `dve.ini`. | S1.1-01 |
-| 5 | DSM-MDG shall carry out data acquisition operations in association with project information, platform information, and system version number. | 🟢 Done | — | S1.1-02 |
-| 6 | DSM-MDG shall be able to obtain current project information from the configuration management database. | 🟢 Done | — | S1.1-02 |
-| 7 | DSM-MDG shall be able to obtain platform information belonging to the selected project from the configuration management database. | 🟢 Done | — | S1.1-02 |
-| 8 | DSM-MDG shall be able to obtain system version information belonging to the selected project and platform from the configuration management database. | 🟢 Done | — | S1.1-02 |
-| 9 | DSM-MDG shall mark the currently effective version information within the system version information obtained from the configuration management database. | 🟢 Done | — | S1.1-02 |
-| 10 | DSM-MDG shall record, as the "Software Unit Version Inventory," the name and version information of the software units that will run in the system environment, according to the selected project, platform, and version information. | 🟢 Done | — | S1.1-06 |
-| 11 | DSM-MDG shall update and record the Software Unit Version Inventory using the candidate version of the software unit being evaluated for installation into the target environment together with the other software unit versions defined in the selected system version. | 🟢 Done | — | S1.1-06 |
-| 12 | DSM-MDG shall mark the data acquisition process with an error status upon detecting deficiency, access error, or format incompatibility in the data obtained from the configuration management database. | 🟡 Partial | A unit without system hierarchy data is not marked with an error status. | S1.1-02 |
-| 13 | DSM-MDG shall access and transfer into the system the source code, installation scripts, and configuration files of the software units within the scope of the Software Unit Version Inventory, via the source code repository. | 🟢 Done | The units to acquire are those the system repository assigns to nodes; a library enters the model through the applications that use it. | S1.1-03 |
-| 14 | DSM-MDG shall record the file name, file path, package/version information, and update timestamp for each file obtained from the source code repository. | 🟡 Partial | A file record is kept for mandatory files only, and its timestamp is the acquisition time, not the file's update time. | S1.1-03 |
-| 15 | DSM-MDG shall report the data acquisition process with a "missing data" status if any of the files that are mandatory to obtain from the source code repository — whose details will be determined during the critical design phase — are missing. | 🟢 Done | The mandatory file set (a `Makefile` and a topic manifest per unit) is provisional until ADR-0005. | S1.1-03 |
-| 16 | DSM-MDG shall display and record the relevant error in the event of an access, authorization, or integrity error occurring in files obtained from the source code repository. | 🟡 Partial | A malformed manifest or a run-stopping error is not recorded in a file. | S1.1-03 |
-| 17 | DSM-MDG shall perform a mandatory-field-presence check, within the scope of model construction, for all source data received or manually entered. | 🟡 Partial | The check covers five record types only. | S1.1-08 |
-| 18 | DSM-MDG shall record, for each piece of data that fails the check, the error reason, source name, source type, associated project/platform information, and error time. | 🟢 Done | — | S1.1-07 |
-| 19 | DSM-MDG shall prepare the source data that passes the verification checks for transfer to the model construction process, and shall save it as a Model Setup Data file. | 🟡 Partial | Source data that fails the mandatory-field check is recorded as an error but still saved in the file; stand-in parser content and the generated attributes are intentional. | S1.1-07 |
+| 2.4 | System Network Topology Data Source. | 🟢 Done | Ansible repository parser is the intentional stand-in; which files it reads and how awaits ADR-0005. | S1.1-05 |
+| 3 | DSM-MDG shall be able to obtain the system network topology data by one of the following methods:<br>1. Automatically from the Ansible repository held in the source code repository,<br>2. Through the user uploading a file that defines the network topology. | 🟡 Partial | Topology file upload absent; the automatic path is the intentional stand-in (ADR-0005). | S1.1-05 |
+| 4 | DSM-MDG shall enable the user to define or select, for each data source, the source type, source name, access method, connection address, and the user information required for connection. | 🟡 Partial | The user defines only the addresses and credentials; the source name and access method come from `dve.ini`. | S1.1-01 |
+| 5 | DSM-MDG shall save the data source connection configurations that the user has defined or selected. | ⚪ Not implemented | Source configuration is kept per session, not saved. | S1.1-01 |
+| 6 | DSM-MDG shall carry out data acquisition operations in association with project information, platform information, and system version number. | 🟢 Done | — | S1.1-02 |
+| 7 | DSM-MDG shall be able to obtain current project information from the configuration management database. | 🟢 Done | — | S1.1-02 |
+| 8 | DSM-MDG shall be able to obtain platform information belonging to the selected project from the configuration management database. | 🟢 Done | — | S1.1-02 |
+| 9 | DSM-MDG shall be able to obtain system version information belonging to the selected project and platform from the configuration management database. | 🟢 Done | — | S1.1-02 |
+| 10 | DSM-MDG shall mark the currently effective version information within the system version information obtained from the configuration management database. | 🟢 Done | — | S1.1-02 |
+| 11 | DSM-MDG shall record, as the "Software Unit Version Inventory," the name and version information of the software units that will run in the system environment, according to the selected project, platform, and version information. | 🟢 Done | — | S1.1-06 |
+| 12 | DSM-MDG shall update and record the Software Unit Version Inventory using the candidate version of the software unit being evaluated for installation into the target environment together with the other software unit versions defined in the selected system version. | 🟢 Done | — | S1.1-06 |
+| 13 | DSM-MDG shall mark the data acquisition process with an error status upon detecting deficiency, access error, or format incompatibility in the data obtained from the configuration management database. | 🟡 Partial | A unit without system hierarchy data is not marked with an error status. | S1.1-02 |
+| 14 | DSM-MDG shall access and transfer into the system the source code, installation scripts, and configuration files of the software units within the scope of the Software Unit Version Inventory, via the source code repository. | 🟢 Done | The units to acquire are those the system repository assigns to nodes; a library enters the model through the applications that use it. | S1.1-03 |
+| 15 | DSM-MDG shall record the file name, file path, package/version information, and update timestamp for each file obtained from the source code repository. | 🟡 Partial | A file record is kept for mandatory files only, and its timestamp is the acquisition time, not the file's update time. | S1.1-03 |
+| 16 | DSM-MDG shall report the data acquisition process with a "missing data" status if any of the files that are mandatory to obtain from the source code repository are missing. | 🟢 Done | The mandatory file set (a `Makefile` and a topic manifest per unit) is provisional until ADR-0005. | S1.1-03 |
+| 17 | DSM-MDG shall display and record the relevant error in the event of an access, authorization, or integrity error occurring in files obtained from the source code repository. | 🟡 Partial | A malformed manifest or a run-stopping error is not recorded in a file. | S1.1-03 |
+| 18 | DSM-MDG shall perform a mandatory-field-presence check, within the scope of model construction, for all source data received or uploaded by the user. | 🟡 Partial | The check covers five record types only. | S1.1-08 |
+| 19 | DSM-MDG shall record, for each piece of data that fails the check, the error reason, source name, source type, associated project/platform information, and error time. | 🟢 Done | — | S1.1-07 |
+| 20 | DSM-MDG shall prepare the source data that passes the verification checks for transfer to the model construction process, and shall save it as a Model Setup Data file. | 🟡 Partial | Source data that fails the mandatory-field check is recorded as an error but still saved in the file; stand-in parser content and the generated attributes are intentional. | S1.1-07 |
 
 ## 2. Scenario Generator (DSM-SCG)
 

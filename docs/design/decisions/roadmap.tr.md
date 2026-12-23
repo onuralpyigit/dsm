@@ -63,14 +63,14 @@ ADR'yi kullanan SDP artımıyla birlikte verilir (§3). Her Sorunun altındaki *
 |---|---|---|---|---|
 | [ADR-0001](0001-component-architecture-and-integration.tr.md) | Bileşen mimarisi ve entegrasyon | — | 2026-09-07 (Artım 0) | Kabul Edildi |
 | [ADR-0002](0002-deployment-configuration-and-offline-delivery.tr.md) | Dağıtım, konfigürasyon ve çevrimdışı teslim | — | 2026-09-07 (Artım 0) | Kabul Edildi |
-| ADR-0003 | Web API ve kullanıcı arayüzü | — | 2026-12-07 (Artım 1) | Planlandı |
-| ADR-0004 | Güvenlik: kimlik doğrulama, yetkilendirme ve kimlik bilgileri | — | 2026-12-07 (Artım 1) | Planlandı |
-| ADR-0005 | Model veri edinimi ve Model Kurulum Verisi dosyası | DSM-MDG req 3.1, 15 | 2026-12-07 (Artım 1) | Planlandı |
-| ADR-0006 | İşletim: yürütme, eşzamanlılık ve kayıtlar | DSM-SMM req 19 | 2026-12-07 (Artım 1) | Planlandı |
+| ADR-0003 | Web API ve kullanıcı arayüzü | — | 2026-12-31 (Artım 1) | Planlandı |
+| ADR-0004 | Güvenlik: kimlik doğrulama, yetkilendirme ve kimlik bilgileri | — | 2026-12-31 (Artım 8) | Planlandı |
+| ADR-0005 | Model veri edinimi ve Model Kurulum Verisi dosyası | DSM-MDG req 3.1, 16 | 2026-12-31 (Artım 1) | Planlandı |
+| ADR-0006 | İşletim: yürütme, eşzamanlılık ve kayıtlar | DSM-SMM req 19 | 2026-12-31 (Artım 8) | Planlandı |
 | ADR-0007 | Sistem modeli: çizge şeması, çizge deposu ve çalışma modelleri | — | 2027-03-01 (Artım 2) | Planlandı |
 | ADR-0008 | Doğrulama kuralları ve bulgular | DSM-DVE req 20, 22–26, 30, 42 | 2027-06-01 (Artım 3) | Planlandı |
-| ADR-0009 | Analitik Değerlendirme Verisi ve saha kayıtları | DSM-ADM req 4; DSM-FDM req 6 | 2027-09-01 (Artım 4) | Planlandı |
-| ADR-0010 | Simülasyon ve davranışsal analiz | DSM-SCG req 2 | 2027-09-01 (Artım 4) | Planlandı |
+| ADR-0009 | Simülasyon ve davranışsal analiz | DSM-SCG req 2 | 2027-09-01 (Artım 4) | Planlandı |
+| ADR-0010 | Analitik Değerlendirme Verisi ve saha kayıtları | DSM-ADM req 4; DSM-FDM req 6 | 2027-09-01 (Artım 4) | Planlandı |
 | ADR-0011 | Kurulum uygunluk değerlendirmesi, raporlar ve otomasyon | DSM-DVE req 49, 52 | 2027-12-01 (Artım 7) | Planlandı |
 
 ### ADR-0001: Bileşen mimarisi ve entegrasyon
@@ -104,7 +104,7 @@ nasıl aktarır?
 
 | Bileşen | Gereksinimler |
 |---|---|
-| Tümü | DSM-MDG req 4; SDP §4, §5 çalışma ortamı ve paketleme |
+| Tümü | DSM-MDG req 4–5; SDP §4, §5 çalışma ortamı ve paketleme |
 
 **Soru:** DSM, çevrimdışı bir hedef makinede nasıl kurulur, yapılandırılır, çalıştırılır
 ve kayıt altına alınır?
@@ -116,7 +116,7 @@ ve kayıt altına alınır?
 > - Makine ayarlarını, her bileşenin paketlenmiş `.ini` dosyasının üzerine katmanlanacak biçimde `$DSM_HOME` altında tutmak
 > - Her bileşenin okuduğu tek bir ortak çalışma alanı kökünü çözümlemek
 > - Tüm sistemi konsol ve çalıştırma başına kayıt tutma ile tek `dsm` komutuyla başlatmak
-> - Veri kaynağı ayarlarını kullanıcı tarafından belirlenen konfigürasyon verisi olarak ele almak (DSM-MDG req 4)
+> - Veri kaynağı ayarlarını kullanıcı tarafından belirlenen konfigürasyon verisi olarak ele almak (DSM-MDG req 4–5)
 
 **Karara Bağladıkları:** —
 
@@ -133,10 +133,10 @@ ve ön yüz teknolojisi hizmet eder?
 
 > **İş kapsamı**
 >
-> - Web çatısını (Flask, SDP §5) tartmak ve API stilini, rotaları ve hata
+> - Seçilen web çatısını (Flask, SDP §5) kayıt altına almak ve API stilini, rotaları ve hata
 >   yanıtlarını belirlemek
 > - DVE'nin her bileşenin cephesine nasıl eriştiğini tanımlamak (DSM-DVE req 1–2)
-> - Ön yüz yaklaşımını ve düğüm-ilişki görünümünü (AntV G6) seçmek: arama,
+> - Seçilen ön yüz teknolojilerini ve düğüm-ilişki görünümünü (AntV G6) kayıt altına almak: arama,
 >   filtreleme, yakınlaştırma, kaydırma, seçim ve öznitelikler (DSM-DVE req 43)
 > - Bağlam seçimi, Model Kurulum Verisi dosya listesi ve kaynak erişilebilirliği
 >   ekranlarını tanımlamak (DSM-DVE req 4–5, 7)
@@ -145,14 +145,19 @@ ve ön yüz teknolojisi hizmet eder?
 
 **Karara Bağladıkları:** —
 
-**Karar Tarihi:** 2026-12-07 (Artım 1)
+**Karar Tarihi:** 2026-12-31 (Artım 1)
+
+**Mevcut durum (2026-12-24):** Teknolojiler seçilmiştir ve geliştirme bu teknolojiler üzerine
+yapılmıştır: `/api` altında JSON API sunan Flask, Flask-WTF, düğüm-ilişki görünümü için AntV G6 ve
+3B gemi görünümü için Three.js ([SDP §5](../../plan/SDP.tr.md#5-teknoloji-yığını)). ADR bu
+seçimleri kayıt altına alır.
 
 ### ADR-0004: Güvenlik: kimlik doğrulama, yetkilendirme ve kimlik bilgileri
 
 | Bileşen | Gereksinimler |
 |---|---|
 | DSM-DVE | req 3 |
-| DSM-MDG | req 4 |
+| DSM-MDG | req 4–5 |
 
 **Soru:** Kullanıcıların kimliği LDAP'a karşı nasıl doğrulanır, kullanıcılar hangi
 yetkilere sahiptir, oturumlar nasıl korunur ve veri kaynağı kimlik bilgileri nasıl saklanır?
@@ -166,17 +171,20 @@ yetkilere sahiptir, oturumlar nasıl korunur ve veri kaynağı kimlik bilgileri 
 > - Oturum korumasına karar vermek: çerez ayarları, zaman aşımı ve istek sahteciliğine karşı koruma
 > - Otomasyon istemcilerinin (komut satırı, Jenkins) kimliğinin nasıl doğrulanacağına karar vermek
 > - Veri kaynağı kimlik bilgilerinin nerede saklanacağına karar vermek; hiçbir zaman bir `.ini` dosyasında değil
->   (DSM-MDG req 4; ADR-0002 R5)
+>   (DSM-MDG req 4–5; ADR-0002 R5)
 
 **Karara Bağladıkları:** —
 
-**Karar Tarihi:** 2026-12-07 (Artım 1)
+**Karar Tarihi:** 2026-12-31 (Artım 8)
+
+**Uygulama:** Geliştirme yapılan son artım olan Artım 8. O zamana kadar sabit geliştirme
+kullanıcı kümesi kullanılmaya devam eder.
 
 ### ADR-0005: Model veri edinimi ve Model Kurulum Verisi dosyası
 
 | Bileşen | Gereksinimler |
 |---|---|
-| DSM-MDG | req 1–19 |
+| DSM-MDG | req 1–20 |
 | DSM-SMM | req 2–3 |
 | DSM-DVE | req 4–8 |
 
@@ -186,21 +194,27 @@ nedir?
 
 > **İş kapsamı**
 >
-> - Otomatik ağ topolojisi edinimi için harici kaynağı ve yöntemi ve elle giriş yolunu
->   karara bağlamak (DSM-MDG req 3, 3.1); Ansible yer tutucu ayrıştırıcısının akıbetine
->   karar vermek
-> - Kaynak kod deposunun zorunlu dosya kümesini karara bağlamak (DSM-MDG req 15); kod,
->   geçici olarak her birim için bir `Makefile` ve bir konu (topic) bildirimi gerektirmektedir
+> - Ağ topolojisinin Ansible deposundaki hangi dosyalardan ve nasıl okunacağını (yer tutucu
+>   ayrıştırıcının yerini alacak biçimde) ve kullanıcının yüklediği topoloji dosyasının biçimini
+>   karara bağlamak (DSM-MDG req 3)
+> - Kaynak kod deposunun zorunlu dosya kümesini karara bağlamak (DSM-MDG req 16); kod,
+>   geçici olarak her birim için bir `Makefile` ve bir konu (topic) bildirimi gerektirmektedir. Bu ADR'yi kabul eden
+>   pull request, karara bağlanan dosyaları DSM-MDG req 16'da listeler
 > - Paket deposu dâhil dört harici kaynağın tamamına erişimi tanımlamak
 >   (DSM-MDG req 2)
-> - Kaynak konfigürasyonunun nasıl kaydedileceğini tanımlamak (DSM-MDG req 4)
+> - Kaynak konfigürasyonunun nasıl kaydedileceğini tanımlamak (DSM-MDG req 5)
 > - Model Kurulum Verisi dosyasının içeriğini, şemasını ve sözleşme sürümünü ve her kayıt
->   türü üzerindeki zorunlu alan denetimini belirlemek (DSM-MDG req 17, 19; DSM-SMM req 2–3)
-> - Hata, eksik veri ve dosya kayıtlarını tanımlamak (DSM-MDG req 12, 14, 16, 18)
+>   türü üzerindeki zorunlu alan denetimini belirlemek (DSM-MDG req 18, 20; DSM-SMM req 2–3)
+> - Hata, eksik veri ve dosya kayıtlarını tanımlamak (DSM-MDG req 13, 15, 17, 19)
 
-**Karara Bağladıkları:** DSM-MDG req 3.1, DSM-MDG req 15
+**Karara Bağladıkları:** DSM-MDG req 3.1, DSM-MDG req 16
 
-**Karar Tarihi:** 2026-12-07 (Artım 1)
+**Karar Tarihi:** 2026-12-31 (Artım 1)
+
+**Mevcut durum (2026-12-24):** Bu ADR'nin gereksinimlerini karşılamak üzere geliştirme yapılmıştır
+ve MDG, Model Kurulum Verisi dosyasını üretmektedir. ADR bu uygulamayı kayıt altına alır ve
+[STATUS.tr.md](../../requirements/STATUS.tr.md) dosyasında hâlâ açık olarak listelenen noktaları
+karara bağlar: DSM-MDG req 2–5, 13, 15, 17–18, 20 ve DSM-DVE req 7.
 
 ### ADR-0006: İşletim: yürütme, eşzamanlılık ve kayıtlar
 
@@ -225,7 +239,10 @@ saklanır?
 
 **Karara Bağladıkları:** DSM-SMM req 19
 
-**Karar Tarihi:** 2026-12-07 (Artım 1)
+**Karar Tarihi:** 2026-12-31 (Artım 8)
+
+**Uygulama:** Geliştirme yapılan son artım olan Artım 8. O zamana kadar işlemler, onları teslim
+eden artımın geçici tasarımı üzerinde çalışır.
 
 ### ADR-0007: Sistem modeli: çizge şeması, çizge deposu ve çalışma modelleri
 
@@ -263,11 +280,7 @@ Sistem Modeli değiştirilmeden ondan nasıl türetilir?
 | DSM-DVE | req 18–30, 42, 44–47 |
 
 **Soru:** Doğrulama kuralları nasıl ifade edilir, sürümlendirilir, onaylanır ve Temel Sistem
-Modeline karşı çalıştırılır; bulgular nasıl sınıflandırılır ve kaydedilir? SRS'in ertelediği
-kural içeriği mimari değil, alan verisidir: bu ADR kuralların nasıl tutulacağına ve
-onaylanacağına karar verir; ertelenen her madde ise kendi kural ailesiyle karara bağlanır — QoS (req 20),
-iletişim (req 22), yük dengeleme (req 23), CPU tahsisi (req 24), işletim sistemi ayarları
-(req 25), bellek (req 26), mimari (req 30) ve sınıflandırma (req 42).
+Modeline karşı çalıştırılır; bulgular nasıl sınıflandırılır ve kaydedilir?
 
 > **İş kapsamı**
 >
@@ -288,7 +301,34 @@ iletişim (req 22), yük dengeleme (req 23), CPU tahsisi (req 24), işletim sist
 
 **Karar Tarihi:** 2027-06-01 (Artım 3)
 
-### ADR-0009: Analitik Değerlendirme Verisi ve saha kayıtları
+### ADR-0009: Simülasyon ve davranışsal analiz
+
+| Bileşen | Gereksinimler |
+|---|---|
+| DSM-SCG | req 1–6 |
+| DSM-DVE | req 10–14, 31–41, 48 |
+
+**Soru:** Sentetik veri hangi simülasyon süreçlerini besler, sentetik veri nasıl üretilir
+ve yayılım, trafik ve mimari sapma (architectural drift) model üzerinde nasıl
+hesaplanır?
+
+> **İş kapsamı**
+>
+> - Sentetik verinin beslediği sistem genelindeki simülasyon süreçlerini karara bağlamak (DSM-SCG req 2)
+> - Senaryo girdilerini ve şemaya uygun sentetik verinin nasıl üretilip
+>   kaydedileceğini tanımlamak (DSM-SCG req 3–6; DSM-DVE req 12, 48)
+> - Etkin olmayan varlıklar, arızalar, yük, kesinti ve bant genişliği için yayılım
+>   analizini, yayılım yoluyla birlikte tanımlamak (DSM-DVE req 33, 35)
+> - Trafik ve mesaj akışı analizlerini ve özet göstergeleri tanımlamak
+>   (DSM-DVE req 32, 34, 36, 41)
+> - Saha verisi analizlerini ve mimari sapma tespitini tanımlamak
+>   (DSM-DVE req 37–40)
+
+**Karara Bağladıkları:** DSM-SCG req 2
+
+**Karar Tarihi:** 2027-09-01 (Artım 4)
+
+### ADR-0010: Analitik Değerlendirme Verisi ve saha kayıtları
 
 | Bileşen | Gereksinimler |
 |---|---|
@@ -315,33 +355,6 @@ yüklenir, saklanır ve boyutlandırılır?
 > - FDM depolama donanımının disk kapasitesini karara bağlamak (DSM-FDM req 6)
 
 **Karara Bağladıkları:** DSM-ADM req 4, DSM-FDM req 6
-
-**Karar Tarihi:** 2027-09-01 (Artım 4)
-
-### ADR-0010: Simülasyon ve davranışsal analiz
-
-| Bileşen | Gereksinimler |
-|---|---|
-| DSM-SCG | req 1–6 |
-| DSM-DVE | req 10–14, 31–41, 48 |
-
-**Soru:** Sentetik veri hangi simülasyon süreçlerini besler, sentetik veri nasıl üretilir
-ve yayılım, trafik ve mimari sapma (architectural drift) model üzerinde nasıl
-hesaplanır?
-
-> **İş kapsamı**
->
-> - Sentetik verinin beslediği sistem genelindeki simülasyon süreçlerini karara bağlamak (DSM-SCG req 2)
-> - Senaryo girdilerini ve şemaya uygun sentetik verinin nasıl üretilip
->   kaydedileceğini tanımlamak (DSM-SCG req 3–6; DSM-DVE req 12, 48)
-> - Etkin olmayan varlıklar, arızalar, yük, kesinti ve bant genişliği için yayılım
->   analizini, yayılım yoluyla birlikte tanımlamak (DSM-DVE req 33, 35)
-> - Trafik ve mesaj akışı analizlerini ve özet göstergeleri tanımlamak
->   (DSM-DVE req 32, 34, 36, 41)
-> - Saha verisi analizlerini ve mimari sapma tespitini tanımlamak
->   (DSM-DVE req 37–40)
-
-**Karara Bağladıkları:** DSM-SCG req 2
 
 **Karar Tarihi:** 2027-09-01 (Artım 4)
 
@@ -385,7 +398,8 @@ getirilir. Artım başlangıç tarihleri SDP Tablo 3'teki tarihlerdir.
 | ADR grubu | Karar Tarihi | Kullanan artım | Artım başlangıcı |
 |---|---|---|---|
 | ADR-0001, ADR-0002 | 2026-09-07 | 0 — Proje İskelesi | 2026-07-06 |
-| ADR-0003, ADR-0004, ADR-0005, ADR-0006 | 2026-12-07 | 1 — Model Kurulum Verisi Üretimi | 2026-07-20 |
+| ADR-0003, ADR-0005 | 2026-12-31 | 1 — Model Kurulum Verisi Üretimi | 2026-07-20 |
+| ADR-0004, ADR-0006 | 2026-12-31 | 8 — Entegrasyon Sağlamlaştırma ve Kapasite Doğrulama | 2027-10-11 |
 | ADR-0007 | 2027-03-01 | 2 — Temel Sistem Modeli Oluşturma | 2026-09-07 |
 | ADR-0008 | 2027-06-01 | 3 — Yapısal Tasarım Doğrulaması | 2026-11-09 |
 | ADR-0009, ADR-0010 | 2027-09-01 | 4 — Sentetik Veri Hattı | 2027-01-25 |
@@ -394,8 +408,12 @@ getirilir. Artım başlangıç tarihleri SDP Tablo 3'teki tarihlerdir.
 Artım 5 ve 6 yeni bir ADR kullanmaz. Artım 8–10 sırasında (2027-10-11'den itibaren)
 ortaya çıkan bir karar bir sonraki boş numarayı alır (§6).
 
-**Gecikmiş (2026-12-22):** ADR-0003, ADR-0004, ADR-0005 ve ADR-0006, 2026-12-07 olan karar
-tarihlerini geçmiştir ve hâlâ `Planned` durumundadır. Yeniden planlanana kadar tarihleri olduğu gibi kalır.
+ADR-0004 ve ADR-0006, ADR-0003 ve ADR-0005 ile birlikte karara bağlanır ancak Artım 8'de uygulanır.
+Bu ADR'lerin gereksinimlerine dokunan önceki artımlar geçici tasarımlarını korur; Artım 8 bu
+çalışmayı iki karara uygun hâle getirir.
+
+**Yeniden planlandı (2026-12-24):** ADR-0003, ADR-0004, ADR-0005 ve ADR-0006'nın karar tarihi
+2026-12-07'den 2026-12-31'e alınmıştır.
 
 **Şekil 1. DSM Geliştirme Takviminde ADR Kararları**
 
@@ -420,7 +438,7 @@ gantt
 
     section ADR kararları
     ADR-0001, 0002                        :milestone, 2026-09-07, 0d
-    ADR-0003 – 0006                       :milestone, 2026-12-07, 0d
+    ADR-0003 – 0006                       :milestone, 2026-12-31, 0d
     ADR-0007                              :milestone, 2027-03-01, 0d
     ADR-0008                              :milestone, 2027-06-01, 0d
     ADR-0009, 0010                        :milestone, 2027-09-01, 0d
@@ -431,7 +449,8 @@ gantt
 
 ## 4. Kritik Tasarım Aşaması Kaydı
 
-SRS, on altı maddeyi "kritik tasarım aşamasına" erteler. Tablo; her maddeyi, maddenin karara
+SRS, on dört maddeyi "kritik tasarım aşamasına" erteler. DSM-MDG req 3.1 ve 16 artık bu ifadeyi
+taşımaz, ancak ayrıntıları hâlâ ADR-0005'i beklediğinden tablo on altı maddenin tamamını tutar. Tablo, her madde için maddenin karara
 bağlandığı SDP artımını (artımın Tasarım paragrafı) ve maddeyi karara bağlayan ADR'yi
 listeler. Bu liste, SDP Artım 10'un kabulde kapattığı listenin aynısıdır.
 
@@ -439,8 +458,8 @@ listeler. Bu liste, SDP Artım 10'un kabulde kapattığı listenin aynısıdır.
 
 | Madde | SRS'in ertelediği konu | Karara bağlandığı yer | Karara bağlayan |
 |---|---|---|---|
-| DSM-MDG req 3.1 | Otomatik ağ topolojisi ediniminin harici kaynağı ve yöntemi | Artım 1 | ADR-0005 |
-| DSM-MDG req 15 | Kaynak kod deposundan elde edilmesi zorunlu dosyalar | Artım 1 | ADR-0005 |
+| DSM-MDG req 3.1 | Ansible deposundan otomatik ağ topolojisi ediniminin dosyaları ve yöntemi | Artım 1 | ADR-0005 |
+| DSM-MDG req 16 | Kaynak kod deposundan elde edilmesi zorunlu dosyalar | Artım 1 | ADR-0005 |
 | DSM-SMM req 19 | İşlemleri eşzamanlı ve bağımsız olarak çalışan kullanıcı sayısı | Artım 2 | ADR-0006 |
 | DSM-DVE req 20 | Konu (topic) QoS uygunluk kuralları (Durability, Reliability, Lifespan, Transport Priority) | Artım 3 | ADR-0008, QoS kural ailesi |
 | DSM-DVE req 22 | Ara katman yazılımı dışı ile ara katman yazılımı arasındaki tutarlılık doğrulamasına tabi iletişim hizmetleri | Artım 3 | ADR-0008, iletişim kural ailesi |
@@ -450,9 +469,9 @@ listeler. Bu liste, SDP Artım 10'un kabulde kapattığı listenin aynısıdır.
 | DSM-DVE req 26 | Çalışma ortamı bellek tahsis kuralları | Artım 3 | ADR-0008, bellek kural ailesi |
 | DSM-DVE req 30 | Tasarım örüntüsü ihlallerinin tespiti için mimari kurallar | Artım 3 | ADR-0008, mimari kural ailesi |
 | DSM-DVE req 42 | Uygun / uygun değil sınıflandırmasının kuralları ve metrikleri | Artım 3 | ADR-0008, sınıflandırma kural ailesi |
-| DSM-SCG req 2 | Sentetik verinin beslediği sistem genelindeki simülasyon süreçleri | Artım 4 | ADR-0010 |
-| DSM-ADM req 4 | Analitik Değerlendirme Verisinin biçimi ve içeriği | Artım 4 (sentetik yol), Artım 5'te kapatılır | ADR-0009 |
-| DSM-FDM req 6 | Saha Verisi Yöneticisi depolama donanımının disk kapasitesi | Artım 5 | ADR-0009 |
+| DSM-SCG req 2 | Sentetik verinin beslediği sistem genelindeki simülasyon süreçleri | Artım 4 | ADR-0009 |
+| DSM-ADM req 4 | Analitik Değerlendirme Verisinin biçimi ve içeriği | Artım 4 (sentetik yol), Artım 5'te kapatılır | ADR-0010 |
+| DSM-FDM req 6 | Saha Verisi Yöneticisi depolama donanımının disk kapasitesi | Artım 5 | ADR-0010 |
 | DSM-DVE req 49 | Dışa aktarılabilir rapor dosyası biçimi | Artım 7 | ADR-0011 |
 | DSM-DVE req 52 | Kontrol kurallarının uygunluk kategorileri, sınıflandırması ve puanlama yöntemi | Artım 7 | ADR-0011 |
 
@@ -470,7 +489,7 @@ listeler. Bu liste, SDP Artım 10'un kabulde kapattığı listenin aynısıdır.
 
 ## 5. Gereksinim Kapsamı
 
-112 SRS gereksiniminin her biri tam olarak bir satırda yer alır ve kendisini öncelikli
+113 SRS gereksiniminin her biri tam olarak bir satırda yer alır ve kendisini öncelikli
 olarak yöneten ADR'lerle eşlenir. Her bileşen sınırı üzerindeki ADR-0001 veya her uzun süren
 işlem üzerindeki ADR-0006 gibi kesişen izler, her ADR'nin kendi başlık bölümünde belirtilir.
 
@@ -479,17 +498,17 @@ işlem üzerindeki ADR-0006 gibi kesişen izler, her ADR'nin kendi başlık böl
 | Bileşen | Gereksinimler | ADR'ler |
 |---|---|---|
 | DSM-MDG | req 1 | 0001, 0005 |
-| DSM-MDG | req 2–3, 5–19 | 0005 |
-| DSM-MDG | req 4 | 0004, 0005 |
-| DSM-SCG | req 1–3, 5–6 | 0010 |
+| DSM-MDG | req 2–3, 6–20 | 0005 |
+| DSM-MDG | req 4–5 | 0004, 0005 |
+| DSM-SCG | req 1–3, 5–6 | 0009 |
 | DSM-SCG | req 4 | 0009, 0010 |
-| DSM-SCG | req 7 | 0001, 0009 |
-| DSM-FDM | req 1–6 | 0009 |
-| DSM-ADM | req 1, 4–6 | 0009 |
-| DSM-ADM | req 2–3 | 0001, 0009 |
+| DSM-SCG | req 7 | 0001, 0010 |
+| DSM-FDM | req 1–6 | 0010 |
+| DSM-ADM | req 1, 4–6 | 0010 |
+| DSM-ADM | req 2–3 | 0001, 0010 |
 | DSM-SMM | req 1, 4–9, 15 | 0007 |
 | DSM-SMM | req 2–3 | 0005, 0007 |
-| DSM-SMM | req 10–14 | 0009 |
+| DSM-SMM | req 10–14 | 0010 |
 | DSM-SMM | req 16–17 | 0001, 0007 |
 | DSM-SMM | req 18–20 | 0006, 0007 |
 | DSM-DVE | req 1–2 | 0001, 0003 |
@@ -500,16 +519,16 @@ işlem üzerindeki ADR-0006 gibi kesişen izler, her ADR'nin kendi başlık böl
 | DSM-DVE | req 10–12 | 0009, 0010 |
 | DSM-DVE | req 13–14 | 0006, 0009, 0010 |
 | DSM-DVE | req 15, 17 | 0007 |
-| DSM-DVE | req 16 | 0009 |
+| DSM-DVE | req 16 | 0010 |
 | DSM-DVE | req 18–30, 42, 44–46 | 0008 |
-| DSM-DVE | req 31–41 | 0010 |
+| DSM-DVE | req 31–41 | 0009 |
 | DSM-DVE | req 47 | 0006, 0008 |
-| DSM-DVE | req 48 | 0006, 0010 |
+| DSM-DVE | req 48 | 0006, 0009 |
 | DSM-DVE | req 49, 51–53 | 0011 |
 | DSM-DVE | req 50, 54 | 0006, 0011 |
 
 SRS ayrı bir işlevsel olmayan gereksinimler bölümü içermez; işlevsel olmayan kararlar,
-ihtiyacı taşıyan gereksinimlere izlenir: güvenlik DSM-DVE req 3 ve DSM-MDG req 4'e,
+ihtiyacı taşıyan gereksinimlere izlenir: güvenlik DSM-DVE req 3 ve DSM-MDG req 4–5'e,
 eşzamanlılık DSM-SMM req 18–19 ve DSM-DVE req 50, 54'e, kapasite DSM-FDM req 6'ya.
 
 ---

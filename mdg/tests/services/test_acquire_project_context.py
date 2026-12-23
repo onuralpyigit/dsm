@@ -1,4 +1,4 @@
-"""Acquiring the project context and marking its failures (SRS DSM-MDG req 5-9, 12)."""
+"""Acquiring the project context and marking its failures (SRS DSM-MDG req 6-10, 13)."""
 
 import pytest
 

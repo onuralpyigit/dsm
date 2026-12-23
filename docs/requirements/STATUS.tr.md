@@ -9,7 +9,7 @@ gereksinimin maddeleri, maddelerin kendi durumlarını taşıdığı durum (DSM-
 gereksinimin altında satır içine yerleştirilir: bu durumda üst satır yalnızca giriş cümlesini korur ve her madde bir alt satırdır.
 *Not* sütunu, **Kısmi** bir gereksinimde neyin hâlâ eksik olduğunu belirtir veya **Tamamlandı** satırına açıklama ekler.
 
-**Anlık görüntü tarihi:** 2026-12-22 · **Esas kaynak:** [BACKLOG.tr.md](../plan/BACKLOG.tr.md)
+**Anlık görüntü tarihi:** 2026-12-24 · **Esas kaynak:** [BACKLOG.tr.md](../plan/BACKLOG.tr.md)
 hikâye durumları ve gereksinim izleri (§4–§6); Tamamlandı olarak işaretlenen her gereksinim için `mdg/` ve `dve/`
 koduyla çapraz kontrol edilmiştir; kasıtlı bir yer tutucu adaptörden (aşağıda) gelen içerik bir eksiklik
 değildir ve bir gereksinimin durumunu düşürmez. İş listesi, sürümü başlamamış işler için `Planned`
@@ -39,13 +39,13 @@ ve uygulanmayan rolleri bir yer tutucu değil, açık bir eksikliktir.
 
 | Bileşen | 🟢 Tamamlandı | 🟡 Kısmi | ⚪ Uygulanmadı | Toplam |
 |---|---:|---:|---:|---:|
-| DSM-MDG | 11 | 8 | 0 | 19 |
+| DSM-MDG | 11 | 8 | 1 | 20 |
 | DSM-SCG | 0 | 0 | 7 | 7 |
 | DSM-FDM | 0 | 0 | 6 | 6 |
 | DSM-ADM | 0 | 0 | 6 | 6 |
 | DSM-SMM | 0 | 0 | 20 | 20 |
 | DSM-DVE | 4 | 6 | 44 | 54 |
-| **TOPLAM** | **15** | **14** | **83** | **112** |
+| **TOPLAM** | **15** | **14** | **84** | **113** |
 
 ---
 
@@ -58,24 +58,25 @@ ve uygulanmayan rolleri bir yer tutucu değil, açık bir eksikliktir.
 | 2.1 | Sistem konfigürasyon yönetimi veritabanı. | 🟢 Tamamlandı | — | S1.1-02 |
 | 2.2 | Sistem yazılım birimleri ve kurulum betikleri kaynak kod deposu. | 🟢 Tamamlandı | — | S1.1-03 |
 | 2.3 | Sistem Yazılım Birimleri Paket Deposu. | ⚪ Uygulanmadı | — | S1.1-04 |
-| 2.4 | Sistem Ağ Topolojisi Veri Kaynağı. | 🟢 Tamamlandı | Ansible deposu ayrıştırıcısı kasıtlı yer tutucudur; harici kaynak ADR-0005'i beklemektedir. | S1.1-05 |
-| 3 | DSM-MDG, sistem ağ topolojisi verisini aşağıdaki yöntemlerden biriyle elde edebilmelidir:<br>1. Ayrıntıları kritik tasarım aşamasında belirlenecek harici bir veri kaynağından (dosya, veritabanı vb.) otomatik olarak,<br>2. Ağ topolojisi parametrelerinin kullanıcı tarafından elle girilmesi yoluyla. | 🟡 Kısmi | Elle giriş yok; otomatik yol kasıtlı yer tutucudur (ADR-0005). | S1.1-05 |
-| 4 | DSM-MDG, her veri kaynağı için kaynak türünü, kaynak adını, erişim yöntemini, bağlantı adresini ve bağlantı için gereken kullanıcı bilgilerini kullanıcı tarafından tanımlanabilir ve kaydedilebilir konfigürasyon bilgisi olarak yönetmelidir. | 🟡 Kısmi | Kaynak konfigürasyonu kaydedilmez, oturum bazında tutulur; kullanıcı yalnızca adresleri ve kimlik bilgilerini tanımlar, kaynak adı ve erişim yöntemi `dve.ini` dosyasından gelir. | S1.1-01 |
-| 5 | DSM-MDG, veri edinim işlemlerini proje bilgisi, platform bilgisi ve sistem sürüm numarası ile ilişkilendirerek yürütmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
-| 6 | DSM-MDG, güncel proje bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
-| 7 | DSM-MDG, seçilen projeye ait platform bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
-| 8 | DSM-MDG, seçilen proje ve platforma ait sistem sürüm bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
-| 9 | DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen sistem sürüm bilgileri içinde hâlihazırda yürürlükte olan sürüm bilgisini işaretlemelidir. | 🟢 Tamamlandı | — | S1.1-02 |
-| 10 | DSM-MDG, seçilen proje, platform ve sürüm bilgisine göre sistem ortamında çalışacak yazılım birimlerinin ad ve sürüm bilgisini "Yazılım Birimi Sürüm Envanteri" olarak kaydetmelidir. | 🟢 Tamamlandı | — | S1.1-06 |
-| 11 | DSM-MDG, hedef ortama kurulum için değerlendirilen yazılım biriminin aday sürümünü, seçilen sistem sürümünde tanımlı diğer yazılım birimi sürümleriyle birlikte kullanarak Yazılım Birimi Sürüm Envanterini güncellemeli ve kaydetmelidir. | 🟢 Tamamlandı | — | S1.1-06 |
-| 12 | DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen veride eksiklik, erişim hatası veya format uyumsuzluğu tespit ettiğinde veri edinim sürecini hata durumuyla işaretlemelidir. | 🟡 Kısmi | Sistem hiyerarşisi verisi olmayan bir birim hata durumuyla işaretlenmez. | S1.1-02 |
-| 13 | DSM-MDG, Yazılım Birimi Sürüm Envanteri kapsamındaki yazılım birimlerinin kaynak kodlarına, kurulum betiklerine ve konfigürasyon dosyalarına kaynak kod deposu aracılığıyla erişmeli ve bunları sisteme aktarmalıdır. | 🟢 Tamamlandı | Edinilecek birimler, sistem deposunun düğümlere atadığı birimlerdir; bir kütüphane modele onu kullanan uygulamalar üzerinden girer. | S1.1-03 |
-| 14 | DSM-MDG, kaynak kod deposundan elde edilen her dosya için dosya adını, dosya yolunu, paket/sürüm bilgisini ve güncelleme zaman damgasını kaydetmelidir. | 🟡 Kısmi | Dosya kaydı yalnızca zorunlu dosyalar için tutulur ve zaman damgası dosyanın güncellenme zamanı değil, edinim zamanıdır. | S1.1-03 |
-| 15 | DSM-MDG, kaynak kod deposundan elde edilmesi zorunlu olan ve ayrıntıları kritik tasarım aşamasında belirlenecek dosyalardan herhangi birinin eksik olması durumunda veri edinim sürecini "eksik veri" durumuyla raporlamalıdır. | 🟢 Tamamlandı | Zorunlu dosya kümesi (birim başına bir `Makefile` ve bir konu manifestosu) ADR-0005'e kadar geçicidir. | S1.1-03 |
-| 16 | DSM-MDG, kaynak kod deposundan elde edilen dosyalarda erişim, yetkilendirme veya bütünlük hatası oluşması durumunda ilgili hatayı görüntülemeli ve kaydetmelidir. | 🟡 Kısmi | Hatalı biçimlendirilmiş bir manifest veya çalıştırmayı durduran bir hata dosyaya kaydedilmez. | S1.1-03 |
-| 17 | DSM-MDG, alınan veya elle girilen tüm kaynak veriler için model oluşturma kapsamında zorunlu alan varlığı kontrolü gerçekleştirmelidir. | 🟡 Kısmi | Kontrol yalnızca beş kayıt türünü kapsar. | S1.1-08 |
-| 18 | DSM-MDG, kontrolden geçemeyen her veri için hata nedenini, kaynak adını, kaynak türünü, ilişkili proje/platform bilgisini ve hata zamanını kaydetmelidir. | 🟢 Tamamlandı | — | S1.1-07 |
-| 19 | DSM-MDG, doğrulama kontrollerinden geçen kaynak veriyi model oluşturma sürecine aktarılmak üzere hazırlamalı ve Model Kurulum Verisi dosyası olarak kaydetmelidir. | 🟡 Kısmi | Zorunlu alan kontrolünden geçemeyen kaynak veri hata olarak kaydedilir, ancak yine de dosyaya yazılır; yer tutucu ayrıştırıcı içeriği ve üretilmiş öznitelikler kasıtlıdır. | S1.1-07 |
+| 2.4 | Sistem Ağ Topolojisi Veri Kaynağı. | 🟢 Tamamlandı | Ansible deposu ayrıştırıcısı kasıtlı yer tutucudur; hangi dosyaların nasıl okunacağı ADR-0005'i beklemektedir. | S1.1-05 |
+| 3 | DSM-MDG, sistem ağ topolojisi verisini aşağıdaki yöntemlerden biriyle elde edebilmelidir:<br>1. Kaynak kod deposunda bulunan Ansible deposundan otomatik olarak,<br>2. Ağ topolojisini tanımlayan bir dosyanın kullanıcı tarafından yüklenmesi yoluyla. | 🟡 Kısmi | Topoloji dosyası yükleme yok; otomatik yol kasıtlı yer tutucudur (ADR-0005). | S1.1-05 |
+| 4 | DSM-MDG, her veri kaynağı için kaynak türünün, kaynak adının, erişim yönteminin, bağlantı adresinin ve bağlantı için gereken kullanıcı bilgilerinin kullanıcı tarafından tanımlanmasını veya seçilmesini sağlamalıdır. | 🟡 Kısmi | Kullanıcı yalnızca adresleri ve kimlik bilgilerini tanımlar; kaynak adı ve erişim yöntemi `dve.ini` dosyasından gelir. | S1.1-01 |
+| 5 | DSM-MDG, kullanıcı tarafından tanımlanan veya seçilen veri kaynağı bağlantı konfigürasyonlarını kaydetmelidir. | ⚪ Uygulanmadı | Kaynak konfigürasyonu kaydedilmez, oturum bazında tutulur. | S1.1-01 |
+| 6 | DSM-MDG, veri edinim işlemlerini proje bilgisi, platform bilgisi ve sistem sürüm numarası ile ilişkilendirerek yürütmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
+| 7 | DSM-MDG, güncel proje bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
+| 8 | DSM-MDG, seçilen projeye ait platform bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
+| 9 | DSM-MDG, seçilen proje ve platforma ait sistem sürüm bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir. | 🟢 Tamamlandı | — | S1.1-02 |
+| 10 | DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen sistem sürüm bilgileri içinde hâlihazırda yürürlükte olan sürüm bilgisini işaretlemelidir. | 🟢 Tamamlandı | — | S1.1-02 |
+| 11 | DSM-MDG, seçilen proje, platform ve sürüm bilgisine göre sistem ortamında çalışacak yazılım birimlerinin ad ve sürüm bilgisini "Yazılım Birimi Sürüm Envanteri" olarak kaydetmelidir. | 🟢 Tamamlandı | — | S1.1-06 |
+| 12 | DSM-MDG, hedef ortama kurulum için değerlendirilen yazılım biriminin aday sürümünü, seçilen sistem sürümünde tanımlı diğer yazılım birimi sürümleriyle birlikte kullanarak Yazılım Birimi Sürüm Envanterini güncellemeli ve kaydetmelidir. | 🟢 Tamamlandı | — | S1.1-06 |
+| 13 | DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen veride eksiklik, erişim hatası veya format uyumsuzluğu tespit ettiğinde veri edinim sürecini hata durumuyla işaretlemelidir. | 🟡 Kısmi | Sistem hiyerarşisi verisi olmayan bir birim hata durumuyla işaretlenmez. | S1.1-02 |
+| 14 | DSM-MDG, Yazılım Birimi Sürüm Envanteri kapsamındaki yazılım birimlerinin kaynak kodlarına, kurulum betiklerine ve konfigürasyon dosyalarına kaynak kod deposu aracılığıyla erişmeli ve bunları sisteme aktarmalıdır. | 🟢 Tamamlandı | Edinilecek birimler, sistem deposunun düğümlere atadığı birimlerdir; bir kütüphane modele onu kullanan uygulamalar üzerinden girer. | S1.1-03 |
+| 15 | DSM-MDG, kaynak kod deposundan elde edilen her dosya için dosya adını, dosya yolunu, paket/sürüm bilgisini ve güncelleme zaman damgasını kaydetmelidir. | 🟡 Kısmi | Dosya kaydı yalnızca zorunlu dosyalar için tutulur ve zaman damgası dosyanın güncellenme zamanı değil, edinim zamanıdır. | S1.1-03 |
+| 16 | DSM-MDG, kaynak kod deposundan elde edilmesi zorunlu olan dosyalardan herhangi birinin eksik olması durumunda veri edinim sürecini "eksik veri" durumuyla raporlamalıdır. | 🟢 Tamamlandı | Zorunlu dosya kümesi (birim başına bir `Makefile` ve bir konu manifestosu) ADR-0005'e kadar geçicidir. | S1.1-03 |
+| 17 | DSM-MDG, kaynak kod deposundan elde edilen dosyalarda erişim, yetkilendirme veya bütünlük hatası oluşması durumunda ilgili hatayı görüntülemeli ve kaydetmelidir. | 🟡 Kısmi | Hatalı biçimlendirilmiş bir manifest veya çalıştırmayı durduran bir hata dosyaya kaydedilmez. | S1.1-03 |
+| 18 | DSM-MDG, alınan veya kullanıcı tarafından yüklenen tüm kaynak veriler için model oluşturma kapsamında zorunlu alan varlığı kontrolü gerçekleştirmelidir. | 🟡 Kısmi | Kontrol yalnızca beş kayıt türünü kapsar. | S1.1-08 |
+| 19 | DSM-MDG, kontrolden geçemeyen her veri için hata nedenini, kaynak adını, kaynak türünü, ilişkili proje/platform bilgisini ve hata zamanını kaydetmelidir. | 🟢 Tamamlandı | — | S1.1-07 |
+| 20 | DSM-MDG, doğrulama kontrollerinden geçen kaynak veriyi model oluşturma sürecine aktarılmak üzere hazırlamalı ve Model Kurulum Verisi dosyası olarak kaydetmelidir. | 🟡 Kısmi | Zorunlu alan kontrolünden geçemeyen kaynak veri hata olarak kaydedilir, ancak yine de dosyaya yazılır; yer tutucu ayrıştırıcı içeriği ve üretilmiş öznitelikler kasıtlıdır. | S1.1-07 |
 
 ## 2. Senaryo Üretici (DSM-SCG)
 

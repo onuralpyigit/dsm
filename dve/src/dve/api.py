@@ -95,7 +95,7 @@ def _json_body(*required: str):
 
 
 def _candidates(body: dict):
-    """The candidate unit versions in the body (SRS DSM-MDG req 11): an empty list
+    """The candidate unit versions in the body (SRS DSM-MDG req 12): an empty list
     when absent, a 400 response when malformed or naming a unit twice."""
     candidates = body.get("candidates")
     if candidates is None:
@@ -286,14 +286,14 @@ def create_app(runtime: Runtime | None = None) -> Flask:
     @login_required
     @config_db_required
     def api_units(project_id, platform_id, version_id):
-        """The Software Unit Version Inventory of a selection (SRS DSM-MDG req 10)."""
+        """The Software Unit Version Inventory of a selection (SRS DSM-MDG req 11)."""
         return catalog("units", lambda repo: repo.list_unit_versions(project_id, platform_id, version_id))
 
     @app.route("/api/units/<unit_name>/versions")
     @login_required
     @source_repo_required
     def api_unit_versions(unit_name):
-        """The versions the source code repository publishes for a unit (SRS DSM-MDG req 11)."""
+        """The versions the source code repository publishes for a unit (SRS DSM-MDG req 12)."""
         source_repo = runtime.source_repo_factory(sources()[SourceType.SOURCE_CODE_REPO])
         try:
             versions = source_repo.list_versions(unit_name)

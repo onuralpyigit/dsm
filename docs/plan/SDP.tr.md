@@ -30,13 +30,13 @@ gereksinimin bir maddesine `DSM-MDG req 2.1` biçiminde atıf yapılır ve numar
 | 4 | Analitik Veri Yöneticisi | DSM-ADM | 6 | 2 |
 | 5 | Sistem Modeli Yöneticisi | DSM-SMM | 20 | 2 |
 | 6 | Tasarım Doğrulama Motoru | DSM-DVE | 54 | 10 |
-| **TOPLAM** | | | **112** | **17** |
+| **TOPLAM** | | | **113** | **17** |
 
 Aşağıdaki her yaprak, gerçekleştirdiği SRS gereksinim numaralarına atıf yapar.
 
 - **DSM**
   - **DSM-MDG**
-    - **MDG: Model Veri Üretici** (req 1–19)
+    - **MDG: Model Veri Üretici** (req 1–20)
   - **DSM-SCG**
     - **SCG: Senaryo Üretici** (req 1–7)
   - **DSM-FDM**
@@ -86,7 +86,7 @@ işaretlenir; kısmen karşılanan açık bir kriter tarihli bir durum satırı 
 | # | Artım | Teslim edilen gereksinimler | Kapatır | Durum |
 |---|---|---|---|---|
 | 0 | Proje İskelesi | — | — | Tamamlandı |
-| 1 | Model Kurulum Verisi Üretimi | DSM-MDG req 1–19; DSM-DVE req 1–8 | DSM-MDG | Devam Ediyor |
+| 1 | Model Kurulum Verisi Üretimi | DSM-MDG req 1–20; DSM-DVE req 1–8 | DSM-MDG | Devam Ediyor |
 | 2 | Temel Sistem Modeli Oluşturma | DSM-SMM req 1–9, 15–20; DSM-DVE req 9, 43 | — | Planlandı |
 | 3 | Yapısal Tasarım Doğrulaması | DSM-DVE req 15, 17–30, 42, 44–47 | — | Planlandı |
 | 4 | Sentetik Veri Hattı | DSM-SCG req 1–7; DSM-ADM req 1, 3–4, 6; DSM-DVE req 10.2, 12–14 | DSM-SCG | Planlandı |
@@ -138,22 +138,22 @@ kaynakları seçilen bir bağlama hizmet verir.
 
 | Bileşen | Teslimat Kalemi |
 |---|---|
-| DSM-MDG | Model Kurulum Verisi Üretimi (req 1–19) |
+| DSM-MDG | Model Kurulum Verisi Üretimi (req 1–20) |
 | DSM-DVE | Erişim ve Model Kurulum Verisi işlemleri (req 1–8) |
 
 **Kapatır:** DSM-MDG
 
-**Tasarım:** SRS'nin bu noktaya ertelediği iki maddeyi kararlaştırır: `DSM-MDG req 3.1`'in
-dış ağ topolojisi kaynağı ve `DSM-MDG req 15`'in zorunlu dosya kümesi.
+**Tasarım:** ADR-0005'in karara bağladığı iki noktayı kararlaştırır: ağ topolojisinin Ansible
+deposundan nasıl okunacağı (`DSM-MDG req 3.1`) ve `DSM-MDG req 16`'nın zorunlu dosya kümesi.
 
-**Geliştirme:** MDG; bağlamı ve envanteri (req 4–11), ağ topolojisini otomatik olarak veya
-elle girişle (req 3) ve kaynak dosyaları dosya kayıtlarıyla birlikte (req 13–14) edinir,
-zorunlu alan denetimini çalıştırır (req 17) ve Model Kurulum Verisi dosyasını kaydeder
-(req 19). DVE; oturum açma ve yetkilendirme, bağlam seçimi, kaynak konfigürasyonu, üretimin
+**Geliştirme:** MDG; bağlamı ve envanteri (req 4–12), ağ topolojisini otomatik olarak veya
+kullanıcının yüklediği bir dosyadan (req 3) ve kaynak dosyaları dosya kayıtlarıyla birlikte (req 14–15) edinir,
+zorunlu alan denetimini çalıştırır (req 18) ve Model Kurulum Verisi dosyasını kaydeder
+(req 20). DVE; oturum açma ve yetkilendirme, bağlam seçimi, kaynak konfigürasyonu, üretimin
 başlatılması ve durumu ile hata gösterimini ekler.
 
-**Test:** Çalışan yolların yanı sıra hata yolları: req 12'nin hata durumu, req 15'in
-"eksik veri" durumu, req 16'nın dosya hataları ve req 18'in kayıt içeriği. Uçtan uca
+**Test:** Çalışan yolların yanı sıra hata yolları: req 13'ün hata durumu, req 16'nın
+"eksik veri" durumu, req 17'nin dosya hataları ve req 19'un kayıt içeriği. Uçtan uca
 yürütülen bir üretim, Artım 2'nin girdi olarak aldığı bir dosya ortaya koyar.
 
 **Gösterim:** Bir operatör oturum açar, bir proje, platform ve sistem sürümü seçer ve
@@ -162,24 +162,25 @@ Verisi üretimini başlatır ve izler, her kaynağın erişilebilirliğini ve he
 ve seçilen bağlamın Model Kurulum Verisi dosyasını elde eder.
 
 **Kabul kriterleri:**
-- [ ] DSM-MDG req 1–19 ve DSM-DVE req 1–8 karşılanmıştır
-  - **Kısmi (2026-12-22), karşılananlar:** DSM-MDG req 1, 2.4, 5–11, 13, 15, 18; DSM-DVE req 4–6, 8
+- [ ] DSM-MDG req 1–20 ve DSM-DVE req 1–8 karşılanmıştır
+  - **Kısmi (2026-12-24), karşılananlar:** DSM-MDG req 1, 2.4, 6–12, 14, 16, 19; DSM-DVE req 4–6, 8
   - **Açık, DSM-MDG:**
     - req 2.3: paket deposu erişimi yoktur
-    - req 3: elle giriş yoktur; otomatik yol, Ansible deposunu kasıtlı yer tutucu
+    - req 3: topoloji dosyası yüklenemez; otomatik yol, Ansible deposunu kasıtlı yer tutucu
       ayrıştırıcı üzerinden okur (ADR-0005)
-    - req 4: kaynak konfigürasyonu oturum başına tutulur, kaydedilmez; kaynak adı ve erişim yöntemi kullanıcıdan değil, `dve.ini` dosyasından gelir
-    - req 12: sistem hiyerarşisi verisi bulunmayan bir birim hata durumuyla işaretlenmez
-    - req 14: yalnızca zorunlu dosyalar bir dosya kaydı alır ve kayıt, dosyanın güncellenme zamanını değil, edinim zamanını taşır
-    - req 16: hatalı biçimlendirilmiş bir konu (topic) manifestosu veya çalıştırmayı durduran bir hata gösterilir, ancak bir dosyaya kaydedilmez
-    - req 17: zorunlu alan denetimi yalnızca beş kayıt türünü kapsar
-    - req 19: zorunlu alan denetiminden geçemeyen kaynak veri hata olarak kaydedilir, ancak yine de dosyaya yazılır
+    - req 4: kaynak adı ve erişim yöntemi kullanıcıdan değil, `dve.ini` dosyasından gelir
+    - req 5: kaynak konfigürasyonu oturum başına tutulur, kaydedilmez
+    - req 13: sistem hiyerarşisi verisi bulunmayan bir birim hata durumuyla işaretlenmez
+    - req 15: yalnızca zorunlu dosyalar bir dosya kaydı alır ve kayıt, dosyanın güncellenme zamanını değil, edinim zamanını taşır
+    - req 17: hatalı biçimlendirilmiş bir konu (topic) manifestosu veya çalıştırmayı durduran bir hata gösterilir, ancak bir dosyaya kaydedilmez
+    - req 18: zorunlu alan denetimi yalnızca beş kayıt türünü kapsar
+    - req 20: zorunlu alan denetiminden geçemeyen kaynak veri hata olarak kaydedilir, ancak yine de dosyaya yazılır
   - **Açık, DSM-DVE:**
     - req 1–2: etkileşime girilecek yalnızca DSM-MDG mevcuttur
-    - req 3: dizin hizmeti sabit bir kullanıcı kümesidir ve roller uygulanmaz
+    - req 3: dizin hizmeti sabit bir kullanıcı kümesidir ve roller uygulanmaz; ADR-0004 ile birlikte Artım 8'e devredilmiştir
     - req 7: erişilebilirlik yalnızca bir kaynak bağlandığında denetlenir
-- [ ] Ertelenen DSM-MDG req 3.1 ve DSM-MDG req 15 noktaları kararlaştırılmış veya kayıtlı bir gerekçeyle devredilmiştir
-  - **Açık (2026-12-15):** her ikisi de ADR-0005'i beklemektedir; kod geçici olarak topolojiyi Ansible deposundan okur ve birim başına bir `Makefile` ile bir konu manifestosu gerektirir
+- [ ] Ertelenen DSM-MDG req 3.1 ve DSM-MDG req 16 noktaları kararlaştırılmış veya kayıtlı bir gerekçeyle devredilmiştir
+  - **Açık (2026-12-24):** her ikisi de ADR-0005'i beklemektedir; kod geçici olarak topolojiyi Ansible deposundan okur ve birim başına bir `Makefile` ile bir konu manifestosu gerektirir
 - [ ] Test kalemleri gösterilmiş ve Gösterim temiz kurulmuş bir sistem üzerinde uçtan uca çalıştırılmıştır
   - **Kısmi (2026-12-15):** geliştirme veri kaynakları üzerinde bir üretim oturum açmadan kaydedilmiş bir dosyaya kadar çalışır ve erişim, yetkilendirme ve eksik dosya hataları raporlanır; dört dış kaynaktan yalnızca ikisine bağlanılabildiği için Gösterim açıktır ve DSM-SMM mevcut olmadığı için Artım 2'ye devir açıktır
 
@@ -401,7 +402,9 @@ raporu düzenler.
 `DSM-SMM req 19` ve `DSM-FDM req 6`'nın kararlaştırılan değerlerine ve `DSM-DVE req 50, 54`'ün
 otomasyon davranışına karşı tekrarlanır.
 
-**Geliştirme:** Her gösterim eşzamanlı oturumlar altında yeniden çalıştırılır, kesintiye
+**Geliştirme:** ADR-0004 (LDAP kimlik doğrulama, yetkilendirme, oturum koruması ve kimlik
+bilgileri) ile ADR-0006 (yürütme, eşzamanlılık ve kayıtlar) uygulanır ve önceki artımların geçici
+tasarımı bu kararlara uygun hâle getirilir. Her gösterim eşzamanlı oturumlar altında yeniden çalıştırılır, kesintiye
 uğrayan ve sürdürülen işlemlerin davranışı `DSM-DVE req 47`'ye göre sağlamlaştırılır ve
 erişilebilirlik gösterimi (`req 7`) ile kimlik doğrulama ve yetkilendirme sınırı (`req 3`),
 otomasyon giriş noktası dahil her giriş noktasında doğrulanır.
@@ -456,7 +459,7 @@ bir kurulum uygunluk değerlendirmesine kadar ekipten destek almadan ilerler.
 bir gerekçeyle kabulün ötesine devredilir ve SRS, kayıt altındaki mutabakat olarak temel
 çizgiye alınır. Her maddenin son tarihi, onu kararlaştıran ADR'nin karar tarihidir
 ([ADR Yol Haritası §3](../design/decisions/roadmap.tr.md#3-karar-takvimi)):
-- 2026-12-07, ADR-0005 ve ADR-0006: `DSM-MDG req 3.1 and 15`, `DSM-SMM req 19`
+- 2026-12-31, ADR-0005 ve ADR-0006: `DSM-MDG req 3.1 and 16`, `DSM-SMM req 19`
 - 2027-06-01, ADR-0008 ve kural aileleri: `DSM-DVE req 20, 22–26, 30 and 42`
 - 2027-09-01, ADR-0009 ve ADR-0010: `DSM-SCG req 2`, `DSM-ADM req 4`, `DSM-FDM req 6`
 - 2027-12-01, ADR-0011: `DSM-DVE req 49 and 52`
@@ -464,7 +467,7 @@ bir gerekçeyle kabulün ötesine devredilir ve SRS, kayıt altındaki mutabakat
 **Geliştirme:** Artım 9'dan kalan kusurlar giderilir ve geri alma planı ile destek devri
 dahil olmak üzere pilottan üretime geçiş hazırlanır.
 
-**Test:** Kabul çalıştırması, 112 gereksinimin tamamını artım gösterimleri üzerinden yeniden
+**Test:** Kabul çalıştırması, 113 gereksinimin tamamını artım gösterimleri üzerinden yeniden
 gerçekleştirir; ardından her artımın kabul kriterleri gözden geçirilir.
 
 **Gösterim:** Model Kurulum Verisi üretimi, model oluşturma, yapısal doğrulama, sentetik
@@ -624,7 +627,7 @@ yükler. Bugün yalnızca paketlenmiş dosyayı okur; sunucunun geçersiz kılma
 
 | Dizin | Bileşen | Kapsanan gereksinimler |
 |---|---|---|
-| `mdg/` | DSM-MDG Model Veri Üretici | req 1–19 |
+| `mdg/` | DSM-MDG Model Veri Üretici | req 1–20 |
 | `scg/` | DSM-SCG Senaryo Üretici | req 1–7 |
 | `fdm/` | DSM-FDM Saha Verisi Yöneticisi | req 1–6 |
 | `adm/` | DSM-ADM Analitik Veri Yöneticisi | req 1–6 |
@@ -652,7 +655,7 @@ ADR'ye aittir.
 | **Çalışma zamanı ve paketleme** | | |
 | Dil ve çalışma zamanı | CPython | — |
 | Çevrimdışı teslim | `dev/bundle.sh`: bileşen başına wheelhouse ve bir depo tarball'ı; paket dizini olmadan pip ile kurulur | — |
-| Konfigürasyon | bileşen başına paketlenmiş `.ini` varsayılanları | DSM-MDG req 4, 15 |
+| Konfigürasyon | bileşen başına paketlenmiş `.ini` varsayılanları | DSM-MDG req 4–5, 16 |
 | Geliştirme veri kaynakları | Docker Compose MySQL ve Gitea, yalnızca geliştirici makinelerinde | DSM-MDG req 2.1, 2.2 |
 | **Arayüz** | | |
 | Web çatısı | Flask | DSM-DVE req 1–17, 42–50 |
@@ -661,13 +664,13 @@ ADR'ye aittir.
 | Görselleştirme | AntV G6 | DSM-DVE req 43–47 |
 | 3B gemi görünümü | Three.js | — |
 | **Dış kaynaklar** | | |
-| Konfigürasyon yönetimi veritabanı | PyMySQL | DSM-MDG req 6–9, 12 |
-| Kaynak kod deposu | HTTPS üzerinden `git`; ilk adreste depo bulunmadığında veya adrese erişilemediğinde denenen isteğe bağlı bir yedek adresle | DSM-MDG req 13–16 |
-| Kaynak yeniden üretimi | ayrıştırmadan önce her birimde `gmake regenerate_code`; isteğe bağlı, varsayılan olarak kapalı | DSM-MDG req 13, 19 |
+| Konfigürasyon yönetimi veritabanı | PyMySQL | DSM-MDG req 7–10, 13 |
+| Kaynak kod deposu | HTTPS üzerinden `git`; ilk adreste depo bulunmadığında veya adrese erişilemediğinde denenen isteğe bağlı bir yedek adresle | DSM-MDG req 14–17 |
+| Kaynak yeniden üretimi | ayrıştırmadan önce her birimde `gmake regenerate_code`; isteğe bağlı, varsayılan olarak kapalı | DSM-MDG req 14, 20 |
 | Ağ topolojisi verisi | PyYAML; bağımlılık olarak tanımlı, henüz kullanılmıyor (yer tutucu ayrıştırıcı) | DSM-MDG req 3 |
 | Dizin hizmeti | LDAP; henüz bağlı değil (sabit bir kullanıcı kümesi) | DSM-DVE req 3 |
 | **Dosyalar ve depolama** | | |
-| Model Kurulum Verisi | bileşen çalışma alanı altındaki JSON dosyaları | DSM-MDG req 19; DSM-DVE req 5 |
+| Model Kurulum Verisi | bileşen çalışma alanı altındaki JSON dosyaları | DSM-MDG req 20; DSM-DVE req 5 |
 | **Test** | | |
 | Testler | bileşen başına pytest | — |
 
@@ -675,7 +678,7 @@ Sürümler burada izlenmez: her bileşenin `setup.py` dosyası doğrudan bağım
 `dev/bundle.sh` wheel'leri o bileşenin `wheelhouse/` dizininde toplar. Dolaylı bağımlılıkların
 sürümleri paketleme anında çözülür; ADR-0002 R3'ün hash ile sabitlenmiş kilit dosyası henüz yazılmamaktadır.
 
-SRS'nin kritik tasarım aşamasına ertelediği maddeler Artım 10'un Tasarım paragrafında
+Kritik tasarım aşamasında kararlaştırılan maddeler Artım 10'un Tasarım paragrafında
 listelenir; §2, her birinin kararlaştırıldığı artımı belirtir.
 
 ---
@@ -690,17 +693,17 @@ sayılır; `DSM-DVE req 3`'ün LDAP dizin hizmeti, böyle bir adaptör nedeniyle
 tek gereksinimdir. Bir bileşen, üzerinde çalışma başlayana kadar `Planned`, tüm
 gereksinimleri karşılanana kadar `In progress`, ardından `Complete` durumundadır.
 
-**Tablo 6. Bileşen İlerleme Durumu (2026-12-22)**
+**Tablo 6. Bileşen İlerleme Durumu (2026-12-24)**
 
 | Bileşen | Artımlar | Gereksinimler | Karşılandı | Kısmi | Uygulanmadı | Durum |
 |---|---|---|---|---|---|---|
-| DSM-MDG Model Veri Üretici | 1 | 19 | 11 (req 1, 5–11, 13, 15, 18) | 8 (req 2–4, 12, 14, 16–17, 19) | 0 | Devam Ediyor |
+| DSM-MDG Model Veri Üretici | 1 | 20 | 11 (req 1, 6–12, 14, 16, 19) | 8 (req 2–4, 13, 15, 17–18, 20) | 1 (req 5) | Devam Ediyor |
 | DSM-SCG Senaryo Üretici | 4 | 7 | 0 | 0 | 7 (req 1–7) | Planlandı |
 | DSM-FDM Saha Verisi Yöneticisi | 5 | 6 | 0 | 0 | 6 (req 1–6) | Planlandı |
 | DSM-ADM Analitik Veri Yöneticisi | 4, 5 | 6 | 0 | 0 | 6 (req 1–6) | Planlandı |
 | DSM-SMM Sistem Modeli Yöneticisi | 2, 5 | 20 | 0 | 0 | 20 (req 1–20) | Planlandı |
 | DSM-DVE Tasarım Doğrulama Motoru | 1–7 | 54 | 4 (req 4–6, 8) | 6 (req 1–3, 7, 43, 50) | 44 (req 9–42, 44–49, 51–54) | Devam Ediyor |
-| **TOPLAM** | | **112** | **15 (%13)** | **14 (%13)** | **83 (%74)** | |
+| **TOPLAM** | | **113** | **15 (%13)** | **14 (%12)** | **84 (%74)** | |
 
 Bir gereksinimi tamamen veya kısmen karşılayan değişiklik, bu tabloyu ilgili kabul
 kriterinin durum satırıyla birlikte günceller.

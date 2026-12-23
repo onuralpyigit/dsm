@@ -1,5 +1,5 @@
 """Port for saving and finding Model Setup Data files
-(SRS DSM-MDG req 19; DSM-DVE req 5)."""
+(SRS DSM-MDG req 20; DSM-DVE req 5)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ class IModelSetupDataStore(ABC):
 
     @abstractmethod
     def save(self, data: ModelSetupData, run_id: str) -> Path:
-        """Saves the Model Setup Data file of a run and returns its path (req 19)."""
+        """Saves the Model Setup Data file of a run and returns its path (req 20)."""
 
     @abstractmethod
     def add(self, content: bytes, project_id: str, platform_id: str, version_id: str, run_id: str) -> ModelSetupDataRecord:

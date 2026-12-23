@@ -1,6 +1,6 @@
 """The Model Setup Data handed to model construction, the listing record of a
 saved Model Setup Data file, and the per-unit acquisition status
-(SRS DSM-MDG req 19; DSM-DVE req 5)."""
+(SRS DSM-MDG req 20; DSM-DVE req 5)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from mdg.domain.project_context import ProjectContext
 
 
 class UnitStatus(Enum):
-    """The acquisition outcome of one software unit in a run (req 12, 15, 16)."""
+    """The acquisition outcome of one software unit in a run (req 13, 16, 17)."""
     OK = "ok"
     MISSING_DATA = "missing_data"
     ERROR = "error"
@@ -27,7 +27,7 @@ class UnitStatus(Enum):
 @dataclass(frozen=True)
 class ModelSetupData:
     """The verified source data of one run: context, inventory, acquired files,
-    errors and the node-relationship graph (req 19)."""
+    errors and the node-relationship graph (req 20)."""
     context: ProjectContext
     inventory: SoftwareUnitVersionInventory
     acquired_files: List[AcquiredFile]
@@ -63,7 +63,7 @@ _CONTEXT_IDS = (("project", "project_id"), ("platform", "platform_id"), ("versio
 def payload_context(payload: Any) -> Tuple[str, str, str]:
     """The (project_id, platform_id, version_id) a Model Setup Data file names
     as its context; raises InvalidModelSetupData unless the payload has the
-    shape of a Model Setup Data file (req 19)."""
+    shape of a Model Setup Data file (req 20)."""
     if not isinstance(payload, dict):
         raise InvalidModelSetupData("not a Model Setup Data file: a JSON object is expected")
     if not isinstance(payload.get("generated_at"), str) or not payload["generated_at"]:
@@ -91,7 +91,7 @@ def payload_context(payload: Any) -> Tuple[str, str, str]:
 
 def check_payload(payload: Any, project_id: str, platform_id: str, version_id: str) -> None:
     """Raises InvalidModelSetupData unless the payload has the shape of a Model
-    Setup Data file (req 19) and its context is the selection."""
+    Setup Data file (req 20) and its context is the selection."""
     ids = list(payload_context(payload))
     if ids != [project_id, platform_id, version_id]:
         raise InvalidModelSetupData(

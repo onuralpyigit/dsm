@@ -8,7 +8,7 @@
 | Date | 2026-12-07 |
 | Deciders | — |
 | Consulted | — |
-| Traces | DSM-MDG req 4; cross-cutting the deployment, configuration, offline delivery and logging of every component, and the one workspace root [ADR-0001 R4, R7](0001-component-architecture-and-integration.md); SDP §4, §5 ([ADR Roadmap §2](roadmap.md#2-adr-catalog)) |
+| Traces | DSM-MDG req 4–5; cross-cutting the deployment, configuration, offline delivery and logging of every component, and the one workspace root [ADR-0001 R4, R7](0001-component-architecture-and-integration.md); SDP §4, §5 ([ADR Roadmap §2](roadmap.md#2-adr-catalog)) |
 | Settles | — |
 | Decide by | 2026-09-07, Increment 0 ([ADR Roadmap §3](roadmap.md#3-decision-schedule)) |
 | Supersedes | — |
@@ -43,8 +43,8 @@ do the six components agree on the workspace they share?
   burden added to every component ([SDP §4](../../plan/SDP.md#4-project-structure); ADR-0001).
 * The workspace shared by six components must resolve to one host-chosen root that survives
   reinstalls and holds the retained artefacts the traceability requirements ask for (ADR-0001 R4;
-  DSM-MDG req 19; DSM-SMM req 15).
-* Data-source settings are "user-definable and savable configuration information" (DSM-MDG req 4).
+  DSM-MDG req 20; DSM-SMM req 15).
+* Data-source settings are defined or selected by the user and saved (DSM-MDG req 4–5).
 * Offline delivery must be reproducible: two packs of one commit must install the same versions.
 * The execution model, its concurrency, and the operation, finding and provenance records are
   ADR-0006's, not this ADR's (ADR-0001 R7).
@@ -96,7 +96,7 @@ wherever the system runs.
   Credentials — the LDAP bind, database and repository passwords — are not stored in these files;
   keeping them is ADR-0004's decision.
 * **R6 One workspace root.** `dsm.ini` names the single absolute workspace root every component reads,
-  defaulting to `$DSM_HOME/workspace`; the artefact stores of ADR-0001 R4 hang off it (DSM-MDG req 19).
+  defaulting to `$DSM_HOME/workspace`; the artefact stores of ADR-0001 R4 hang off it (DSM-MDG req 20).
   A relative configured path resolves against the DSM home, never against a package directory. A
   component reaches another's artefacts only through that component's store port (ADR-0001 R4, R5),
   never by reaching into this root.
@@ -122,7 +122,7 @@ wherever the system runs.
 | packaged defaults | each wheel's `<component>.ini` | — | that component's ADR |
 | shared workspace root | `$DSM_HOME/dsm.ini` | packaged `[workspace]` | this ADR (R6) |
 | per-component override | `$DSM_HOME/<component>.ini` | packaged defaults | that component |
-| data sources (DSM-MDG req 4) | `dsm.ini` / saved config | packaged defaults | ADR-0005 (the Model Setup Data they yield) |
+| data sources (DSM-MDG req 4–5) | `dsm.ini` / saved config | packaged defaults | ADR-0005 (the Model Setup Data they yield) |
 | credentials | — (never in an `.ini`) | referenced by config | ADR-0004 |
 | API bind, session, upload, log level | `<component>.ini [api]` | packaged defaults | ADR-0003 (the interface they serve) |
 | wheelhouses and per-component lock | `dev/bundle.sh` → `<component>/wheelhouse` | `setup.py` | this ADR (R3) |
@@ -240,8 +240,8 @@ command.
 
 * [ADR Roadmap](roadmap.md): §2 for this entry, §3 for the increment it is decided by, §5 for the
   requirements it traces; this ADR is cross-cutting and adds no §5 row, as §5 states.
-* [SRS](../../requirements/SRS.md) DSM-MDG req 4 for the source configuration and DSM-MDG req
-  2, 19 and DSM-SMM req 15 for the artefacts the workspace holds;
+* [SRS](../../requirements/SRS.md) DSM-MDG req 4–5 for the source configuration and DSM-MDG req
+  2, 20 and DSM-SMM req 15 for the artefacts the workspace holds;
   [SDP](../../plan/SDP.md) §4 for the project structure and §5 for the technology stack these
   rules are written against.
 * Related ADRs: ADR-0001, whose R4 workspace root and R7 footprint this completes; ADR-0004, which

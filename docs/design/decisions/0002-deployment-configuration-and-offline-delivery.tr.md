@@ -8,7 +8,7 @@
 | Tarih | 2026-12-07 |
 | Karar Verenler | — |
 | Danışılanlar | — |
-| İzlenebilirlik | DSM-MDG req 4; her bileşenin dağıtımını (deployment), konfigürasyonunu, çevrimdışı teslimini ve kayıt tutmasını ve tek çalışma alanı kökünü kesen [ADR-0001 R4, R7](0001-component-architecture-and-integration.tr.md); SDP §4, §5 ([ADR Yol Haritası §2](roadmap.tr.md#2-adr-kataloğu)) |
+| İzlenebilirlik | DSM-MDG req 4–5; her bileşenin dağıtımını (deployment), konfigürasyonunu, çevrimdışı teslimini ve kayıt tutmasını ve tek çalışma alanı kökünü kesen [ADR-0001 R4, R7](0001-component-architecture-and-integration.tr.md); SDP §4, §5 ([ADR Yol Haritası §2](roadmap.tr.md#2-adr-kataloğu)) |
 | Çözdüğü Maddeler | — |
 | Son Karar Tarihi | 2026-09-07, Artım 0 ([ADR Yol Haritası §3](roadmap.tr.md#3-karar-takvimi)) |
 | Yerine Geçtiği | — |
@@ -43,8 +43,8 @@ nasıl tutulmalıdır; altı bileşen paylaştıkları çalışma alanı üzerin
   bileşene eklenen bir teslim yüküdür ([SDP §4](../../plan/SDP.tr.md#4-proje-yapısı); ADR-0001).
 * Altı bileşenin paylaştığı çalışma alanı, yeniden kurulumlardan etkilenmeyen ve izlenebilirlik
   gereksinimlerinin istediği saklanan yapıtları (artefact) barındıran, sunucu tarafından seçilmiş tek bir
-  köke çözümlenmelidir (ADR-0001 R4; DSM-MDG req 19; DSM-SMM req 15).
-* Veri kaynağı ayarları "kullanıcı tarafından tanımlanabilir ve kaydedilebilir konfigürasyon bilgisi"dir (DSM-MDG req 4).
+  köke çözümlenmelidir (ADR-0001 R4; DSM-MDG req 20; DSM-SMM req 15).
+* Veri kaynağı ayarları kullanıcı tarafından tanımlanır veya seçilir ve kaydedilir (DSM-MDG req 4–5).
 * Çevrimdışı teslim tekrarlanabilir olmalıdır: aynı commit'in iki paketi aynı sürümleri kurmalıdır.
 * Yürütme modeli, eşzamanlılığı ve işlem, bulgu ve köken (provenance) kayıtları bu ADR'nin değil,
   ADR-0006'nın konusudur (ADR-0001 R7).
@@ -100,7 +100,7 @@ sistem nerede çalışırsa çalışsın geçerlidir.
   saklanması ADR-0004'ün kararıdır.
 * **R6 Tek çalışma alanı kökü.** `dsm.ini`, her bileşenin okuduğu tek mutlak çalışma alanı kökünü
   belirtmelidir; varsayılan değer `$DSM_HOME/workspace` olup ADR-0001 R4'ün yapıt depoları bunun altında
-  yer alır (DSM-MDG req 19). Yapılandırılmış göreli bir yol, asla bir paket dizinine göre değil, DSM ana
+  yer alır (DSM-MDG req 20). Yapılandırılmış göreli bir yol, asla bir paket dizinine göre değil, DSM ana
   dizinine göre çözümlenir. Bir bileşen başka bir bileşenin yapıtlarına bu köke doğrudan uzanarak değil,
   yalnızca o bileşenin depo portu üzerinden erişir (ADR-0001 R4, R5).
 * **R7 Tek giriş noktası.** Teslim edilen sistem, API'yi yapılandırılmış sunucu adresi ve port üzerinde
@@ -127,7 +127,7 @@ sistem nerede çalışırsa çalışsın geçerlidir.
 | paketlenmiş varsayılanlar | her wheel'in `<component>.ini` dosyası | — | ilgili bileşenin ADR'si |
 | paylaşılan çalışma alanı kökü | `$DSM_HOME/dsm.ini` | paketlenmiş `[workspace]` | bu ADR (R6) |
 | bileşen başına geçersiz kılma | `$DSM_HOME/<component>.ini` | paketlenmiş varsayılanlar | ilgili bileşen |
-| veri kaynakları (DSM-MDG req 4) | `dsm.ini` / kaydedilmiş konfigürasyon | paketlenmiş varsayılanlar | ADR-0005 (ürettikleri Model Kurulum Verisi) |
+| veri kaynakları (DSM-MDG req 4–5) | `dsm.ini` / kaydedilmiş konfigürasyon | paketlenmiş varsayılanlar | ADR-0005 (ürettikleri Model Kurulum Verisi) |
 | kimlik bilgileri | — (asla bir `.ini` içinde değil) | konfigürasyonda referans verilir | ADR-0004 |
 | API bağlama, oturum, yükleme, kayıt düzeyi | `<component>.ini [api]` | paketlenmiş varsayılanlar | ADR-0003 (sundukları arayüz) |
 | wheelhouse'lar ve bileşen başına kilit | `dev/bundle.sh` → `<component>/wheelhouse` | `setup.py` | bu ADR (R3) |
@@ -247,8 +247,8 @@ yoktur.
 
 * [ADR Yol Haritası](roadmap.tr.md): bu kayıt için §2, kararın verildiği artım için §3, izlediği
   gereksinimler için §5; bu ADR kesişen (cross-cutting) bir karardır ve §5'te belirtildiği gibi §5'e satır eklemez.
-* Kaynak konfigürasyonu için [SRS](../../requirements/SRS.tr.md) DSM-MDG req 4 ve çalışma alanının
-  barındırdığı yapıtlar için DSM-MDG req 2, 19 ve DSM-SMM req 15;
+* Kaynak konfigürasyonu için [SRS](../../requirements/SRS.tr.md) DSM-MDG req 4–5 ve çalışma alanının
+  barındırdığı yapıtlar için DSM-MDG req 2, 20 ve DSM-SMM req 15;
   bu kuralların dayandığı proje yapısı için [SDP](../../plan/SDP.tr.md) §4 ve teknoloji yığını için
   §5.
 * İlgili ADR'ler: R4 çalışma alanı kökünü ve R7 ayak izini bu ADR'nin tamamladığı ADR-0001; bu ADR'nin

@@ -36,7 +36,7 @@ another?
 * One demonstrable system per increment, demonstrated on a clean installed system
   ([SDP §2](../../plan/SDP.md#2-incremental-development-plan)).
 * Every artefact traceable to its project, platform and system version, and readable long after
-  the run that produced it (DSM-MDG req 14, 19; DSM-SMM req 15; DSM-SCG req 5).
+  the run that produced it (DSM-MDG req 15, 20; DSM-SMM req 15; DSM-SCG req 5).
 * Analytical Evaluation Data kept separable from the Core System Model (DSM-SMM req 13) and the
   model left unaltered by verification and analysis (DSM-DVE req 15).
 * Six requirement sets that must each be testable without the other five components installed
@@ -84,7 +84,7 @@ wherever a component runs.
   never edited in place, and superseded by a new run rather than amended. The artefact is
   self-describing: it names its producer, the producing run, the project, platform and system
   version it belongs to, its production time, and the version of the contract it follows
-  (DSM-MDG req 19; DSM-SMM req 15; DSM-SCG req 5; DSM-FDM req 3). It is stored under a workspace
+  (DSM-MDG req 20; DSM-SMM req 15; DSM-SCG req 5; DSM-FDM req 3). It is stored under a workspace
   addressed by that context and that run, and a consumer reaches it only through the producer's
   store port, checking it against the contract — the context match included — before use
   (DSM-SMM req 3; DSM-FDM req 5; DSM-ADM req 5–6).
@@ -96,7 +96,7 @@ wherever a component runs.
   on a working model derived from it (DSM-DVE req 17).
 * **R6 Failure contract.** A failure crosses a boundary either as one of the producer's declared
   failure types or as an error record inside the artefact, carrying the reason, the source and
-  the time the producer observed it (DSM-MDG req 12, 16, 18). The consumer translates what it
+  the time the producer observed it (DSM-MDG req 13, 17, 19). The consumer translates what it
   receives into its own recorded or user-visible answer (DSM-DVE req 8, 47); it does not inspect
   the producer's internals to diagnose a failure.
 * **R7 Placement.** The contract of a boundary is its façade and its artefact store, not a
@@ -116,10 +116,10 @@ wherever a component runs.
 | Boundary | Published by | Reached as | Contract owner | Content decided by |
 |---|---|---|---|---|
 | four external sources → MDG | external system | MDG adapter behind its port (DSM-MDG req 2) | MDG | ADR-0005 |
-| MDG → SMM | Model Setup Data | artefact through MDG's store port (DSM-MDG req 19; DSM-SMM req 2) | MDG | ADR-0005 |
-| SCG → ADM | synthetic data | artefact through SCG's store port (DSM-SCG req 7; DSM-ADM req 3) | SCG | ADR-0010 |
-| FDM → ADM | System Field Records | artefact through FDM's store port (DSM-ADM req 2) | FDM | ADR-0009 |
-| ADM → SMM | Analytical Evaluation Data | artefact through ADM's store port (DSM-ADM req 4; DSM-SMM req 10) | ADM | ADR-0009 |
+| MDG → SMM | Model Setup Data | artefact through MDG's store port (DSM-MDG req 20; DSM-SMM req 2) | MDG | ADR-0005 |
+| SCG → ADM | synthetic data | artefact through SCG's store port (DSM-SCG req 7; DSM-ADM req 3) | SCG | ADR-0009 |
+| FDM → ADM | System Field Records | artefact through FDM's store port (DSM-ADM req 2) | FDM | ADR-0010 |
+| ADM → SMM | Analytical Evaluation Data | artefact through ADM's store port (DSM-ADM req 4; DSM-SMM req 10) | ADM | ADR-0010 |
 | SMM → DVE | Core System Model with the data bound to it | read-only port on SMM (DSM-SMM req 16–17) | SMM | ADR-0007 |
 | every component → DVE | published operations and configuration | the component's façade (DSM-DVE req 1–2) | that component | ADR-0003 |
 
@@ -235,7 +235,7 @@ a broker.
   workspace root R4 assumes; ADR-0003, the DVE side of the last row of Table 1; ADR-0005, the
   content of the Model Setup Data file; ADR-0006, execution, concurrency and records, which owes
   completion and status; ADR-0007, the graph schema, store and the model port of R5; ADR-0009,
-  Analytical Evaluation Data and System Field Records; ADR-0010, the content of synthetic data.
+  the content of synthetic data; ADR-0010, Analytical Evaluation Data and System Field Records.
 * Revisit when a component must run on its own host or scale independently of the others, which
   moves R5's port across a boundary R7 already permits; when artefact volume or size at the
   capacity settled by DSM-FDM req 6 makes file handoff the bottleneck; when a seventh component

@@ -1,5 +1,5 @@
 """The source code parser: topic relations from the unit manifest and library
-uses from Java imports (SRS DSM-MDG req 13, 19)."""
+uses from Java imports (SRS DSM-MDG req 14, 20)."""
 
 from pathlib import Path
 

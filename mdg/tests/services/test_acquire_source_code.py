@@ -1,5 +1,5 @@
 """Acquiring one software unit: file records, missing mandatory files and
-repository failures (SRS DSM-MDG req 13-16)."""
+repository failures (SRS DSM-MDG req 14-17)."""
 
 from pathlib import Path
 

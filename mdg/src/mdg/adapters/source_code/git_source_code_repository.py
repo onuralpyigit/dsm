@@ -1,7 +1,7 @@
 """Git adapter of the source code repository port: shallow clones by version
 tag from one organization on a git server, or from the organization of a second
 address when the first does not hold the repository or cannot be reached
-(SRS DSM-MDG req 2.2, 11, 13-16)."""
+(SRS DSM-MDG req 2.2, 12, 14-17)."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ class GitSourceCodeRepository(ISourceCodeRepository):
     the system repo is the repository the credential check reads. Every operation
     is retried at the second address when the first one lacks the repository or
     cannot be reached, and an address that cannot be reached is dropped for the
-    rest of the run of this instance (req 4, 16)."""
+    rest of the run of this instance (req 4, 17)."""
 
     def __init__(
         self,
@@ -175,7 +175,7 @@ class GitSourceCodeRepository(ISourceCodeRepository):
         """Runs one git operation at the addresses in order: a repository the first
         address does not hold is looked for at the next, an address that cannot be
         reached at all is dropped for the rest of this run, and refused credentials
-        are never tried anywhere else (req 16).
+        are never tried anywhere else (req 17).
 
         Repositories spread over both addresses is the normal case, so a repository
         one address does not hold is worth a debug line only; what is worth a warning
@@ -238,7 +238,7 @@ class GitSourceCodeRepository(ISourceCodeRepository):
     def _git(self, args: List[str], attempt: str, timeout: int) -> subprocess.CompletedProcess:
         """Runs one git command with the credentials passed by environment;
         every failure raises SourceRepoAuthError, SourceRepoOfflineError or
-        SourceRepoAccessError (req 16)."""
+        SourceRepoAccessError (req 17)."""
         command = [
             "git",
             "-c", "http.sslVerify=false",

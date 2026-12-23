@@ -64,7 +64,7 @@ class TaskService:
     ) -> str:
         """Starts one production for the selection with the session's data sources
         and returns its task id (req 6); `candidates` are the optional
-        {"unit_name", "version"} entries under evaluation (SRS DSM-MDG req 11)."""
+        {"unit_name", "version"} entries under evaluation (SRS DSM-MDG req 12)."""
         payload = {source_type.value: source.to_dict() for source_type, source in sources.items()}
         return self._runner.submit(run_production, selection.to_dict(), payload, produced_by, list(candidates or []))
 

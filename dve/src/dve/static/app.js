@@ -192,7 +192,7 @@
     // The last run that ended for this selection, {task_id, project_id, platform_id,
     // version_id, seen}; its console is rebuilt from the server on boot.
     lastRun: null,
-    // The unit versions under evaluation, unit name to version (SRS DSM-MDG req 11).
+    // The unit versions under evaluation, unit name to version (SRS DSM-MDG req 12).
     candidates: {},
     // The produced files of the selection, newest first; null until asked.
     files: null,
@@ -495,7 +495,7 @@
     }
     state.weather = WEATHERS[weather] ? weather : "clear";
     state.sea = SEAS[sea] ? sea : "calm";
-    // A run in flight owns the candidates it evaluates (SRS DSM-MDG req 11).
+    // A run in flight owns the candidates it evaluates (SRS DSM-MDG req 12).
     state.candidates = candidateMap(state.activeTask ? state.activeTask.candidates : savedCandidates(saved));
   }
 
@@ -1081,7 +1081,7 @@
 
   /* ----------------------------------------------------------- inventory */
 
-  /* The Software Unit Version Inventory of the confirmed context (SRS DSM-MDG req 10). */
+  /* The Software Unit Version Inventory of the confirmed context (SRS DSM-MDG req 11). */
 
   // Every unit the database returned; the filter narrows what is drawn.
   var allUnits = null;
@@ -1221,7 +1221,7 @@
   /* ------------------------------------------------------- candidates */
 
   /* The unit versions being evaluated for installation, chosen per row
-   * (SRS DSM-MDG req 11). The versions come from the source repository. */
+   * (SRS DSM-MDG req 12). The versions come from the source repository. */
 
   // Versions per unit as the repository last reported them; null when the request
   // failed. Read only when a row's dropdown is opened: each read is a git call.
@@ -1617,7 +1617,7 @@
         span("filerow__context", [file.project_id, file.platform_id, file.version_id].join(" / "))
       );
     }
-    // A file produced with candidates says which (SRS DSM-MDG req 11).
+    // A file produced with candidates says which (SRS DSM-MDG req 12).
     (file.candidates || []).forEach(function (candidate) {
       main.appendChild(span("units__badge", candidate.unit_name + " " + candidate.version));
     });
@@ -2264,7 +2264,7 @@
     });
   }
 
-  // One row per file obtained (SRS DSM-MDG req 14).
+  // One row per file obtained (SRS DSM-MDG req 15).
   function renderModelLog(model) {
     var files = model.acquired_files || [];
     setPanelCount(el.modelLogCount, files.length);
@@ -2285,7 +2285,7 @@
     });
   }
 
-  // The file's error records: status, reason, source and project/platform (SRS DSM-MDG req 18).
+  // The file's error records: status, reason, source and project/platform (SRS DSM-MDG req 19).
   function renderModelErrors(model) {
     var errors = model.errors || [];
     setPanelCount(el.modelErrorCount, errors.length);

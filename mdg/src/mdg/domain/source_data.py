@@ -1,7 +1,7 @@
 """Source data parsed from the acquired software units and the ansible repo:
 the relationships a unit has with topics and libraries, topics with their QoS,
 the nodes and their enrichment, networks and connects of the ansible repo
-(SRS DSM-MDG req 2.4, 3, 19; DSM-SMM req 6-7)."""
+(SRS DSM-MDG req 2.4, 3, 20; DSM-SMM req 6-7)."""
 
 from __future__ import annotations
 

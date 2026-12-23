@@ -7,7 +7,7 @@
 | Karar Verenler | {kararı veren kişiler} |
 | Danışılanlar | {görüşüne başvurulan kişiler veya ekipler} |
 | İzlenebilirlik | {SRS gereksinimleri, ör. DSM-SMM req 18–19, DSM-DVE req 50} |
-| Çözdüğü Maddeler | {kritik tasarım aşamasına ertelenmiş SRS maddeleri, ör. DSM-MDG req 15 (bkz. [ADR Yol Haritası §4](roadmap.tr.md#4-kritik-tasarım-aşaması-kaydı)) ya da —} |
+| Çözdüğü Maddeler | {kritik tasarım aşamasına ertelenmiş SRS maddeleri, ör. DSM-SMM req 19 (bkz. [ADR Yol Haritası §4](roadmap.tr.md#4-kritik-tasarım-aşaması-kaydı)) ya da —} |
 | Son Karar Tarihi | {[ADR Yol Haritası §3](roadmap.tr.md#3-karar-takvimi) uyarınca karar tarihi ve kararı kullanan SDP artımı} |
 | Yerine Geçtiği | {[ADR-NNNN](NNNN-title.tr.md) ya da —} |
 

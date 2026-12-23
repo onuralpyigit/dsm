@@ -1,7 +1,7 @@
 """Source code repository that writes a unit directory on clone: a valid
 Makefile and the unit's topic manifest, plus nav_app's Java import of
 common_lib; the system repo and the ansible repo get only a README
-(SRS DSM-MDG req 13-16)."""
+(SRS DSM-MDG req 14-17)."""
 
 from __future__ import annotations
 

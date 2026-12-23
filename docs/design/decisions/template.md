@@ -7,7 +7,7 @@
 | Deciders | {people who took the decision} |
 | Consulted | {people or teams whose opinion was sought} |
 | Traces | {SRS requirements, e.g. DSM-SMM req 18–19, DSM-DVE req 50} |
-| Settles | {SRS clauses deferred to the critical design phase, e.g. DSM-MDG req 15 (see [ADR Roadmap §4](roadmap.md#4-critical-design-phase-register)), or —} |
+| Settles | {SRS clauses deferred to the critical design phase, e.g. DSM-SMM req 19 (see [ADR Roadmap §4](roadmap.md#4-critical-design-phase-register)), or —} |
 | Decide by | {decision date and consuming SDP increment, from [ADR Roadmap §3](roadmap.md#3-decision-schedule)} |
 | Supersedes | {[ADR-NNNN](NNNN-title.md) or —} |
 

@@ -36,7 +36,7 @@ aktarmalıdır?
 * Her artım için temiz kurulmuş bir sistem üzerinde gösterilen, gösterilebilir tek bir sistem
   ([SDP §2](../../plan/SDP.tr.md#2-artımlı-geliştirme-planı)).
 * Her yapıtın (artefact) projesine, platformuna ve sistem sürümüne kadar izlenebilir olması ve onu
-  üreten çalıştırmadan çok sonra da okunabilmesi (DSM-MDG req 14, 19; DSM-SMM req 15; DSM-SCG req 5).
+  üreten çalıştırmadan çok sonra da okunabilmesi (DSM-MDG req 15, 20; DSM-SMM req 15; DSM-SCG req 5).
 * Analitik Değerlendirme Verisinin Temel Sistem Modelinden ayrılabilir tutulması (DSM-SMM req 13)
   ve modelin doğrulama ve analiz tarafından değiştirilmeden bırakılması (DSM-DVE req 15).
 * Her biri diğer beş bileşen kurulu olmadan ve hiçbir harici kaynağa erişilmeden test
@@ -84,7 +84,7 @@ bileşen nerede çalışırsa çalışsın geçerlidir.
   değiştirilmek yerine yeni bir çalıştırmayla geçersiz kılınan bir yapıt aktarmalıdır. Yapıt kendini
   tanımlar: üreticisini, üreten çalıştırmayı, ait olduğu proje, platform ve sistem sürümünü, üretim
   zamanını ve uyduğu sözleşmenin sürümünü belirtir
-  (DSM-MDG req 19; DSM-SMM req 15; DSM-SCG req 5; DSM-FDM req 3). Yapıt, bu bağlam ve bu çalıştırma
+  (DSM-MDG req 20; DSM-SMM req 15; DSM-SCG req 5; DSM-FDM req 3). Yapıt, bu bağlam ve bu çalıştırma
   ile adreslenen bir çalışma alanı altında saklanır ve tüketici ona yalnızca üreticinin depo portu
   üzerinden erişir; kullanmadan önce onu — bağlam eşleşmesi dahil — sözleşmeye göre denetler
   (DSM-SMM req 3; DSM-FDM req 5; DSM-ADM req 5–6).
@@ -96,7 +96,7 @@ bileşen nerede çalışırsa çalışsın geçerlidir.
   modelden türetilen bir çalışma modeline uygulanır (DSM-DVE req 17).
 * **R6 Hata sözleşmesi.** Bir hata, bir sınırı ya üreticinin beyan ettiği hata tiplerinden biri
   olarak ya da yapıtın içinde, nedeni, kaynağı ve üreticinin onu gözlemlediği zamanı taşıyan bir hata
-  kaydı olarak geçmelidir (DSM-MDG req 12, 16, 18). Tüketici aldığını kendi kaydedilen veya
+  kaydı olarak geçmelidir (DSM-MDG req 13, 17, 19). Tüketici aldığını kendi kaydedilen veya
   kullanıcıya görünen yanıtına çevirir (DSM-DVE req 8, 47); bir hatayı teşhis etmek için üreticinin
   iç yapısını incelemez.
 * **R7 Yerleşim.** Bir sınırın sözleşmesi bir süreç değil, onun cephesi ve yapıt deposudur.
@@ -116,10 +116,10 @@ bileşen nerede çalışırsa çalışsın geçerlidir.
 | Sınır | Yayımlanan | Erişim biçimi | Sözleşme sahibi | İçeriğe karar veren |
 |---|---|---|---|---|
 | dört harici kaynak → MDG | harici sistem | portunun arkasındaki MDG adaptörü (DSM-MDG req 2) | MDG | ADR-0005 |
-| MDG → SMM | Model Kurulum Verisi | MDG'nin depo portu üzerinden yapıt (DSM-MDG req 19; DSM-SMM req 2) | MDG | ADR-0005 |
-| SCG → ADM | sentetik veri | SCG'nin depo portu üzerinden yapıt (DSM-SCG req 7; DSM-ADM req 3) | SCG | ADR-0010 |
-| FDM → ADM | Sistem Saha Kayıtları | FDM'nin depo portu üzerinden yapıt (DSM-ADM req 2) | FDM | ADR-0009 |
-| ADM → SMM | Analitik Değerlendirme Verisi | ADM'nin depo portu üzerinden yapıt (DSM-ADM req 4; DSM-SMM req 10) | ADM | ADR-0009 |
+| MDG → SMM | Model Kurulum Verisi | MDG'nin depo portu üzerinden yapıt (DSM-MDG req 20; DSM-SMM req 2) | MDG | ADR-0005 |
+| SCG → ADM | sentetik veri | SCG'nin depo portu üzerinden yapıt (DSM-SCG req 7; DSM-ADM req 3) | SCG | ADR-0009 |
+| FDM → ADM | Sistem Saha Kayıtları | FDM'nin depo portu üzerinden yapıt (DSM-ADM req 2) | FDM | ADR-0010 |
+| ADM → SMM | Analitik Değerlendirme Verisi | ADM'nin depo portu üzerinden yapıt (DSM-ADM req 4; DSM-SMM req 10) | ADM | ADR-0010 |
 | SMM → DVE | ona bağlı veriyle birlikte Temel Sistem Modeli | SMM üzerinde salt okunur port (DSM-SMM req 16–17) | SMM | ADR-0007 |
 | her bileşen → DVE | yayımlanan işlemler ve konfigürasyon | bileşenin cephesi (DSM-DVE req 1–2) | ilgili bileşen | ADR-0003 |
 
@@ -234,8 +234,8 @@ bir aracı üzerinden iletilmesi.
 * İlgili ADR'ler, dosyaları oluşturulana kadar tanımlayıcılarıyla anılır: R4'ün varsaydığı tek çalışma
   alanı kökünün sahibi ADR-0002; Tablo 1'in son satırının DVE tarafı ADR-0003; Model Kurulum Verisi
   dosyasının içeriği ADR-0005; tamamlanma ve durumu borçlu olan yürütme, eşzamanlılık ve kayıtlar
-  ADR-0006; çizge şeması, depo ve R5'in model portu ADR-0007; Analitik Değerlendirme Verisi ve Sistem
-  Saha Kayıtları ADR-0009; sentetik verinin içeriği ADR-0010.
+  ADR-0006; çizge şeması, depo ve R5'in model portu ADR-0007; sentetik verinin içeriği ADR-0009;
+  Analitik Değerlendirme Verisi ve Sistem Saha Kayıtları ADR-0010.
 * Şu durumlarda yeniden ele alınmalıdır: bir bileşenin kendi sunucusunda çalışması veya diğerlerinden
   bağımsız ölçeklenmesi gerektiğinde (bu, R5'in portunu R7'nin zaten izin verdiği bir sınırın ötesine
   taşır); DSM-FDM req 6 ile belirlenen kapasitede yapıt hacmi veya boyutu dosya aktarımını darboğaz

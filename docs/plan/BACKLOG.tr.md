@@ -12,7 +12,7 @@ planından, [ADR Yol Haritası](../design/decisions/roadmap.tr.md), türetir:
 
 * **§1, Kurallar.** Katmanlar, tanımlayıcılar, roller, büyüklükler, durum değerleri ve tamamlanma tanımı.
 * **§2, Teslimat Kalemi Kaydı.** Epiklerin üzerine kurulduğu SDP iş kırılımının yaprakları.
-* **§3, Karar Kulvarı.** Her sürümün kabul edilmiş görmesi gereken ADR'ler ve her birinin karara bağlanacağı tarih.
+* **§3, Karar Kulvarı.** Her sürümün kullandığı ADR'ler ve her birinin karara bağlanacağı tarih.
 * **§4, Sürümler, Epikler, Hikâyeler.** Her SDP artımı için bir sürüm, epikleri ve hikâyeleriyle birlikte.
 * **§5, Gereksinim Kapsamı.** Her SRS gereksiniminin, onu teslim eden sürüme eşlenmesi.
 * **§6, Durum.** Her sürümün bulunduğu nokta ve açık kalan işler.
@@ -30,17 +30,15 @@ bir maddesine `DSM-MDG req 2.1` biçiminde atıf yapılır ve numaralandırma he
 | Katman | Karşılığı | Kimlik şeması |
 |---|---|---|
 | Sürüm | Bir SDP artımı ([SDP §2](SDP.tr.md#2-artımlı-geliştirme-planı)); aynı ad ve tarihler ([SDP §3](SDP.tr.md#3-geliştirme-takvimi)) | `R0…R10` = Artım 0…10 |
-| Epik | §2'deki bir teslimat kalemi, §3'teki bir karar kapısı ya da izlenebilirliği olmayan bir temel veya kapanış kapsamı | `E<release>.<n>` |
+| Epik | §2'deki bir teslimat kalemi ya da izlenebilirliği olmayan bir temel veya kapanış kapsamı | `E<release>.<n>` |
 | Kullanıcı Hikâyesi | Aynı bileşen ve arayüze ait bir ila beş gereksinim | `S<epic>-<nn>` |
 
 * **Roller:** `Operator` (DSM kullanıcı arayüzünün kullanıcısı), `Automation Client` (bir derleme
-  otomasyon aracı veya komut satırı, ör. Jenkins), `Platform Team`, `CDR Board` (ADR'leri kabul
-  eden karar vericiler), `QA`.
+  otomasyon aracı veya komut satırı, ör. Jenkins), `Platform Team`, `QA`.
 * **Büyüklük:** S ≤ 2 gün, M ≤ 4 gün, L ≤ 8 gün.
 * **Durum:** `Planned` (sürümü başlamamıştır), `Not started` (sürümü devam etmektedir ve
   hikâye üzerinde henüz çalışma yoktur), `Partial` (kısmen uygulanmıştır; not neyin eksik olduğunu
-  belirtir), `Done` (hikâyenin gereksinimleri mevcut kod üzerinde karşılanmaktadır),
-  `In progress` (karar hikâyeleri: ADR `Proposed` durumundadır).
+  belirtir), `Done` (hikâyenin gereksinimleri mevcut kod üzerinde karşılanmaktadır).
 * **Yer tutucu adaptör:** canlı bir harici kaynak yerine geliştirme tohum verisinden (seed) yanıt veren
   bir Artım 1 adaptörü ile model çizgesinin ürettiği özniteliklerdir: bir
   uygulamanın `priority` ve `hotstandby`, bir konunun `frequency` ve `criticality` öznitelikleri. Yerini tuttuğu
@@ -51,7 +49,7 @@ bir maddesine `DSM-MDG req 2.1` biçiminde atıf yapılır ve numaralandırma he
   açık bir eksikliktir.
 * **Edinim kapsamı:** DSM-MDG'nin kaynak kod deposundan edindiği birimler, sistem deposunun
   düğümlere atadığı birimlerdir; bir kütüphane Model Kurulum Verisine onu kullanan uygulamalar
-  aracılığıyla girer; dolayısıyla kendi deposu olmayan bir kütüphane `DSM-MDG req 13` açısından
+  aracılığıyla girer; dolayısıyla kendi deposu olmayan bir kütüphane `DSM-MDG req 14` açısından
   bir eksiklik değildir.
 * **Sahiplik:** her SRS gereksiniminin sahibi tam olarak bir hikâyedir. SDP'nin iki artıma
   yayarak teslim ettiği iki gereksinim parçalarına göre bölünür ve her iki parça da yerinde
@@ -73,7 +71,7 @@ yapraklarıdır ve atıf amacıyla burada numaralandırılmıştır.
 
 | Kimlik | Bileşen | Teslimat Kalemi | Gereksinimler | Sürüm |
 |---|---|---|---|---|
-| D-01 | DSM-MDG | Model Veri Üretici | req 1–19 | R1 |
+| D-01 | DSM-MDG | Model Veri Üretici | req 1–20 | R1 |
 | D-02 | DSM-SCG | Senaryo Üretici | req 1–7 | R4 |
 | D-03 | DSM-FDM | Saha Verisi Yöneticisi | req 1–6 | R5 |
 | D-04 | DSM-ADM | Sentetik Yol Veri Hazırlama | req 1, 3–4, 6 | R4 |
@@ -97,26 +95,27 @@ yapraklarıdır ve atıf amacıyla burada numaralandırılmıştır.
 
 Her ADR, Eylül 2026 ile Aralık 2027 arasındaki kendi karar tarihine kadar kabul edilir
 ([ADR Yol Haritası §3](../design/decisions/roadmap.tr.md#3-karar-takvimi)); onu kullanan artım
-o tarihe kadar geçici tasarım üzerinde çalışır. İş listesi, ADR'nin kabul edilmesi işini o
-artımdan önceki sürümün bir karar kapısı epiğine yerleştirir; doğrudan Artım 0 tarafından
-kullanılan ADR-0001 ve ADR-0002 R0'da yer alır. Her ADR'nin güncel durumu
+o tarihe kadar geçici tasarım üzerinde çalışır. Bir ADR'nin kabul edilmesi
+bir iş listesi hikâyesi değildir; aşağıdaki tablo yalnızca her ADR'yi hangi sürümün kullandığını
+gösterir. Her ADR'nin güncel durumu
 [ADR Yol Haritası Tablo 1](../design/decisions/roadmap.tr.md#2-adr-kataloğu)'de, her birinin
 karara bağladığı ertelenmiş maddeler ise
 [ADR Yol Haritası §4](../design/decisions/roadmap.tr.md#4-kritik-tasarım-aşaması-kaydı)'te tutulur.
 
-**Tablo 3. Karar Kapıları**
+**Tablo 3. Sürümlere Göre ADR'ler**
 
-| Kapı epiği | Kabul edilecek ADR'ler | Karar tarihi | Karara bağladıkları |
+| Sürüm | Kullandığı ADR'ler | Karar tarihi | Karara bağladıkları |
 |---|---|---|---|
-| E0.2 | ADR-0001, ADR-0002 | 2026-09-07 (Artım 0) | — |
-| E0.2 | ADR-0003, ADR-0004, ADR-0005, ADR-0006 | 2026-12-07 (Artım 1) | DSM-MDG req 3.1, 15; DSM-SMM req 19 |
-| E1.3 | ADR-0007 | 2027-03-01 (Artım 2) | — |
-| E2.3 | ADR-0008 ve sekiz kural ailesi | 2027-06-01 (Artım 3) | DSM-DVE req 20, 22–26, 30, 42 |
-| E3.3 | ADR-0009, ADR-0010 | 2027-09-01 (Artım 4) | DSM-ADM req 4; DSM-FDM req 6; DSM-SCG req 2 |
-| E6.5 | ADR-0011 | 2027-12-01 (Artım 7) | DSM-DVE req 49, 52 |
-| E10.1 | kayıttaki her madde karara bağlanmış veya devredilmiş | Artım 10 | kaydın tamamı |
+| R0 | ADR-0001, ADR-0002 | 2026-09-07 | — |
+| R1 | ADR-0003, ADR-0005 | 2026-12-31 | DSM-MDG req 3.1, 16 |
+| R2 | ADR-0007 | 2027-03-01 | — |
+| R3 | ADR-0008 ve sekiz kural ailesi | 2027-06-01 | DSM-DVE req 20, 22–26, 30, 42 |
+| R4 | ADR-0009, ADR-0010 | 2027-09-01 | DSM-SCG req 2; DSM-ADM req 4; DSM-FDM req 6 |
+| R7 | ADR-0011 | 2027-12-01 | DSM-DVE req 49, 52 |
+| R8 | ADR-0004, ADR-0006 | 2026-12-31 | DSM-SMM req 19 |
 
-R4 ve R5 hiçbir kapı içermez: Artım 5 veya 6 tarafından kullanılan bir ADR yoktur.
+R5 ve R6 yeni bir ADR kullanmaz. R10 kaydı kapatır: her madde karara bağlanır veya kayıtlı bir
+gerekçeyle devredilir ([SDP Artım 10](SDP.tr.md#artım-10-kabul-ve-üretime-devir)).
 
 ---
 
@@ -130,7 +129,6 @@ kaynakları seçilen bir proje, platform ve sistem sürümünü sunar.
 | Epik | Kapsam | İzlenebilirlik |
 |---|---|---|
 | E0.1 Temel | Depo iskelesi ve geliştirme veri kaynakları | — |
-| E0.2 Karar kapısı | ADR-0001, 0002 (R0 için); ADR-0003–0006 (R1 için) | — |
 
 | Hikâye | Başlık | İzlenebilirlik | Büyüklük | Durum |
 |---|---|---|---|---|
@@ -138,8 +136,6 @@ kaynakları seçilen bir proje, platform ve sistem sürümünü sunar.
 | S0.1-02 | Platform ekibi olarak, bileşenlerin eriştiği harici kaynak türleri için geliştirme veri kaynakları isterim; DSM-MDG req 2'deki her ek kaynak, ona ilk ihtiyaç duyan hikâye tarafından eklenir | — | M | Tamamlandı |
 | S0.1-03 | QA olarak, bileşen başına bir pytest paketi ve `dev/bundle.sh` çevrimdışı paketini (ADR-0002) isterim | — | S | Tamamlandı |
 | S0.1-04 | Bir bakımcı olarak, doküman setinin (SRS, SDP, ADR yol haritası, iş listesi) SDP takvimi temel çizgiye alınmış olarak yerinde olmasını isterim | — | S | Tamamlandı |
-| S0.2-01 | CDR kurulu olarak, ADR-0001 ve ADR-0002'yi kabul ederim | — | M | Tamamlandı |
-| S0.2-02 | CDR kurulu olarak, ADR-0003, ADR-0004, ADR-0005 ve ADR-0006'yı kabul ederim | — | L | Başlanmadı |
 
 ### R1: Model Kurulum Verisi Üretimi (2026-07-20 → 2026-09-04, 7w), DSM-MDG'yi kapatır
 
@@ -150,28 +146,26 @@ platform ve sistem sürümüne ait bir Model Kurulum Verisi dosyası elde eder.
 
 | Epik | Teslimat Kalemi | İzlenebilirlik |
 |---|---|---|
-| E1.1 Model Veri Üretici | D-01 | DSM-MDG req 1–19 |
+| E1.1 Model Veri Üretici | D-01 | DSM-MDG req 1–20 |
 | E1.2 Erişim ve Model Kurulum Verisi işlemleri | D-08 | DSM-DVE req 1–8 |
-| E1.3 Karar kapısı: ADR-0007 (R2 için) | — | — |
 | E1.4 ADR uyumu | ADR-0001 ve ADR-0002'nin kodun henüz uymadığı kuralları | — |
 
 | Hikâye | Başlık | İzlenebilirlik | Büyüklük | Durum |
 |---|---|---|---|---|
-| S1.1-01 | Bir operatör olarak, her veri kaynağının türünü, adını, erişim yöntemini, bağlantı adresini ve bağlanmak için gereken kullanıcı bilgilerini tanımlar ve kaydederim | DSM-MDG req 4 | M | Kısmi: kaynak konfigürasyonu oturum bazında tutulmakta, kaydedilmemektedir; kaynak adı ve erişim yöntemi `dve.ini` dosyasından gelmektedir |
-| S1.1-02 | Bir operatör olarak, projeleri, platformları ve sistem sürümlerini geçerli sürüm işaretlenmiş olarak konfigürasyon yönetimi veritabanından elde ederim; eksik, erişilemeyen veya hatalı biçimli bir yanıt, edinimi hata durumuyla işaretler | DSM-MDG req 2.1, 5–9, 12 | L | Kısmi: sistem hiyerarşisi verisi olmayan bir birim hata durumuyla işaretlenmemektedir |
-| S1.1-03 | Bir operatör olarak, kaynak kodu, kurulum betiklerini ve konfigürasyon dosyalarını kaynak kod deposundan her dosyanın adı, yolu, paketi/sürümü ve güncellenme zamanıyla birlikte elde ederim; eksik bir zorunlu dosya için "eksik veri" durumu verilir ve erişim, yetkilendirme veya bütünlük hataları gösterilir ve kaydedilir | DSM-MDG req 2.2, 13–16 | L | Kısmi: yalnızca zorunlu dosyalar, edinim zamanını taşıyan bir dosya kaydı almakta, hatalı biçimli bir manifest veya çalışmayı durduran bir hata bir dosyaya kaydedilmemektedir |
+| S1.1-01 | Bir operatör olarak, her veri kaynağının türünü, adını, erişim yöntemini, bağlantı adresini ve bağlanmak için gereken kullanıcı bilgilerini tanımlar veya seçerim; bağlantı konfigürasyonu kaydedilir | DSM-MDG req 4–5 | M | Kısmi: kaynak konfigürasyonu oturum bazında tutulmakta, kaydedilmemektedir (req 5); kaynak adı ve erişim yöntemi `dve.ini` dosyasından gelmektedir (req 4) |
+| S1.1-02 | Bir operatör olarak, projeleri, platformları ve sistem sürümlerini geçerli sürüm işaretlenmiş olarak konfigürasyon yönetimi veritabanından elde ederim; eksik, erişilemeyen veya hatalı biçimli bir yanıt, edinimi hata durumuyla işaretler | DSM-MDG req 2.1, 6–10, 13 | L | Kısmi: sistem hiyerarşisi verisi olmayan bir birim hata durumuyla işaretlenmemektedir |
+| S1.1-03 | Bir operatör olarak, kaynak kodu, kurulum betiklerini ve konfigürasyon dosyalarını kaynak kod deposundan her dosyanın adı, yolu, paketi/sürümü ve güncellenme zamanıyla birlikte elde ederim; eksik bir zorunlu dosya için "eksik veri" durumu verilir ve erişim, yetkilendirme veya bütünlük hataları gösterilir ve kaydedilir | DSM-MDG req 2.2, 14–17 | L | Kısmi: yalnızca zorunlu dosyalar, edinim zamanını taşıyan bir dosya kaydı almakta, hatalı biçimli bir manifest veya çalışmayı durduran bir hata bir dosyaya kaydedilmemektedir |
 | S1.1-04 | Bir operatör olarak, Sistem Yazılım Birimleri Paket Deposuna erişirim ve buradan elde edilen veri kontrollü ve izlenebilir biçimde yönetilir | DSM-MDG req 2.3 | M | Başlanmadı |
-| S1.1-05 | Bir operatör olarak, ağ topolojisini Sistem Ağ Topolojisi Veri Kaynağından otomatik olarak veya parametrelerini elle girerek elde ederim | DSM-MDG req 2.4, 3 | M | Kısmi: elle giriş yoktur; otomatik yol, Ansible deposunu bilinçli olarak kullanılan yer tutucu ayrıştırıcı (ADR-0005) aracılığıyla okumaktadır |
-| S1.1-06 | Bir operatör olarak, seçilen proje, platform ve sistem sürümünün Yazılım Birimi Sürüm Envanterini kaydeder ve değerlendirilmekte olan aday sürümle güncellerim | DSM-MDG req 10–11 | M | Tamamlandı |
-| S1.1-07 | Sistem olarak, her hatayı hata nedeni, kaynak adı, kaynak türü, ilişkili proje ve platform ve hata zamanıyla kaydeder, denetimlerden geçen kaynak verisini bir Model Kurulum Verisi dosyası olarak saklarım | DSM-MDG req 1, 18–19 | L | Kısmi: zorunlu alan denetiminden geçemeyen kaynak veri hata olarak kaydedilmekte, ancak yine de dosyaya yazılmaktadır (req 19) |
-| S1.1-08 | Sistem olarak, edinilmiş veya elle girilmiş tüm kaynak verilerinde zorunlu alanların bulunduğunu denetlerim | DSM-MDG req 17 | L | Kısmi: denetim yalnızca beş kayıt türünü kapsamaktadır |
-| S1.2-01 | Bir operatör olarak, LDAP dizin hizmeti üzerinden oturum açar ve MDG, SCG, ADM ve SMM ile etkileşen bir kullanıcı arayüzü aracılığıyla yalnızca yetkilerimin izin verdiği yerlere erişirim | DSM-DVE req 1–3 | M | Kısmi: dizin hizmeti sabit bir kullanıcı kümesidir, roller uygulanmamaktadır ve etkileşilecek bileşen olarak yalnızca MDG mevcuttur |
+| S1.1-05 | Bir operatör olarak, ağ topolojisini Ansible deposundan otomatik olarak veya onu tanımlayan bir dosyayı yükleyerek elde ederim | DSM-MDG req 2.4, 3 | M | Kısmi: topoloji dosyası yüklenemez; otomatik yol, Ansible deposunu bilinçli olarak kullanılan yer tutucu ayrıştırıcı (ADR-0005) aracılığıyla okumaktadır |
+| S1.1-06 | Bir operatör olarak, seçilen proje, platform ve sistem sürümünün Yazılım Birimi Sürüm Envanterini kaydeder ve değerlendirilmekte olan aday sürümle güncellerim | DSM-MDG req 11–12 | M | Tamamlandı |
+| S1.1-07 | Sistem olarak, her hatayı hata nedeni, kaynak adı, kaynak türü, ilişkili proje ve platform ve hata zamanıyla kaydeder, denetimlerden geçen kaynak verisini bir Model Kurulum Verisi dosyası olarak saklarım | DSM-MDG req 1, 19–20 | L | Kısmi: zorunlu alan denetiminden geçemeyen kaynak veri hata olarak kaydedilmekte, ancak yine de dosyaya yazılmaktadır (req 20) |
+| S1.1-08 | Sistem olarak, edinilmiş veya kullanıcı tarafından yüklenmiş tüm kaynak verilerinde zorunlu alanların bulunduğunu denetlerim | DSM-MDG req 18 | L | Kısmi: denetim yalnızca beş kayıt türünü kapsamaktadır |
+| S1.2-01 | Bir operatör olarak, LDAP dizin hizmeti üzerinden oturum açar ve MDG, SCG, ADM ve SMM ile etkileşen bir kullanıcı arayüzü aracılığıyla yalnızca yetkilerimin izin verdiği yerlere erişirim | DSM-DVE req 1–3 | M | Kısmi: dizin hizmeti sabit bir kullanıcı kümesidir, roller uygulanmamaktadır (her ikisi de S8.1-05'e devredilmiştir) ve etkileşilecek bileşen olarak yalnızca MDG mevcuttur |
 | S1.2-02 | Bir operatör olarak, proje, platform ve sistem sürümü seçer ve geçerli sürümü ayırt edici biçimde görürüm | DSM-DVE req 4 | S | Tamamlandı |
 | S1.2-03 | Bir operatör olarak, seçilen proje, platform ve sistem sürümüne ait Model Kurulum Verisi dosyalarını listeler ve kullanılacak olanı seçerim | DSM-DVE req 5 | S | Tamamlandı |
 | S1.2-04 | Bir operatör olarak, Model Kurulum Verisi üretimini başlatır ve devam ediyor, başarılı veya başarısız olarak takip ederim | DSM-DVE req 6 | M | Tamamlandı |
 | S1.2-05 | Bir operatör olarak, kullanımdaki her veri kaynağının erişilebilirlik durumunu sürekli ve izlenebilir biçimde görürüm | DSM-DVE req 7 | M | Kısmi: erişilebilirlik yalnızca bir kaynak bağlandığında denetlenmektedir |
 | S1.2-06 | Bir operatör olarak, üretimin eksik veri, erişim, yetkilendirme, biçim ve bütünlük hatalarını görürüm | DSM-DVE req 8 | S | Tamamlandı |
-| S1.3-01 | CDR kurulu olarak, ADR-0007'yi (sistem modeli: çizge şeması, çizge deposu ve çalışma modelleri) kabul ederim | — | M | Başlanmadı |
 | S1.4-01 | Bir bakım sorumlusu olarak, mevcut bileşenleri kabul edilmiş ADR'lerle uyumlu hâle getiririm: hash ile sabitlenmiş kilit dosyası (ADR-0002 R3), katmanlı konfigürasyonla `$DSM_HOME` (R4–R5), başlangıç denetimiyle tek bir paylaşılan çalışma alanı kökü (R6; bugün varsayılan olarak `mdg` paket dizinindedir), çalıştırma başına günlük (R8), Model Kurulum Verisi dosyasının içinde üretici, üreten çalıştırma ve sözleşme sürümü (ADR-0001 R4), DVE servislerinin MDG'ye bir port üzerinden erişmesi (ADR-0001 R1) ve MDG'nin iç yapısını içe aktarmayan, MDG'nin kurulu olmasını da gerektirmeyen bir DVE test takımı (ADR-0001 R2, R8) | — | L | Başlanmadı |
 
 *DSM-DVE req 2'nin sahibi S1.2-01'dir; ancak tam olarak yalnızca SMM (R2) ile SCG ve ADM
@@ -187,7 +181,6 @@ oluşturur, başarılı olduğunu görür, ardından arama, filtreleme, yakınla
 |---|---|---|
 | E2.1 Yapısal Model Oluşturma | D-06 | DSM-SMM req 1–9, 15–20 |
 | E2.2 Modelin Oluşturulması ve Görüntülenmesi | D-09 | DSM-DVE req 9, 43 |
-| E2.3 Karar kapısı: ADR-0008 ve kural aileleri (R3 için) | — | — |
 
 | Hikâye | Başlık | İzlenebilirlik | Büyüklük | Durum |
 |---|---|---|---|---|
@@ -203,8 +196,6 @@ oluşturur, başarılı olduğunu görür, ardından arama, filtreleme, yakınla
 | S2.1-10 | Hat (pipeline) olarak, hat, analiz ve simülasyon işlemlerini eşzamanlı ve bağımsız olarak yürütür ve her kurulum uygunluk değerlendirmesi için aday sürümlerle oluşturulmuş ayrı bir model elde ederim | DSM-SMM req 19–20 | L | Planlandı |
 | S2.2-01 | Bir operatör olarak, seçilen Model Kurulum Verisinden model oluşturmayı başlatır ve başarılı veya başarısız olduğunu görürüm | DSM-DVE req 9 | S | Planlandı |
 | S2.2-02 | Bir operatör olarak, varlıkları ve ilişkileri arar; tür, proje, platform, sistem sürümü veya yazılım birimine göre filtreler; yakınlaştırır, kaydırır, seçer ve öznitelikleri okurum | DSM-DVE req 43 | L | Kısmi: gezinme işlemleri Model Kurulum Verisi dosyası üzerinde mevcuttur; Temel Sistem Modeli ile proje, platform, sistem sürümü ve yazılım birimi filtreleri eksiktir |
-| S2.3-01 | CDR kurulu olarak, ADR-0008'i (doğrulama kuralları ve bulgular) kabul ederim | — | M | Planlandı |
-| S2.3-02 | CDR kurulu olarak, ADR-0008'in QoS, iletişim, yük dengeleme, CPU tahsisi, işletim sistemi ayarları, bellek, mimari ve sınıflandırma kural ailelerini onaylarım | — | L | Planlandı |
 
 ### R3: Yapısal Tasarım Doğrulaması (2026-11-09 → 2027-01-22, 11w)
 
@@ -216,7 +207,6 @@ sınıflandırılmış ve sıralanmış bulguları inceler.
 |---|---|---|
 | E3.1 Yapısal Tasarım Doğrulaması | D-15 | DSM-DVE req 15, 18–30 |
 | E3.2 Çalışma Modeli Düzenleme ve Bulgular | D-10 | DSM-DVE req 17, 42, 44–47 |
-| E3.3 Karar kapısı: ADR-0009, ADR-0010 (R4 için) | — | — |
 
 | Hikâye | Başlık | İzlenebilirlik | Büyüklük | Durum |
 |---|---|---|---|---|
@@ -233,7 +223,6 @@ sınıflandırılmış ve sıralanmış bulguları inceler.
 | S3.2-04 | Bir operatör olarak, bir işleme ait ilişkili bulgular arasındaki neden-sonuç bağlantılarını görürüm | DSM-DVE req 45 | M | Planlandı |
 | S3.2-05 | Bir operatör olarak, bulguları işlem türü, sonuç, bulgu türü, önem derecesi, proje, platform, sistem sürümü veya etkilenen düğüme göre sıralar ve filtrelerim | DSM-DVE req 46 | M | Planlandı |
 | S3.2-06 | Sistem olarak, kesintiye uğrayan her doğrulama, analiz veya simülasyon işleminin nedenini, aşamasını ve zamanını kaydederim | DSM-DVE req 47 | S | Planlandı |
-| S3.3-01 | CDR kurulu olarak, ADR-0009'u (Analitik Değerlendirme Verisi ve saha kayıtları) ve ADR-0010'u (simülasyon ve davranışsal analiz) kabul ederim | — | L | Planlandı |
 
 ### R4: Sentetik Veri Hattı (2027-01-25 → 2027-03-12, 7w), DSM-SCG'yi kapatır
 
@@ -252,10 +241,10 @@ Verisi üretimini başlatıp takip eder ve verinin senaryosu ve girdileriyle ili
 | S4.1-01 | Bir operatör olarak, senaryo kapsamını, türünü, zaman aralığını, veri yoğunluğunu ve veri türlerini belirlerim | DSM-SCG req 3 | M | Planlandı |
 | S4.1-02 | Sistem olarak, saha kayıtları olmadan, konu/mesaj şemasına, alan adlandırmasına ve değer aralıklarına uygun sentetik veri üretirim | DSM-SCG req 1, 4 | L | Planlandı |
 | S4.1-03 | Sistem olarak, sentetik veriyi senaryo adı, üretim zamanı, proje, platform ve sistem sürümüyle ve girdileriyle birlikte izlenebilir biçimde kaydederim | DSM-SCG req 5–6 | M | Planlandı |
-| S4.1-04 | Sistem olarak, ADR-0010'un tanımladığı simülasyon süreçlerini beslerim | DSM-SCG req 2 | S | Planlandı |
+| S4.1-04 | Sistem olarak, ADR-0009'un tanımladığı simülasyon süreçlerini beslerim | DSM-SCG req 2 | S | Planlandı |
 | S4.1-05 | ADM olarak, sentetik veriyi SCG'nin depolama portu üzerinden bir yapıt (artefact) olarak alırım (ADR-0001) | DSM-SCG req 7 | M | Planlandı |
 | S4.2-01 | ADM olarak, SCG tarafından üretilen sentetik veriyi elde ederim | DSM-ADM req 3 | M | Planlandı |
-| S4.2-02 | Sistem olarak, sentetik veriden ADR-0009 biçiminde Analitik Değerlendirme Verisi üretir ve Temel Sistem Modeline iletirim | DSM-ADM req 1, 4 (sentetik yol) | L | Planlandı |
+| S4.2-02 | Sistem olarak, sentetik veriden ADR-0010 biçiminde Analitik Değerlendirme Verisi üretir ve Temel Sistem Modeline iletirim | DSM-ADM req 1, 4 (sentetik yol) | L | Planlandı |
 | S4.2-03 | Bir operatör olarak, sentetik girdide biçim, okunamayan veri ve eksik alan hatalarını alırım | DSM-ADM req 6 | S | Planlandı |
 | S4.3-01 | Bir operatör olarak, Analitik Değerlendirme Verisi kaynağı olarak sentetik veriyi seçerim | DSM-DVE req 10.2 | S | Planlandı |
 | S4.3-02 | Bir operatör olarak, senaryo girdilerini girerim | DSM-DVE req 12 | S | Planlandı |
@@ -281,7 +270,7 @@ kaynağı ve eşleşme durumuyla birlikte bağlandığını görür.
 | S5.1-03 | Sistem olarak, her kaydın kaynağını, yüklenme zamanını ve proje, platform ve sistem sürümünü kaydederim | DSM-FDM req 3 | S | Planlandı |
 | S5.1-04 | Bir operatör olarak, kayıtları proje, platform, sistem sürümü, kaynak veya yüklenme zamanına göre listeler, arar ve seçerim | DSM-FDM req 4 | M | Planlandı |
 | S5.1-05 | Bir operatör olarak, yükleme sırasında biçim, bütünlük ve eksik alan hatalarını alırım | DSM-FDM req 5 | S | Planlandı |
-| S5.1-06 | Platform ekibi olarak, ADR-0009'un karara bağladığı disk kapasitesinde depolama sağlarım | DSM-FDM req 6 | S | Planlandı |
+| S5.1-06 | Platform ekibi olarak, ADR-0010'un karara bağladığı disk kapasitesinde depolama sağlarım | DSM-FDM req 6 | S | Planlandı |
 | S5.2-01 | ADM olarak, Sistem Saha Kayıtlarını FDM'den elde eder ve bunlardan Analitik Değerlendirme Verisi üretirim | DSM-ADM req 2, 4 (saha yolu) | M | Planlandı |
 | S5.2-02 | Bir operatör olarak, Sistem Saha Kayıtlarında biçim ve okunamayan veri hatalarını alırım | DSM-ADM req 5 | S | Planlandı |
 | S5.3-01 | Sistem olarak, Analitik Değerlendirme Verisini kabul eder ve kayıt, telemetri ve sentetik verisini kendi proje, platform ve sistem sürümüne ait modelin eşleşen düğüm ve ilişkilerine bağlarım | DSM-SMM req 10–11 | L | Planlandı |
@@ -304,7 +293,6 @@ gecikme ve mimari sapma (architectural drift)) üzerinde, özet göstergeler ve 
 | E6.2 Saha kaynaklı analiz | D-16 | DSM-DVE req 37–38, 40–41 |
 | E6.3 Mimari sapma | D-16 | DSM-DVE req 39 |
 | E6.4 Simülasyon Senaryosu Kaydı | D-13 | DSM-DVE req 48 |
-| E6.5 Karar kapısı: ADR-0011 (R7 için) | — | — |
 
 | Hikâye | Başlık | İzlenebilirlik | Büyüklük | Durum |
 |---|---|---|---|---|
@@ -319,7 +307,6 @@ gecikme ve mimari sapma (architectural drift)) üzerinde, özet göstergeler ve 
 | S6.2-04 | Bir analist olarak, bağlı olay kayıtlarını analiz eder ve saha kaynaklı en yüksek kullanım özet göstergelerini görürüm | DSM-DVE req 40–41 | M | Planlandı |
 | S6.3-01 | Bir analist olarak, Model Kurulum Verisinde bulunup çalışma zamanında gözlemlenmeyen, çalışma zamanında gözlemlenip Model Kurulum Verisinde bulunmayan veya ikisi arasında uyumsuz olan varlık ve ilişkileri tespit ederim | DSM-DVE req 39 | L | Planlandı |
 | S6.4-01 | Sistem olarak, senaryo adını, girdileri, üretim zamanını, proje, platform ve sistem sürümünü simülasyon sonuçlarıyla birlikte kaydederim | DSM-DVE req 48 | M | Planlandı |
-| S6.5-01 | CDR kurulu olarak, ADR-0011'i (kurulum uygunluk değerlendirmesi, raporlar ve otomasyon) kabul ederim | — | M | Planlandı |
 
 ### R7: Kurulum Uygunluk Değerlendirmesi (2027-08-16 → 2027-10-08, 8w), DSM-DVE'yi kapatır
 
@@ -361,6 +348,8 @@ uzun süre boyunca çalışır. Yeni gereksinim yoktur.
 | S8.1-02 | Platform ekibi olarak, DSM-SMM req 18–19'u karara bağlanan kullanıcı sayısında ve DSM-FDM req 6'yı karara bağlanan kapasitede yük altında doğrularım | — | L | Planlandı |
 | S8.1-03 | Güvenlik sorumlusu olarak, DSM-DVE req 3'ü ve req 7'deki erişilebilirlik gösterimini, otomasyon giriş noktası dahil her giriş noktasında doğrularım | — | M | Planlandı |
 | S8.1-04 | İşletim ekibi olarak, kesintiye uğrayan ve sürdürülen işlemleri DSM-DVE req 47'ye göre sağlamlaştırır ve planlanan uzunlukta kesintisiz bir çalıştırmayı tamamlayarak R9 için kalan kalemleri kaydederim | — | L | Planlandı |
+| S8.1-05 | Güvenlik sorumlusu olarak, ADR-0004'ün uygulanmasını sağlarım: LDAP dizin hizmetine karşı kimlik doğrulama, her giriş noktasında uygulanan yetkiler, oturum koruması ve karara bağlandığı şekilde saklanan veri kaynağı kimlik bilgileri | — | L | Planlandı |
+| S8.1-06 | İşletim ekibi olarak, önceki sürümlerin geçici yürütme, eşzamanlılık ve kayıt tutma tasarımını ADR-0006'ya uygun hâle getiririm | — | L | Planlandı |
 
 ### R9: Pilot İşletim, Eğitim ve Dokümantasyon (2028-01-31 → 2028-05-05, 14w)
 
@@ -390,8 +379,7 @@ uçtan uca. Yeni gereksinim yoktur.
 
 | Hikâye | Başlık | İzlenebilirlik | Büyüklük | Durum |
 |---|---|---|---|---|
-| S10.1-01 | Kabul kurulu olarak, kabul çalıştırmasının 112 gereksinimin tamamını artım gösterimleri aracılığıyla yeniden gerçekleştirdiğini görürüm | — | L | Planlandı |
-| S10.1-02 | CDR kurulu olarak, ADR Yol Haritası §4 kaydındaki her maddenin karara bağlandığını veya kaydedilmiş bir gerekçeyle devredildiğini ve SRS ile SDP'nin temel çizgiye alındığını görürüm | — | M | Planlandı |
+| S10.1-01 | Kabul kurulu olarak, kabul çalıştırmasının 113 gereksinimin tamamını artım gösterimleri aracılığıyla yeniden gerçekleştirdiğini görürüm | — | L | Planlandı |
 | S10.1-03 | İşletim ekibi olarak, bir geri alma tatbikatı ve kapanış raporuyla birlikte üretime devri teslim alırım | — | M | Planlandı |
 
 ---
@@ -402,35 +390,35 @@ uçtan uca. Yeni gereksinim yoktur.
 
 | Bileşen | Aralık | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
 |---|---|---|---|---|---|---|---|---|
-| DSM-MDG | req 1–19 | 1–19 | | | | | | |
+| DSM-MDG | req 1–20 | 1–20 | | | | | | |
 | DSM-SCG | req 1–7 | | | | 1–7 | | | |
 | DSM-FDM | req 1–6 | | | | | 1–6 | | |
 | DSM-ADM | req 1–6 | | | | 1, 3, 4 (sentetik), 6 | 2, 4 (saha), 5 | | |
 | DSM-SMM | req 1–20 | | 1–9, 15–20 | | | 10–14 | | |
 | DSM-DVE | req 1–54 | 1–8 | 9, 43 | 15, 17–30, 42, 44–47 | 10.2, 12–14 | 10.1, 11, 16 | 31–41, 48 | 49–54 |
 
-**Toplamlar:** 112 SRS gereksiniminin tamamı, her biri bir hikâyeye ait olmak üzere; `DSM-DVE req 10`
-ve `DSM-ADM req 4` §1'de belirtildiği gibi bölünmüştür. 11 sürüm, 30 epik, 109 hikâye: bunlardan 85'i
-gereksinimlere izlenir ve R1–R7'de yer alır; 24'ü temel, karar kapısı ve kapanış hikâyeleridir.
+**Toplamlar:** 113 SRS gereksiniminin tamamı, her biri bir hikâyeye ait olmak üzere; `DSM-DVE req 10`
+ve `DSM-ADM req 4` §1'de belirtildiği gibi bölünmüştür. 11 sürüm, 25 epik, 103 hikâye: bunlardan 85'i
+gereksinimlere izlenir ve R1–R7'de yer alır; 18'i temel, ADR uyumu ve kapanış hikâyeleridir.
 Bu, [SDP Tablo 2](SDP.tr.md#2-artımlı-geliştirme-planı) ile artım artım örtüşmektedir.
 
 ---
 
 ## 6. Durum
 
-**Tablo 5. Sürüm Durumu (2026-12-22)**
+**Tablo 5. Sürüm Durumu (2026-12-24)**
 
 | Sürüm | Durum | Açık |
 |---|---|---|
-| R0 | Tamamlandı | S0.2-02 (ADR-0003–0006, 2026-12-07'den beri gecikmiş) |
-| R1 | Devam Ediyor | S1.1-01 ile S1.1-05 arası, S1.1-07, S1.1-08, S1.2-01, S1.2-05, S1.3-01 (ADR-0007, son tarih 2027-03-01), S1.4-01 |
-| R2 | Planlandı | S2.2-02 (gezinme işlemleri erken, R1'de gerçekleşti) |
+| R0 | Tamamlandı | — |
+| R1 | Devam Ediyor | S1.1-01 ile S1.1-05 arası, S1.1-07, S1.1-08, S1.2-01, S1.2-05, S1.4-01; ADR-0003, ADR-0005 (son tarih 2026-12-31) |
+| R2 | Planlandı | S2.2-02 (gezinme işlemleri erken, R1'de gerçekleşti); ADR-0007 (son tarih 2027-03-01) |
 | R3 | Planlandı | — |
 | R4 | Planlandı | — |
 | R5 | Planlandı | — |
 | R6 | Planlandı | — |
 | R7 | Planlandı | S7.2-01 (web API ve eşzamanlılık erken, R1'de gerçekleşti) |
-| R8 | Planlandı | — |
+| R8 | Planlandı | ADR-0004, ADR-0006 (son tarih 2026-12-31) |
 | R9 | Planlandı | — |
 | R10 | Planlandı | — |
 
@@ -452,8 +440,8 @@ onu barındıran sürümün altında listelenmeye devam eder.
    [SDP Tablo 2](SDP.tr.md#2-artımlı-geliştirme-planı)'deki Durum değerini günceller.
 2. SRS bir gereksinimi yeniden numaralandırdığında veya SDP bir artımın kapsamını, adını
    ya da tarihlerini değiştirdiğinde, bu iş listesi aynı pull request içinde güncellenir.
-3. Bir ADR kabul edildiğinde veya yol haritasının karar takvimi değiştiğinde, §3 ve §4'teki
-   karar kapısı hikâyesi, yol haritasıyla aynı pull request içinde güncellenir.
+3. Bir ADR kabul edildiğinde veya yol haritasının karar takvimi değiştiğinde, Tablo 3
+   ve §6'daki sürüm satırları, yol haritasıyla aynı pull request içinde güncellenir.
 4. Yeni bir hikâye, kendi epiğindeki bir sonraki boş numarayı alır; bir hikâye hiçbir zaman
    yeniden numaralandırılmaz ve çıkarılan bir hikâye, izlenebilirlikleri aynı pull request
    içinde başka bir hikâyeye taşınarak kaldırılır.

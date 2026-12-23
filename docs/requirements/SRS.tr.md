@@ -8,13 +8,13 @@
 
 | No | Bileşen | Kısaltma | Gereksinim Sayısı |
 |---|---|---|---|
-| 1 | Model Veri Üretici | DSM-MDG | 19 |
+| 1 | Model Veri Üretici | DSM-MDG | 20 |
 | 2 | Senaryo Üretici | DSM-SCG | 7 |
 | 3 | Saha Verisi Yöneticisi | DSM-FDM | 6 |
 | 4 | Analitik Veri Yöneticisi | DSM-ADM | 6 |
 | 5 | Sistem Modeli Yöneticisi | DSM-SMM | 20 |
 | 6 | Tasarım Doğrulama Motoru | DSM-DVE | 54 |
-| **TOPLAM** | | | **112** |
+| **TOPLAM** | | | **113** |
 
 **Amaç:** Modelin temel amacı mimari doğrulamadır. Bu kapsamda yapısal/döngüsel bağımlılıklar, yayıncı/tüketici eşleşmeleri, konu hizmet kalitesi (QoS) parametrelerinin uygunluğu, sistemde bulunan donanımın kapasite uygunluğu (CPU çekirdek sayısı, RAM boyutu, ağ bant genişliği vb.) ve mimari kuralları ihlal eden tasarım örüntüleri tasarım aşamasında statik olarak denetlenir. Mimari doğrulama, tasarımda öngörülen mimari ile saha verisinde gözlemlenen çalışma zamanı yapısı arasındaki sapmaların (mimari sapma (architectural drift)) tespit edilmesini de kapsar. Mimari doğrulamaya ek olarak model, varsayımsal senaryo analizlerine de olanak tanır; kullanıcı, yapısal bütünlüğü bozmadan düğüm/ilişki ekleyerek/çıkararak veya öznitelikleri değiştirerek deneysel tasarım yapıları oluşturabilir. Bu varsayımsal senaryolarda bir varlığın devre dışı kalması, mesaj yoğunluğunun artması veya bant genişliğinin daralması gibi durumların bağımlı varlıklara yayılımı ve mimari üzerindeki etkileri analitik olarak değerlendirilir. Böylece Dijital Sistem Modeli, tasarım kararlarının ve değişikliklerin mimari sonuçlarını, yazılım birimleri hedef ortama kurulmadan önce öngörmeyi amaçlayan tekrarlanabilir bir doğrulama ortamı sağlar.
 
@@ -31,40 +31,42 @@
    4. Sistem Ağ Topolojisi Veri Kaynağı,
 
 3. DSM-MDG, sistem ağ topolojisi verisini aşağıdaki yöntemlerden biriyle elde edebilmelidir:
-   1. Ayrıntıları kritik tasarım aşamasında belirlenecek harici bir veri kaynağından (dosya, veritabanı vb.) otomatik olarak,
-   2. Ağ topolojisi parametrelerinin kullanıcı tarafından elle girilmesi yoluyla.
+   1. Kaynak kod deposunda bulunan Ansible deposundan otomatik olarak,
+   2. Ağ topolojisini tanımlayan bir dosyanın kullanıcı tarafından yüklenmesi yoluyla.
 
-4. DSM-MDG, her veri kaynağı için kaynak türünü, kaynak adını, erişim yöntemini, bağlantı adresini ve bağlantı için gereken kullanıcı bilgilerini kullanıcı tarafından tanımlanabilir ve kaydedilebilir konfigürasyon bilgisi olarak yönetmelidir.
+4. DSM-MDG, her veri kaynağı için kaynak türünün, kaynak adının, erişim yönteminin, bağlantı adresinin ve bağlantı için gereken kullanıcı bilgilerinin kullanıcı tarafından tanımlanmasını veya seçilmesini sağlamalıdır.
 
-5. DSM-MDG, veri edinim işlemlerini proje bilgisi, platform bilgisi ve sistem sürüm numarası ile ilişkilendirerek yürütmelidir.
+5. DSM-MDG, kullanıcı tarafından tanımlanan veya seçilen veri kaynağı bağlantı konfigürasyonlarını kaydetmelidir.
 
-6. DSM-MDG, güncel proje bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir.
+6. DSM-MDG, veri edinim işlemlerini proje bilgisi, platform bilgisi ve sistem sürüm numarası ile ilişkilendirerek yürütmelidir.
 
-7. DSM-MDG, seçilen projeye ait platform bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir.
+7. DSM-MDG, güncel proje bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir.
 
-8. DSM-MDG, seçilen proje ve platforma ait sistem sürüm bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir.
+8. DSM-MDG, seçilen projeye ait platform bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir.
 
-9. DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen sistem sürüm bilgileri içinde hâlihazırda yürürlükte olan sürüm bilgisini işaretlemelidir.
+9. DSM-MDG, seçilen proje ve platforma ait sistem sürüm bilgisini konfigürasyon yönetimi veritabanından elde edebilmelidir.
 
-10. DSM-MDG, seçilen proje, platform ve sürüm bilgisine göre sistem ortamında çalışacak yazılım birimlerinin ad ve sürüm bilgisini "Yazılım Birimi Sürüm Envanteri" olarak kaydetmelidir.
+10. DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen sistem sürüm bilgileri içinde hâlihazırda yürürlükte olan sürüm bilgisini işaretlemelidir.
 
-11. DSM-MDG, hedef ortama kurulum için değerlendirilen yazılım biriminin aday sürümünü, seçilen sistem sürümünde tanımlı diğer yazılım birimi sürümleriyle birlikte kullanarak Yazılım Birimi Sürüm Envanterini güncellemeli ve kaydetmelidir.
+11. DSM-MDG, seçilen proje, platform ve sürüm bilgisine göre sistem ortamında çalışacak yazılım birimlerinin ad ve sürüm bilgisini "Yazılım Birimi Sürüm Envanteri" olarak kaydetmelidir.
 
-12. DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen veride eksiklik, erişim hatası veya format uyumsuzluğu tespit ettiğinde veri edinim sürecini hata durumuyla işaretlemelidir.
+12. DSM-MDG, hedef ortama kurulum için değerlendirilen yazılım biriminin aday sürümünü, seçilen sistem sürümünde tanımlı diğer yazılım birimi sürümleriyle birlikte kullanarak Yazılım Birimi Sürüm Envanterini güncellemeli ve kaydetmelidir.
 
-13. DSM-MDG, Yazılım Birimi Sürüm Envanteri kapsamındaki yazılım birimlerinin kaynak kodlarına, kurulum betiklerine ve konfigürasyon dosyalarına kaynak kod deposu aracılığıyla erişmeli ve bunları sisteme aktarmalıdır.
+13. DSM-MDG, konfigürasyon yönetimi veritabanından elde edilen veride eksiklik, erişim hatası veya format uyumsuzluğu tespit ettiğinde veri edinim sürecini hata durumuyla işaretlemelidir.
 
-14. DSM-MDG, kaynak kod deposundan elde edilen her dosya için dosya adını, dosya yolunu, paket/sürüm bilgisini ve güncelleme zaman damgasını kaydetmelidir.
+14. DSM-MDG, Yazılım Birimi Sürüm Envanteri kapsamındaki yazılım birimlerinin kaynak kodlarına, kurulum betiklerine ve konfigürasyon dosyalarına kaynak kod deposu aracılığıyla erişmeli ve bunları sisteme aktarmalıdır.
 
-15. DSM-MDG, kaynak kod deposundan elde edilmesi zorunlu olan ve ayrıntıları kritik tasarım aşamasında belirlenecek dosyalardan herhangi birinin eksik olması durumunda veri edinim sürecini "eksik veri" durumuyla raporlamalıdır.
+15. DSM-MDG, kaynak kod deposundan elde edilen her dosya için dosya adını, dosya yolunu, paket/sürüm bilgisini ve güncelleme zaman damgasını kaydetmelidir.
 
-16. DSM-MDG, kaynak kod deposundan elde edilen dosyalarda erişim, yetkilendirme veya bütünlük hatası oluşması durumunda ilgili hatayı görüntülemeli ve kaydetmelidir.
+16. DSM-MDG, kaynak kod deposundan elde edilmesi zorunlu olan dosyalardan herhangi birinin eksik olması durumunda veri edinim sürecini "eksik veri" durumuyla raporlamalıdır.
 
-17. DSM-MDG, alınan veya elle girilen tüm kaynak veriler için model oluşturma kapsamında zorunlu alan varlığı kontrolü gerçekleştirmelidir.
+17. DSM-MDG, kaynak kod deposundan elde edilen dosyalarda erişim, yetkilendirme veya bütünlük hatası oluşması durumunda ilgili hatayı görüntülemeli ve kaydetmelidir.
 
-18. DSM-MDG, kontrolden geçemeyen her veri için hata nedenini, kaynak adını, kaynak türünü, ilişkili proje/platform bilgisini ve hata zamanını kaydetmelidir.
+18. DSM-MDG, alınan veya kullanıcı tarafından yüklenen tüm kaynak veriler için model oluşturma kapsamında zorunlu alan varlığı kontrolü gerçekleştirmelidir.
 
-19. DSM-MDG, doğrulama kontrollerinden geçen kaynak veriyi model oluşturma sürecine aktarılmak üzere hazırlamalı ve Model Kurulum Verisi dosyası olarak kaydetmelidir.
+19. DSM-MDG, kontrolden geçemeyen her veri için hata nedenini, kaynak adını, kaynak türünü, ilişkili proje/platform bilgisini ve hata zamanını kaydetmelidir.
+
+20. DSM-MDG, doğrulama kontrollerinden geçen kaynak veriyi model oluşturma sürecine aktarılmak üzere hazırlamalı ve Model Kurulum Verisi dosyası olarak kaydetmelidir.
 
 ---
 
