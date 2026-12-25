@@ -1,0 +1,14 @@
+fault-injection/out/*
+!fault-injection/out/*.tex
+!fault-injection/out/*summary.json
+!fault-injection/out/timing.json
+!fault-injection/out/*.csv
+!fault-injection/out/*.tsv
+paper.aux
+paper.bbl
+paper.blg
+paper.log
+paper.out
+paper.abs
+paper.xmpdata
+build.log

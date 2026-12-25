@@ -1,0 +1,289 @@
+% UYMS 2027 -- SaaG bildirisi. Derleme: make   (pdflatex + bibtex, CEUR-ART 1 sütun)
+\documentclass[]{ceurart}
+\sloppy
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\babelprovide[import,main]{turkish}
+\usepackage{amsmath,booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,framesep=3pt,
+        xleftmargin=4pt,xrightmargin=4pt,breaklines=true,aboveskip=5pt,belowskip=3pt,
+        literate={ö}{{\"o}}1 {ş}{{\c s}}1 {ı}{{\i}}1 {ç}{{\c c}}1}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+% Sayılar deneyden gelir: fault-injection/analyze.py üretir.
+\input{fault-injection/out/macros.tex}
+
+% Yazar listesindeki "and" -> "ve".
+\ExplSyntaxOn
+\exp_args:Nnnc \regex_replace_all:nnN { and } { ve } { ceurauthors~code }
+\ExplSyntaxOff
+% Şablondaki sabit "Abstract" başlığı Türkçe özet için "Özet" yapılır.
+\makeatletter\ExplSyntaxOn
+\RenewDocumentEnvironment { Abstract } { o } {
+  \group_begin:
+  \parindent \z@ \leftskip = .1 \textwidth
+  \skip_vertical:n { \baselineskip }
+  \noindent { \textbf{\sffamily Özet} } \par
+  \footnotesize \ignorespaces
+} { \par \noindent\hbox_to_wd:nn { \z@ } { \box \g_ceur_key_box } \par \group_end: }
+\ExplSyntaxOff\makeatother
+
+\begin{document}
+
+\copyrightyear{2027}
+\copyrightclause{Copyright for this paper by its authors.
+  Use permitted under Creative Commons License Attribution 4.0 International (CC BY 4.0).}
+\conference{UYMS'27: 18. Ulusal Yazılım Mühendisliği Sempozyumu, Mayıs 27--29, 2027, İstanbul, Türkiye}
+
+\title{Savaş Yönetim Sistemlerinde Arakatman Konfigürasyonunun Konuşlandırma Öncesi Doğrulanması: Kural mı, Veri mi Belirleyici?}
+\title[mode=sub]{Pre-Deployment Verification of Middleware Configuration in Combat Management Systems: Do Rules or Data Decide?}
+
+% Süslü parantez: ceurart adın ilk baytını kısaltır; çok baytlı ilk harf korunmalı.
+\author[1]{{İ}brahim Onuralp Yiğit}[email=iyigit@havelsan.com.tr]
+\cormark[1]
+\author[1]{Onurcan Erşen}[email=oersen@havelsan.com.tr]
+\author[2]{Emre Karagöz}[email=karagoz.e5926@dzkk.tsk.tr]
+\author[2]{{Ö}mer Kürşat Uçarer}[email=ucarer.o1595@dzkk.tsk.tr]
+\address[1]{HAVELSAN, Komuta Kontrol ve Savunma Teknolojileri, 34903, Pendik, İstanbul, Türkiye}
+\address[2]{ARMERKOM, Yazılım Geliştirme Merkezi, İstanbul, Türkiye}
+\cortext[1]{Sorumlu yazar.}
+
+\begin{abstract}
+Savaş yönetim sistemlerinde yüzlerce uygulama yayınla--abone ol arakatmanı üzerinden haberleşir. Uyumsuz hizmet kalitesi sözleşmeleri, ayrışmış bölmeler veya abonesiz konular gibi konfigürasyon hataları tek bir birimin testinde görünmez, çoğu kez ancak entegrasyonda ortaya çıkar. Bu bildiride, aday sürümlerin kaynak depolarından sistemin çizge modelini kuran ve modeli statik kurallarla denetleyen SaaG yaklaşımını sunuyor, denetimin hangi veriye ne ölçüde bağlı olduğunu ölçüyoruz. Deneyde, geliştirmekte olduğumuz açık kaynak DSM projesinin Model Veri Üreteci (MDG) kullanılmıştır. Beş platform profili ölçeğinde üretilen \FIconfigs{} sentetik konfigürasyonun depolarına \FIfaults{} hata tek tek enjekte edilmiş, her aday için MDG'nin üretim hattı baştan sona çalıştırılmıştır. Aynı kurallar, MDG'nin bugün ürettiği veriyle hataların \%\FImsd{}'ünü, konu düzeyinde sözleşmelerle \%\FItop{}'sini, uç nokta düzeyinde sözleşmelerle ise tamamını bulmuş, \FIvalid{} geçerli konfigürasyonda yanlış alarm üretmemiştir. Eşleşme kuralları, bağımsız bir DDS gerçeklemesiyle karşılaştırılarak sınanmıştır. Veri edinme hataları ayrıca enjekte edildiğinde, bozuk bir manifestin kayıt bırakmadan veri kaybettirdiği ve kapıyı yanılttığı görülmüştür. Sonuçlar, böyle bir kapıda önceliğin yeni kural yazmaya değil, uç nokta sözleşmelerinin güvenilir biçimde edinilmesine verilmesi gerektiğini göstermektedir.
+
+\vspace{6pt}\noindent{\normalsize\textbf{\textsf{Anahtar Kelimeler}}}\par\noindent
+Yazılım mimarisi doğrulama, yayınla--abone ol, DDS, konfigürasyon hataları, hata enjeksiyonu, sürekli entegrasyon, savaş yönetim sistemleri
+
+\vspace{8pt}\noindent{\normalsize\textbf{\textsf{Abstract}}}\par\noindent
+\begin{otherlanguage}{english}%
+Combat management systems connect hundreds of applications through publish--subscribe middleware. Configuration faults such as incompatible quality-of-service contracts, split partitions or topics without subscribers are invisible to unit tests and often surface only during integration. We present SaaG, which builds a graph model of the system from the source repositories of a candidate release and audits it with static rules, and we measure how much the audit depends on the data it is given. The experiment uses the Model Data Generator (MDG) of DSM, our open-source project under development. We injected \FIfaultsEN{} single faults into the repositories of \FIconfigs{} synthetic configurations at the scale of five platform profiles and ran the full MDG production for every candidate. With the data MDG delivers today, the rules find \FImsdEN\% of the faults; with topic-level contracts \FItopEN\%; with endpoint-level contracts all of them, with no false alarm on \FIvalidEN{} valid configurations. We checked the matching rules against an independent DDS implementation. When we injected faults into data acquisition itself, a malformed manifest lost data without leaving a record and misled the gate. For such a gate, reliable acquisition of endpoint contracts should come before writing more rules.
+\end{otherlanguage}
+\end{abstract}
+
+\begin{keywords}
+Software architecture verification \sep publish--subscribe \sep DDS \sep configuration errors \sep fault injection \sep continuous integration \sep combat management systems
+\end{keywords}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Giriş}
+
+Savaş yönetim sistemleri (SYS), algılayıcı verisini işleyen, taktik resmi oluşturan ve silah atamasını destekleyen yüzlerce uygulamadan oluşur. Uygulamalar, OMG DDS standardının~\cite{omg2015dds} veri merkezli modelini benimseyen bir yayınla--abone ol arakatmanı üzerinden haberleşir. Sürekli entegrasyon hattı her aday sürümde birimleri ayrı ayrı test eder. Oysa bazı hatalar tek bir birime ait değildir. Bir abonenin istediği hizmet kalitesini yayıncı sunmuyorsa iki uç nokta eşleşmez ve veri akmaz. Yeniden düzenlenen bir konu abonesiz kalabilir. Aynı bilgisayara yerleşen uygulamaların çekirdek talebi kapasiteyi aşabilir. Birimlerin her biri kendi testinden geçer, hata ise ancak sistem bir araya geldiğinde görünür. Her aday sürüm için tam donanımlı bir ortam kurmak pahalı ve yavaştır.
+
+SaaG (\emph{System as a Graph}), sistemin çizge modelini çalışan sistemden değil, aday sürümün kaynaklarından kurar ve modeli statik kurallarla denetler. Kritzinger vd.~\cite{kritzinger2018} sınıflandırmasında bu bir \emph{sayısal modeldir}: fiziksel sistemle otomatik veri alışverişi yoktur. Bu tür denetimlerde ilgi genellikle kurallara ve çizge analizine yönelir. SaaG'yi geliştirirken karşılaştığımız asıl güçlük ise kuralların ihtiyaç duyduğu veriyi elde etmek oldu. Bu bildiri o gözlemi ölçülebilir hâle getirir: \emph{Kurallar aynı kalırken, elde edilen konfigürasyon verisi hatanın bulunup bulunmayacağını ne ölçüde belirler?}
+
+Önceki çalışmalarımız çizge modelini ve kritik bileşen analizini~\cite{yigit2025graph}, yapısal örüntülerin statik analizini~\cite{caliskan2026} ve modelin görselleştirilmesini~\cite{ersen2026} ele aldı. Uygulama, konu, aracı, düğüm ve kütüphanelerden oluşan yapı ile bağımlılık izdüşümü o çalışmalardan devralınmıştır ve burada katkı olarak sunulmamaktadır. O çalışmalar \emph{hangi bileşen önemli veya sıra dışı} sorusunu yanıtlar, bir aday sürümün \emph{hatalı} olup olmadığına karar vermez. Bu bildirinin katkıları şunlardır:
+\begin{enumerate}
+\item Uç nokta sözleşmeleri üzerinde tanımlı bir kural kataloğu, her kuralın gerektirdiği veri ve MIL-STD-882E'den~\cite{milstd882e} uyarlanan bir önem rubriğine bağlı, yalnız yeni ihlalde durduran bir kapı (\S\ref{sec:approach}).
+\item Hataları kaynak depolara enjekte eden ve gerçek bir veri üretim hattını (MDG) her aday için çalıştıran, tespit oranını veri düzeyine göre ölçen bir deney (\S\ref{sec:setup}--\ref{sec:results}). Eşleşme kuralları bağımsız bir DDS gerçeklemesiyle sınanmıştır.
+\item Veri edinmenin kendi hatalarının kapıyı nasıl yanılttığına ilişkin ölçümler ve bunlardan çıkan dersler (\S\ref{sec:lessons}).
+\end{enumerate}
+
+\emph{Durum.} DSM'nin veri üreten bileşeni MDG ve kullanıcı arayüzünü sunan bileşeni DVE geliştirilmektedir. Çizge modelini yöneten bileşen ile kural denetimi henüz ürün kodunda yoktur; deneydeki kapı, kataloğun ayrı ve açık bir başvuru gerçeklemesidir. Sahadaki bir sistemde yakalanan hata raporlamıyoruz.
+
+% ---------------------------------------------------------------------------
+\section{Arka Plan}\label{sec:bg}
+
+DDS'te bir uygulamanın bir konuya bağlanan yazıcısı veya okuyucusu bir \emph{uç noktadır}. Her uç nokta hizmet kalitesi (QoS) politikaları bildirir. \emph{İstenen/sunulan} kuralına (Request/Offered, RxO) göre yazıcı ile okuyucu, ancak yazıcının sunduğu düzey okuyucunun istediğinden zayıf değilse eşleşir. Örneğin dayanıklılıkta sıra \code{VOLATILE} $<$ \code{TRANSIENT\_LOCAL} $<$ \code{TRANSIENT} $<$ \code{PERSISTENT} biçimindedir; \code{VOLATILE} sunan yazıcı, \code{TRANSIENT\_LOCAL} isteyen okuyucuyla eşleşmez. \code{PARTITION} politikası bir konuyu mantıksal bölmelere ayırır; ortak bölmesi olmayan uç noktalar da eşleşmez. RxO uyumsuzluğunda arakatman bir durum olayı üretir, fakat uygulama bu olayı dinlemiyorsa hata fark edilmez. Bölme uyumsuzluğunda ise standart bir uyumsuzluk olayı da yoktur.
+
+% ---------------------------------------------------------------------------
+\section{Yaklaşım}\label{sec:approach}
+
+\subsection{Kaynak depodan karara}
+
+Şekil~\ref{fig:pipeline} hattı gösterir. MDG, seçilen sistem sürümünün birim envanterini konfigürasyon yönetimi veri tabanından alır, değerlendirilen birimi \emph{aday sürümüyle} değiştirir, sistem deposunu, kurulum (Ansible) deposunu ve birimlerin depolarını Git'ten klonlar, dosyaları ayrıştırır ve bir \emph{Model Setup Data} (MSD) dosyası üretir. MSD; uygulamaları, konuları, düğümleri, kütüphaneleri ve bunlar arasındaki yayın, abonelik, yerleşim ve kullanım ilişkilerini içeren çizgeyi, sürüm envanterini ve edinme hatalarının kaydını taşır. Kapı bu çizgeyi denetler.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=4.5pt]}, node distance=5mm and 7mm,
+  src/.style={draw, fill=gray!10, minimum height=6mm, text width=33mm, align=center},
+  mdg/.style={draw, rounded corners=2pt, fill=blue!7, minimum height=9mm, text width=21mm, align=center},
+  new/.style={draw, densely dashed, rounded corners=2pt, fill=orange!12, minimum height=9mm, text width=24mm, align=center}]
+  \node[src] (db) {Birim envanteri\\(veri tabanı)};
+  \node[src, below=2mm of db] (sys) {Sistem ve\\Ansible depoları};
+  \node[src, below=2mm of sys] (unit) {Birim depoları (Git)};
+  \node[mdg, right=of sys] (acq) {MDG: edinme,\\ayrıştırma};
+  \node[mdg, right=of acq] (msd) {Model Setup Data};
+  \node[new, below=6mm of msd] (ext) {Uç nokta sözleşmeleri (önerilen)};
+  \node[new, right=of msd] (gate) {Kapı:\\kurallar, rubrik};
+  \node[right=5mm of gate, align=left] (out) {0: geçer\\1: durur\\2: araç hatası};
+  \draw[->] (db.east) -- (acq); \draw[->] (sys) -- (acq); \draw[->] (unit.east) -- (acq);
+  \draw[->] (acq) -- (msd); \draw[->] (msd) -- (gate); \draw[->] (gate) -- (out);
+  \draw[->, dashed] (unit.east) |- (ext); \draw[->, dashed] (ext) -| (gate);
+\end{tikzpicture}
+\caption{SaaG hattı. Düz çerçeveler DSM'deki mevcut MDG bileşenidir. Kesikli çerçeveler bu çalışmada eklenen parçalardır ve henüz ürün kodunda değildir.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Kural kataloğu ve gerektirdiği veri}
+
+Tablo~\ref{tab:rules}, kuralları gerektirdikleri veriyle birlikte verir. Son sütun, bu verinin bugünkü MSD'de bulunup bulunmadığını gösterir. MSD her konu için tek bir QoS değeri taşır; sunulan ve istenen düzeyi ayırmadığı için RxO bu veriyle hiç denetlenemez. Döngü kuralı, önceki çalışmamızdaki~\cite{yigit2025graph} bağımlılık izdüşümünü kullanır: konu üzerinden veri alan abone, yayıncıya bağımlıdır ve birden çok uygulama içeren her güçlü bağlı bileşen~\cite{tarjan1972} bir döngüdür. Bölme kuralı, eşi olmayan okuyucuların yanında eşi olmayan yazıcıları da arar. Aksi hâlde yanlış bölmeye konmuş bir \emph{yedek} yazıcı, asıl yazıcı çalıştığı sürece görünmez.
+
+\begin{table}[t]
+\caption{Kural kataloğu, gerektirdiği veri ve bugünkü MSD'deki karşılığı}\label{tab:rules}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}Lp{4.6cm}@{}}
+\toprule
+\textbf{Kural} & \textbf{Gerekli veri} & \textbf{Bugünkü MSD} \\
+\midrule
+Konu sürekliliği & yayın ve abonelik ilişkileri & var \\
+Bağımlılık döngüsü & yayın ve abonelik ilişkileri & var \\
+RxO uyumu & uç noktanın güvenilirlik, dayanıklılık, \code{DEADLINE}, \code{LATENCY\_BUDGET} ve \code{LIVELINESS} değerleri & konu başına tek güvenilirlik ve dayanıklılık değeri \\
+Bölme uyumu & uç noktanın \code{PARTITION} listesi & yok \\
+Mesaj şeması & uç noktanın tip adı ve alanları & yalnız konu boyutu \\
+Çekirdek kapasitesi & düğümün çekirdek sayısı, uygulamanın talebi & çekirdek sayısı var, talep yok \\
+Çekirdek maskesi & uygulamaların çekirdek maskeleri & yok \\
+\midrule
+Önem derecesi & konunun kritiklik sınıfı & QoS'tan türetilen geçici değer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Önem rubriği ve kapı}
+
+MIL-STD-882E statik hataları değil, kaza sonuçlarını sınıflar. Bu nedenle ölçeği uyarlıyoruz: bir ihlal, etkilediği işlevin kaybıyla doğabilecek en kötü inandırıcı sonucun önemini alır. Her konu \emph{emniyet}, \emph{görev} veya \emph{yardımcı} sınıfındadır; uygulama ve düğüm, dokunduğu konuların en yüksek sınıfını alır. RxO, bölme ve çekirdek ihlalleri bu sınıflara göre sırasıyla S1, S2 ve S3; konu sürekliliği, şema ve döngü ihlalleri S2, S2 ve S3 olur. S4, adlandırma gibi bakım uyarılarına ayrılmıştır. Rubrik uzman yargısına dayanır ve kalibre edilmemiştir. Reddettiğimiz bir seçenek, önemi QoS'tan türetilen sayısal ağırlıklarla hesaplamaktı; bunun neden uygun olmadığı \S\ref{sec:results}'te ölçülmektedir.
+
+Kapı S1 veya S2 varsa 1 ile çıkar ve hattı durdurur, S3 ve S4'ü yalnız günlüğe yazar. Çözümleme hatasında 2 ile çıkar ve emniyet açısından kritik dallarda bu da hattı durdurur. Teknik borcu olan bir sistemde her derlemenin durmaması için \emph{delta} kipi, yalnız tabanda bulunmayan ihlalleri dikkate alır. Bilinen ihlaller, süresi dolan kayıtlardan oluşan bir muafiyet listesiyle de yönetilebilir.
+
+% ---------------------------------------------------------------------------
+\section{Çalışılmış Örnek}\label{sec:example}
+
+Tek bilgisayarda çalışan üç uygulama düşünelim: radar izleyici \code{track} konusunu yayınlar, iz füzyonu bunu dinleyip \code{fused\_track} konusunu yayınlar, silah atama da \code{fused\_track}'i dinler. \code{fused\_track} emniyet sınıfındadır ve iki ucu da \code{TRANSIENT\_LOCAL} bildirir. Bir geliştirici bellek kullanımını azaltmak için iz füzyonunun yazıcısını \code{VOLATILE} yapar ve 1.0.1 sürümünü aday gösterir. Birim testleri geçer, çünkü yazıcı mesaj üretmeyi sürdürür. İlgili kaynaklar şöyledir:
+\begin{lstlisting}
+track_fusion/src/track_fusion.xml :  <topic name="fused_track" role="pub"/>
+track_fusion  1.0.1, sözleşme     :  pub:fused_track  RELIABLE  VOLATILE
+weapon_assign 1.0.0, sözleşme     :  sub:fused_track  RELIABLE  TRANSIENT_LOCAL
+\end{lstlisting}
+MDG adayla birlikte üretimi çalıştırır. Üretilen MSD'de konu ve iki ilişkisi yerindedir, ancak tek bir QoS değeri vardır. Kapı bu veriyle 0 ile çıkar ve hata geçer. Uç nokta sözleşmeleri çizgeye eklendiğinde aynı kapı 1 ile çıkar:
+\begin{lstlisting}
+MSD konusu : {"name": "fused_track", "qos": {"durability": "TRANSIENT_LOCAL", "reliability": "RELIABLE", ...}}
+MSD ile    : çıkış 0, []
+MSD + sözleşme: çıkış 1, [{"rule": "RXO_MISMATCH", "entity": "fused_track", "severity": "S1", "policies": ["DURABILITY"]}]
+\end{lstlisting}
+Konu yardımcı sınıfta olsaydı aynı ihlal S3 olur, günlüğe yazılır ve hat sürerdi.
+
+% ---------------------------------------------------------------------------
+\section{Deney Düzeni}\label{sec:setup}
+
+Dört soruyu yanıtlıyoruz. \textbf{AS1:} Tespit oranı veri düzeyine göre nasıl değişir? \textbf{AS2:} Kapı geçerli değişikliklerde sessiz kalır mı; rubrik ve delta kipi kararı nasıl etkiler? \textbf{AS3:} Eşleşme kuralları gerçek bir DDS gerçeklemesiyle uyuşur mu? \textbf{AS4:} Veri edinme aksadığında ne olur ve edinmenin maliyeti denetime göre nedir?
+
+\emph{Konfigürasyonlar.} Operasyonel konfigürasyonlar paylaşılamadığı için girdiler sentetiktir. Beş platform profilinin (Tablo~\ref{tab:timing}) uygulama, konu, kütüphane ve düğüm sayılarında, profil başına beş tohumla \FIconfigs{} temiz konfigürasyon üretilmiştir. Konuların \%15'inde yedek yazıcı, yaklaşık \%10'unda ayrı bölmelerde iki akış vardır; akışların \%20'si zaman politikaları da bildirir. Bu oranlar bizim seçimimizdir.
+
+\emph{Hat.} Her konfigürasyon, birim başına bir Git deposu olarak yazılır. Hata, tek bir değişiklik olarak yalnız ilgili birimlerin deposuna yeni bir sürüm etiketiyle eklenir ve MDG'ye aday sürüm olarak verilir. Her varyantta MDG'nin üretim servisi, Git bağdaştırıcısı, manifest ve Java içe aktarma ayrıştırıcısı, zorunlu dosya ve alan denetimleri ve çizge kurucusu \emph{değiştirilmeden} çalışır. MDG'nin sistem, Ansible, tip desteği ve mesaj dosyaları için bugünkü ayrıştırıcıları sabit veri döndüren geçici gerçeklemelerdir. Bunların yerine, aynı arayüzleri gerçekleyen ve bizim tanımladığımız biçimleri okuyan ayrıştırıcılar kullandık (mesaj ayrıştırıcısı boş döner); veri tabanını da bellek içi bir karşılıkla değiştirdik. Her üretimden sonra yeniden kurulan modelin, enjekte edilen modelle birebir aynı olduğu özet değeriyle denetlenir.
+
+\emph{Veri düzeyleri.} Aynı kapı aynı varyanta üç görünümle uygulanır. \textbf{MSD:} yalnız MDG'nin bugün ürettiği çizge. \textbf{+Konu:} çizgeye konu başına toplulaştırılmış güvenilirlik ve dayanıklılık için bir sunulan ve bir istenen düzey, bölmeler, tip adları ve çekirdek talebi eklenir; birden çok uç nokta varsa en güçlü düzey alınır. Zaman politikaları ve mesaj alanları bu görünüme bilerek katılmamıştır: görünüm, MSD'nin bugün de tuttuğu iki politikayı sunulan ve istenen olarak ayırmakla sınırlıdır. \textbf{+Uç nokta:} her uç noktanın QoS, bölme ve alan bilgileri ile çekirdek maskeleri eklenir.
+
+\emph{Hatalar ve ölçütler.} Mutasyon analizi~\cite{jia2011} ve konfigürasyon hatası enjeksiyonu~\cite{keller2008} geleneğini izleyerek 14 hata operatörü ve geçerli kalan altı \emph{zararsız} operatör tanımladık. Zararsız operatörler hataya benzer: sunulan QoS'u yükseltmek, isteneni gevşetmek, bölmeyi joker desenle yazmak, düğümü tam kapasitesine kadar yüklemek, uygulamayı başka düğüme taşımak ve döngü kapatmayan bir abonelik eklemek. Her operatör konfigürasyon başına sekiz kez uygulanır (düğüm taşıma, tek düğümlü iki profilde uygulanamaz). Beklenen kural beklenen varlıkta raporlanırsa hata \emph{bulunmuş} sayılır. Güven aralıkları \%95 Wilson aralığıdır~\cite{wilson1927}.
+
+% ---------------------------------------------------------------------------
+\section{Bulgular}\label{sec:results}
+
+\subsection{AS1: Veri düzeyi ve tespit}
+
+\begin{table}[t]
+\caption{Hata türüne ve veri düzeyine göre bulunan hataların oranı (\%). Son sütun, MSD'ye eklenmesi gereken veridir.}\label{tab:detection}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{5cm}rrrrL@{}}
+\toprule
+\textbf{Enjekte edilen hata} & \textbf{n} & \textbf{MSD} & \textbf{+Konu} & \textbf{+Uç nokta} & \textbf{Gereken ek veri} \\
+\midrule
+\tabinput{fault-injection/out/tab_detection.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tablo~\ref{tab:detection}'te kurallar üç sütunda da aynıdır, yalnız veri değişir. Bugünkü MSD, 14 hata türünden yalnız ilişkilerden görülebilen üçünü yakalar (\%\FImsd). Durdurulması gereken \FIblockN{} S1/S2 hatasının \FImsdMissBlock{} tanesi bu veriyle geçer. Konu düzeyinde toplulaştırma oranı \%\FItop{}'ye çıkarır, ancak \FItopMissBlock{} S1/S2 hatası yine geçer. Yalnız uç noktada bulunan zaman politikaları, alanlar ve maskeler bu görünümde hiç yoktur. Daha öğretici olan, veri var göründüğü hâlde kaçanlardır: toplulaştırma en güçlü yazıcıyı esas aldığı için yedek yazıcının QoS'unun düşmesini veya yanlış bölmede kalmasını tanım gereği gizler. Bunlar, asıl yazıcı çalıştığı sürece işletimde de görünmeyen, yani önceden bulunması en değerli hatalardır. En zayıf yazıcıyı esas almak da çözüm değildir: bu durumda \FIconfigs{} temiz konfigürasyonun tamamı, ortanca \FIminMedian{} yanlış bulguyla işaretlenmiştir. Uç nokta düzeyinde \FIfullHit{} hatanın tamamı doğru varlıkta bulunmuş (güven aralığının alt sınırı \%\FIfullLo), beklenmeyen bulgu çıkmamıştır.
+
+Bu son oranı kuralların gerçek dünyadaki başarısı olarak okumamak gerekir. Operatörler kataloğun hedeflediği hataları üretir ve kapıyla aynı eşleşme tanımını paylaşır. Oran, gerekli verinin MDG hattından bozulmadan geçtiğini ve kuralların onu eksiksiz kullandığını gösterir. Asıl bulgu sütunlar arasındaki farktır.
+
+\subsection{AS2: Geçerli değişiklikler, rubrik ve delta kipi}
+
+\FIvalid{} temiz ve zararsız varyantta hiç yanlış alarm çıkmamıştır (güven aralığının üst sınırı \%\FIfpHi). Rubriğin etkisi, her ihlalde duran bir kapıyla karşılaştırıldığında görülür: hataların \FIwarnN{} tanesi (\%\FIwarnShare) S3'tür ve rubrikli kapıda hattı durdurmaz; \FIblocked{} S1/S2 hatasının tümü durdurur.
+
+Rubrik doğru kritiklik sınıfına muhtaçtır. MSD, konu kritikliğini bugün QoS değerlerinden geçici bir formülle türetir. Bu değeri rubriğin sınıflarına eşleyip kullandığımızda, MSD görünümünde bulunan \FImsdHitN{} hatanın \%\FImsdDecision{}'ünde geçir/durdur kararı doğru çıkmıştır. Yardımcı sınıftaki \FImsdAuxN{} hatanın \FImsdAuxStop{} tanesi hattı gereksiz yere durdurmuş, \FImsdPassed{} S2 hatası ise geçmiştir. Üretilen konfigürasyonlarda kritiklik QoS'tan bağımsız atandığı için bu oranlar gerçek bir sisteme taşınamaz. Yine de tasarım ilkesi açıktır: kritiklik, iletim ayarından tahmin edilmemeli, konunun rolü olarak ayrıca kaydedilmelidir.
+
+Delta kipini, tabanına üç eski hata eklenmiş sistemlerde denedik. Mutlak kapı, zararsız bir değişikliği \FIdebtN{} denemenin \FIdebtAbs{} tanesinde durdurmuştur. Delta kipi aynı değişiklikleri hiç durdurmamış, yeni eklenen \FInewBlockN{} S1/S2 hatasının ise tümünü yakalamıştır.
+
+\subsection{AS3: Bağımsız DDS gerçeklemesiyle karşılaştırma}
+
+Kapı ile operatörler aynı eşleşme tanımını kullandığından, tanımın kendisi yanlışsa AS1 bunu göstermez. Bu nedenle aynı uç noktaları, kapıyla kod paylaşmayan bir programla eProsima Fast DDS 3.0.0~\cite{fastdds} üzerinde gerçekten oluşturup hangilerinin eşleştiğine baktık. Fast DDS \code{PERSISTENT} düzeyini desteklemediği için bu düzey dışarıda kalmıştır.
+
+Politika değerlerini sistematik tarayan \ORpairs{} yazıcı--okuyucu çiftinin \ORpairsAgree{} tanesinde iki taraf aynı kararı vermiştir. Farklı çıkan \ORpairsDiff{} çiftte kapı uyumsuz derken Fast DDS eşleştirmiştir. Bunların 23'ünde iki uç da aynı joker deseni kullanır; 3'ünde ise fark \code{LATENCY\_BUDGET} değerindedir ve Fast DDS bu politikanın uyumunu denetlemez. Deneydeki varyantlardan alınan \ORtopics{} konunun \ORtopicsAgree{} tanesinde de karar aynıdır. Kalan \ORtopicsDiff{} konu iki ayrı bölmede farklı QoS'la akış taşır: her uç nokta eşini bulur, fakat Fast DDS karşı bölmedeki yazıcı için de uyumsuzluk olayı üretir. Kapının sağlam dediği hiçbir konuda eşsiz uç nokta kalmamıştır. Yalnız bölmesi hatalı \ORpart{} konunun \ORpartSilent{} tanesinde ise arakatman hiçbir uyumsuzluk olayı üretmemiştir. Bu hatalar çalışma zamanında gerçekten sessizdir.
+
+\subsection{AS4: Veri edinme hataları ve maliyet}
+
+Konfigürasyon temizken yalnız \emph{veri edinmeyi} bozduk: rastgele birimlerin deposunu erişilmez kıldık, manifest dosyasını sildik veya bozduk (\ACruns{} üretim). Konfigürasyonda hata olmadığından her bulgu sahtedir (Tablo~\ref{tab:acquisition}). \ACstopped{} üretimin tümünde kapı hattı durdurmuştur; tek bir birimin eksik verisi bile ortanca on beş dolayında sahte bulgu üretir.
+
+\begin{table}[t]
+\caption{Veri edinme hatalarının etkisi. Sağdaki üç sütun, etkilenen birim oranına göre üretim başına ortanca sahte bulgu sayısıdır. Kapı uç nokta verisiyle çalışmıştır.}\label{tab:acquisition}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
+\toprule
+ & \textbf{MDG'nin kaydettiği} & \multicolumn{3}{c}{\textbf{Etkilenen birim}} \\
+\cmidrule(l){3-5}
+\textbf{Edinme hatası} & \textbf{birim (\%)} & \textbf{1} & \textbf{\%5} & \textbf{\%10} \\
+\midrule
+\tabinput{fault-injection/out/tab_acquisition.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+İlk iki durumda MDG her birimi hata listesine yazar; kapı bu listeyi okuyup hata varsa 2 ile çıkarsa sahte bulgular geliştiriciye ulaşmaz. Üçüncü durum farklıdır: bozuk bir manifest günlüğe düşer, ancak MSD'de birim sorunsuz görünür. Kapı, birimin bütün konularını yayıncısız veya abonesiz sanır ve gerçek neden hiçbir yerde görünmez. Zorunlu dosyanın \emph{varlığını} denetlemek, \emph{okunabildiğini} denetlemek değildir.
+
+\begin{table}[t]
+\caption{Profil ölçeği ve süreler (ortanca; üretim için profil başına 15, kapı için 100 koşu). Depolar yerel diskte olduğundan ağ süresi dâhil değildir.}\label{tab:timing}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrrrr@{}}
+\toprule
+ & & & & & \multicolumn{3}{c}{\textbf{MDG üretimi (s)}} & \textbf{Kapı (ms)} \\
+\cmidrule(lr){6-8}
+\textbf{Profil} & \textbf{Uyg.} & \textbf{Konu} & \textbf{Düğüm} & \textbf{Kenar} & \textbf{klon} & \textbf{diğer} & \textbf{toplam} & \textbf{(P95)} \\
+\midrule
+\tabinput{fault-injection/out/tab_timing.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tablo~\ref{tab:timing} süreleri verir (Intel Core i7-1370P, Ubuntu 26.04, Python 3.11). Kapı \TMgateMin--\TMgateMax\,ms, üretim \TMprodMin--\TMprodMax\,s sürer. Ağ gecikmesi olmadan bile edinme, denetimden \TMratio--\TMratioMax{} kat uzundur ve sürenin yaklaşık \%\TMcloneMax{}'si depoları klonlamakla geçer. Hesaplama maliyeti böyle bir kapının önünde engel değildir.
+
+% ---------------------------------------------------------------------------
+\section{Dersler: Veriyi Elde Etmek}\label{sec:lessons}
+
+\emph{Model şeması, hangi kuralın çalışabileceğini önceden belirler.} MDG'de bir konu yalnız adıyla tanımlanır ve QoS ona iliştirilir. İki birim aynı konu için farklı değer bildirirse biri sessizce düşer, oysa aradığımız hata tam da bu farktır. Sözleşme bilgisini konuya değil, yayın ve abonelik ilişkisine bağlamak küçük bir şema değişikliğidir ve Tablo~\ref{tab:detection}'e göre en çok hata türünü görünür kılan adımdır.
+
+\emph{Bilinmeyen, yok veya varsayılan değildir.} MDG bulamadığı değeri \code{NOT\_FOUND} olarak işaretler. Buna karşılık öncelik veya kritiklik gibi bazı alanlar şimdilik üretilmiş değerlerle dolar ve çizgede ölçülmüş verilerden ayırt edilemez. Karar veren bir araç, her alanın kaynağını bilmeli ve türetilmiş değere dayanan bulguyla hattı durdurmamalıdır.
+
+\emph{Sessiz kayıp, hatadan pahalıdır.} Bozuk manifestin yanında ikinci bir örnek daha gördük: tip desteğinde bulunmayan bir konuya yönelik ilişki, çizge kurulurken kayıt bırakmadan atlanır. Kapıdan önce iki ucuz denetim öneriyoruz: ayrıştırılamayan her dosya hata listesine yazılmalı, bir birimin ilişki sayısı önceki sürüme göre sıfıra düşmüşse üretim eksik sayılmalıdır.
+
+\emph{Kurumsal boyut.} Deney, verinin bir depoda \emph{bulunduğunu} varsayar. Deneyimimizde asıl güçlük bundan öncedir. Uygulama kodu Git'tedir, ancak algılayıcı ve silah arayüz dokümanları ile çekirdek atamaları ayrı sürüm denetimindeki arşivlerde tutulur. QoS sözleşmeleri XML profillerine, kaynak koda ve başlangıç betiklerine dağılmıştır. Donanım envanteri el ile denetim için tasarlanmıştır, programatik sorguya kapalıdır. Bu engeller için harcanan emeği kayıt altına almadığımızdan nicel değer vermiyoruz. Benzer bir çalışmaya başlayacak ekiplere önerimiz, önce uç nokta sözleşmelerini makinece okunur biçimde sürüm denetimine almaları, kural yazmaya sonra geçmeleridir. Tablo~\ref{tab:detection}'in son sütunu bu yatırım için bir öncelik listesi olarak kullanılabilir.
+
+% ---------------------------------------------------------------------------
+\section{Geçerliliğe Yönelik Tehditler}
+
+\emph{Yapı geçerliliği.} Hatalar sentetiktir ve eşit sayıda enjekte edilmiştir, gerçek sıklıklarını yansıtmaz. Tablo~\ref{tab:detection}'teki toplam oranlar bu dağılıma bağlıdır; türe göre satırlar daha anlamlıdır. \emph{İç geçerlilik.} Kapı ve operatörler ortak kod kullanır. Bunu AS3 ile RxO, bölme ve tip adı için dengeledik; diğer kurallar için bağımsız denetim yoktur. Her varyant tek hata içerir. Beklenen önem aynı rubrikten hesaplandığı için önem uyumu rubriğin doğruluğunu göstermez. \emph{Dış geçerlilik.} Topolojiler yalnız ölçek bakımından gerçek sistemlere benzer. Dört ayrıştırıcının okuduğu biçimler bize aittir, gerçek kaynakları ayrıştırmak daha zor olacaktır. Profillerdeki aracılar modelde tutulsa da MSD bunları taşımaz ve hiçbir kural kullanmaz. SYS'nin arakatmanı DDS modelini benimseyen farklı bir üründür; Fast DDS'ten ayrıldığı noktalar ayrıca sınanmalıdır. Süreler tek makinede ölçülmüştür.
+
+% ---------------------------------------------------------------------------
+\section{İlgili Çalışmalar}
+
+\emph{Mimari uyumluluk.} Yansıma modelleri~\cite{murphy2001}, bağımlılık kısıt dilleri~\cite{terra2009} ve mimari aşınma çalışmaları~\cite{perry1992,desilva2012} tasarımı kaynak kod bağımlılıklarıyla karşılaştırır. SaaG ise arakatman sözleşmelerini ve yerleşimi denetler. En yakın çalışma olan ROSDiscover~\cite{timperley2022}, ROS sistemlerinin çalışma zamanı mimarisini kaynak koddan statik olarak çıkarır ve yanlış bağlanmış bileşenleri bulur. SaaG, QoS ve bölme uyumunu, düğüm kaynaklarını ve önem derecesini kapsaması ve verinin elde edilebilirliğini ayrı bir değişken olarak ölçmesiyle ayrılır. \emph{Konfigürasyon hataları.} Xu ve Zhou~\cite{xu2015} alanı derlemiş, ConfValley~\cite{huang2015} bildirimsel doğrulama kuralları, Facebook'un altyapısı~\cite{tang2015} sürüm denetimli konfigürasyon ve doğrulayıcılar, ConfErr~\cite{keller2008} ise insan hatası enjeksiyonu sunmuştur. Bu çalışmalar konfigürasyonun erişilebilir olduğu ortamları ele alır. Burada ele aldığımız durum, konfigürasyonun bir bölümünün edinilemediği veya eksik edinildiği durumdur.
+
+% ---------------------------------------------------------------------------
+\section{Sonuç}
+
+Aday sürümün depolarından kurulan bir çizge modelinin arakatman konfigürasyonunu konuşlandırmadan önce denetleyebildiğini, ancak sonucu kurallardan çok verinin belirlediğini gösterdik. Aynı kurallar bugünkü veriyle hataların \%\FImsd{}'ünü, konu düzeyinde veriyle \%\FItop{}'sini, uç nokta sözleşmeleriyle tamamını bulmuştur. Edinme hatası kayda geçmediğinde ise kapı güvenle yanlış karar vermektedir. Sıradaki adımlarımız, uç nokta sözleşmelerini Model Setup Data'ya eklemek, edinme hatalarını eksiksiz kaydetmek, geçici ayrıştırıcıları gerçek kaynaklara bağlamak ve ölçümü gerçek bir platformun hata kayıtlarıyla yinelemektir.
+
+\emph{Erişilebilirlik.} MDG, deney düzeneği, konfigürasyon üreteci, başvuru kapısı, DDS karşılaştırma programı, ham sonuçlar ve çalışılmış örnek DSM deposundadır~\cite{dsmrepo}. Operasyonel konfigürasyon verisi kullanılmamıştır.
+
+\section*{Üretken Yapay Zekâ Kullanım Beyanı}
+Bu çalışmanın hazırlanmasında Claude (Anthropic), deney düzeneğinin kodlanması ve çalıştırılması, metin taslağının hazırlanması ve dil düzenlemesi için kullanılmıştır. Yazarlar içeriği gözden geçirip düzenlemiştir ve yayının tüm içeriğinden sorumludur.
+
+\bibliography{references}
+
+\end{document}
